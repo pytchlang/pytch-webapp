@@ -23,6 +23,7 @@ import { ProjectTemplateKind } from "./project-templates";
 export interface ICreateProjectDescriptor {
   name: string;
   template: ProjectTemplateKind;
+  cloudId: string;
 }
 
 export interface ICopyProjectDescriptor {
@@ -50,6 +51,7 @@ export interface IProjectSummary {
   mtime: number;
   linkedContentRef: LinkedContentRef;
   summary?: string;
+  cloudProjectId: string;
 }
 
 export interface IDisplayedProjectSummary {
@@ -199,7 +201,7 @@ export const projectCollection: IProjectCollection = {
     })();
 
     const program = templateContent.program;
-    const newProject = await createNewProject(descriptor.name, { program });
+    const newProject = await createNewProject(descriptor.name, { program, cloudProjectId: descriptor.cloudId });
 
     const remoteAssets = templateContent.assets;
 

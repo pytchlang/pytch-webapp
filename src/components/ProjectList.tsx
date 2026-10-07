@@ -1,36 +1,27 @@
-import React, {
-  KeyboardEventHandler,
-  MouseEventHandler,
-  useEffect,
-} from "react";
+import React, {KeyboardEventHandler, MouseEventHandler, useEffect,} from "react";
 import Button from "react-bootstrap/Button";
 import Dropdown from "react-bootstrap/Dropdown";
 import Card from "react-bootstrap/Card";
-import { ContentLoadingSpinner } from "./Junior/ContentLoadingSpinner";
-import { useTranslation } from "react-i18next";
-import { IDisplayedProjectSummary, LoadingStatus } from "../model/projects";
-import { useStoreState, useStoreActions } from "../store";
-import { NavBanner } from "./NavBanner";
-import { pathWithinApp } from "../env-utils";
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { useNavigate } from "react-router-dom";
-import { EmptyProps, assertNever } from "../utils";
-import { MtimeDisplay } from "./MtimeDisplay";
-import { EditorKindThumbnail } from "./EditorKindThumbnail";
-import { useRunFlow } from "../model";
-import {
-  createFocusContext,
-  FocusContext,
-  useFocusContext,
-} from "./hooks/focus-steering";
-import {
-  focusGroupItemClass,
-  kFocusGroupFallbackClassName,
-} from "../model/junior/grouped-focus";
-import { CaptiveContextMenu } from "./CaptiveContextMenu";
-import { FocusGroupContainer } from "./FocusGroupContainer";
-import { NotableChangeToasts } from "./NotableChangeToasts";
-import { ErrorFetchingSomething } from "./ErrorFetchingSomething";
+import {ContentLoadingSpinner} from "./Junior/ContentLoadingSpinner";
+import {useTranslation} from "react-i18next";
+import {IDisplayedProjectSummary, LoadingStatus} from "../model/projects";
+import {useStoreActions, useStoreState} from "../store";
+import {NavBanner} from "./NavBanner";
+import {pathWithinApp} from "../env-utils";
+import {FontAwesomeIcon} from "@fortawesome/react-fontawesome";
+import {useNavigate} from "react-router-dom";
+import {assertNever, EmptyProps} from "../utils";
+import {MtimeDisplay} from "./MtimeDisplay";
+import {EditorKindThumbnail} from "./EditorKindThumbnail";
+import {useRunFlow} from "../model";
+import {createFocusContext, FocusContext, useFocusContext,} from "./hooks/focus-steering";
+import {focusGroupItemClass, kFocusGroupFallbackClassName,} from "../model/junior/grouped-focus";
+import {CaptiveContextMenu} from "./CaptiveContextMenu";
+import {FocusGroupContainer} from "./FocusGroupContainer";
+import {NotableChangeToasts} from "./NotableChangeToasts";
+import {ErrorFetchingSomething} from "./ErrorFetchingSomething";
+import {Button} from "react-bootstrap";
+import "./pytch-myprojects.scss";
 
 type ProjectCardProps = {
   project: IDisplayedProjectSummary;
@@ -161,18 +152,24 @@ const Project: React.FC<ProjectCardProps> = ({ project, anySelected }) => {
                 className={`selection-check${maybeSelectedExtraClass}`}
                 onClick={onToggleIsSelected}
               >
-                <FontAwesomeIcon className="fa-lg" icon="check-circle" />
+                <div className="project-description">
+                  <p className="project-summary mb-3">{summary}</p>
+                  <MtimeDisplay mtime={project.summary.mtime} />
+                </div>
               </span>
-              <div className="project-description">
-                <MtimeDisplay mtime={project.summary.mtime} />
-                <p className="project-summary">{summary}</p>
               </div>
-              <EditorKindThumbnail programKind={project.summary.programKind} />
-            </div>
-          </Card.Body>
-        </Card>
-      </CaptiveContextMenu.Container>
-    </li>
+            </Card.Body>
+          </Card>
+        </CaptiveContextMenu.Container>
+      </li>
+  );
+};
+
+const ProjectsLoadingPending: React.FC = () => {
+  return (
+    <div className="w-100 d-flex justify-content-center">
+      <Spinner animation="border" />
+    </div>
   );
 };
 
@@ -253,19 +250,19 @@ const ProjectListButtons: React.FC<EmptyProps> = () => {
     const showCreateModal = () => runCreateProject(createArgs);
     const showUploadModal = () => runUploadZipfiles();
     return (
-      <div className="buttons">
-        <Button
-          key="create-new"
-          className={kFocusGroupFallbackClassName}
-          onClick={showCreateModal}
-        >
-          {t("action.create-new")}
-        </Button>
-        <Button key="upload" onClick={showUploadModal}>
-          {t("action.upload")}
-        </Button>
-        <ImportFromGoogleButton key="import-from-google" />
-      </div>
+        <div className="buttons">
+          <Button
+              key="create-new"
+              className={kFocusGroupFallbackClassName + " project-list-button"}
+              onClick={showCreateModal}
+          >
+            {t("action.create-new")}
+          </Button>
+          <Button key="upload" className={"project-list-button"} onClick={showUploadModal}>
+            {t("action.upload")}
+          </Button>
+          <ImportFromGoogleButton key="import-from-google" />
+        </div>
     );
   }
 };
@@ -298,6 +295,49 @@ const LoadedProjectList: React.FC = () => {
         </ol>
       </FocusGroupContainer>
     </>
+      <>
+        <FocusGroupContainer
+            className="gfs__projects__container"
+            groupedFocusKey="MyProjectsList"
+        >
+          <Container>
+            <Row>
+              <ProjectListButtons />
+            </Row>
+            <Row>
+              <Col xs={0} sm={0} md={6} lg={8}></Col>
+              <Col className={"d-flex flex-row"}>
+                <Form.Select aria-label="Default select example">
+                  <option>All projects</option>
+                  <option value="1">Cloud projects</option>
+                  <option value="2">Local projects</option>
+                </Form.Select>
+
+                <Form.Select aria-label="Default select example">
+                  <option>Program type</option>
+                  <option value="1">One</option>
+                  <option value="2">Two</option>
+                </Form.Select>
+
+                <Form.Select aria-label="Default select example">
+                  <option>Sort by</option>
+                  <option value="1">Last modified</option>
+                  <option value="2">A-Z</option>
+                </Form.Select>
+              </Col>
+            </Row>
+            <ol className={anySelected ? "some-selected" : ""}>
+              <Row>
+                {available.map((p) => (
+                    <Col xs={12} sm={6} md={4} lg={3}>
+                      <Project key={p.summary.id} project={p} anySelected={anySelected} />
+                    </Col>
+                ))}
+              </Row>
+            </ol>
+          </Container>
+        </FocusGroupContainer>
+      </>
   );
 };
 

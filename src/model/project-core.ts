@@ -1,7 +1,8 @@
 import { LinkedContentRef } from "./linked-content-core";
-import { PytchProgram } from "./pytch-program-types";
+import { PytchProgram, PytchProgramKind} from "./pytch-program-types";
 
 export type ProjectId = number;
+export type CloudProjectId = string;
 
 export type ProjectContent<AssetT> = {
   program: PytchProgram;
@@ -12,6 +13,7 @@ export type StoredProjectData<AssetT> = ProjectContent<AssetT> & {
   id: ProjectId;
   name: string;
   linkedContentRef: LinkedContentRef;
+  cloudProjectId: string;
 };
 
 type RemoteAsset = {
@@ -20,3 +22,11 @@ type RemoteAsset = {
 };
 
 export type RemoteAssetProjectDescriptor = ProjectContent<RemoteAsset>;
+
+export class ProjectDto {
+  id: string;
+  program_kind: PytchProgramKind;
+  created_at: string;
+  updated_at: string;
+  archived: boolean;
+}

@@ -1,6 +1,6 @@
 import Dexie, { Transaction } from "dexie";
 
-import { ProjectId } from "../model/project-core";
+import { ProjectId, CloudProjectId } from "../model/project-core";
 import { IProjectSummary } from "../model/projects";
 import { StoredProjectDescriptor } from "../model/project";
 import {
@@ -24,6 +24,7 @@ import {
   eqLinkedContentRefs,
   LinkedContentRefUpdate,
 } from "../model/linked-content-core";
+import {$strict, $strip} from "zod/v4/core";
 
 class PytchDuplicateAssetNameError extends Error {
   constructor(
@@ -57,6 +58,7 @@ export type CreateProjectOptions = Partial<{
   summary: string | null;
   linkedContentRef: LinkedContentRef;
   assets: Array<AddAssetDescriptor>;
+  cloudProjectId: string | null;
 }>;
 
 const _defaultNewProjectProgram =
@@ -67,6 +69,7 @@ const _defaultCreateProjectOptions: Required<CreateProjectOptions> = {
   summary: null,
   linkedContentRef: kLinkedContentRefNone,
   assets: [],
+  cloudProjectId: null,
 };
 
 // TODO: Is there a good way to avoid repeating this information here vs
@@ -77,6 +80,7 @@ interface ProjectSummaryRecord {
   mtime: number; // New in V4
   linkedContentRef: LinkedContentRef; // New in V5
   summary?: string;
+  cloudProjectId?: CloudProjectId;
 }
 
 /** Sort `ProjectSummaryRecord` instances in descending order of mtime,
@@ -357,12 +361,13 @@ export class DexieStorage extends Dexie {
       mtime: Date.now(),
       linkedContentRef: completeOptions.linkedContentRef,
       summary: completeOptions.summary ?? undefined,
+      cloudProjectId: completeOptions.cloudProjectId,
     };
 
     const projectId = await this.projectSummaries.add(protoSummary);
-
+    const cloudProjectId = completeOptions.cloudProjectId;
     const program = completeOptions.program;
-    await this.projectPytchPrograms.add({ projectId, program });
+    await this.projectPytchPrograms.add({ projectId, cloudProjectId, program });
 
     const project: IProjectSummary = {
       id: projectId,
@@ -398,7 +403,8 @@ export class DexieStorage extends Dexie {
   async copyProject(
     sourceId: ProjectId,
     destinationName: string,
-    copyKeepsContentLink: boolean
+    copyKeepsContentLink: boolean,
+    cloudProjectId: CloudProjectId,
   ): Promise<ProjectId> {
     const tables = [
       this.projectSummaries,
@@ -428,6 +434,7 @@ export class DexieStorage extends Dexie {
         summary,
         program: programRecord.program,
         linkedContentRef,
+        cloudProjectId: cloudProjectId,
       };
       const newProject = await this.createNewProject(
         destinationName,
@@ -496,6 +503,7 @@ export class DexieStorage extends Dexie {
       mtime: summaryRecord.mtime,
       linkedContentRef: summaryRecord.linkedContentRef,
       summary: summaryRecord.summary,
+      cloudProjectId: summaryRecord.cloudProjectId,
     };
   }
 
