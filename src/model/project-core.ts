@@ -3,6 +3,7 @@ import { PytchProgram, PytchProgramKind} from "./pytch-program-types";
 
 export type ProjectId = number;
 export type CloudProjectId = string;
+export type CloudUserId = string;
 
 export type ProjectContent<AssetT> = {
   program: PytchProgram;
@@ -14,6 +15,7 @@ export type StoredProjectData<AssetT> = ProjectContent<AssetT> & {
   name: string;
   linkedContentRef: LinkedContentRef;
   cloudProjectId: string;
+  cloudUserId: string;
 };
 
 type RemoteAsset = {
@@ -23,11 +25,18 @@ type RemoteAsset = {
 
 export type RemoteAssetProjectDescriptor = ProjectContent<RemoteAsset>;
 
+export enum ProjectVisibility {
+  PUBLIC = 0,
+  UNLISTED,
+  PRIVATE
+}
+
 export class ProjectDto {
-  id: string;
-  status: number;
+  id: CloudProjectId;
+  status: ProjectVisibility;
   program_kind: PytchProgramKind;
   created_at: string;
   updated_at: string;
+  title: string;
   archived: boolean;
 }

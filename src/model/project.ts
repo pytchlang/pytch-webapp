@@ -1,42 +1,33 @@
-import { IAssetInProject, AssetPresentation } from "./asset";
+import {AssetOperationContext, AssetPresentation, AssetTransform, IAssetInProject} from "./asset";
 
 import { ProjectId, StoredProjectData } from "./project-core";
 import {
-  LinkedContentRef,
   kLinkedContentRefNone,
-  LinkedContentRefUpdate,
+  LinkedContentRef,
   LinkedContentRefOfKind,
+  LinkedContentRefUpdate,
 } from "./linked-content-core";
 import {
+  dereferenceLinkedDemo,
+  dereferenceLinkedNoContent,
+  dereferenceLinkedSpecimen,
   LinkedContent,
   LinkedContentKind,
   LinkedContentOfKind,
-  dereferenceLinkedSpecimen,
-  dereferenceLinkedNoContent,
-  dereferenceLinkedDemo,
 } from "./linked-content";
+import {Action, action, Actions, computed, Computed, State, Thunk, thunk,} from "easy-peasy";
 import {
-  Action,
-  action,
-  Thunk,
-  thunk,
-  Computed,
-  computed,
-  Actions,
-  State,
-} from "easy-peasy";
-import {
-  projectDescriptor,
   addAssetToProject,
-  updateProject,
   assetsInProject,
   deleteAssetFromProject,
-  renameAssetInProject,
-  projectSummary,
-  updateAssetTransform,
-  reorderAssetsInProject,
-  updateLinkedContentRef,
   enqueueSyncTask,
+  projectDescriptor,
+  projectSummary,
+  renameAssetInProject,
+  reorderAssetsInProject,
+  updateAssetTransform,
+  updateLinkedContentRef,
+  updateProject,
 } from "../database/indexed-db";
 
 import { AssetTransform } from "./asset";
@@ -412,8 +403,11 @@ export interface IActiveProject {
   pendingSyncActionsExist: Computed<IActiveProject, boolean>;
   increaseNPendingSyncActions: SAction<number>;
 
-  cloudId: string;
-  setCloudId: SAction<string>;
+  cloudProjectId: string;
+  setCloudProjectId: SAction<string>;
+
+  cloudUserId: string;
+  setCloudUserId: SAction<string>;
 }
 
 const dummyPytchProgram = PytchProgramOps.fromPythonCode(
@@ -937,7 +931,8 @@ export const activeProject: IActiveProject = {
       const descriptor = await projectDescriptor(projectId);
       console.log("summary fetched", summary);
 
-      actions.setCloudId(summary.cloudProjectId);
+      actions.setCloudProjectId(summary.cloudProjectId);
+      actions.setCloudUserId(summary.cloudUserId);
 
 
       // Just set this off; do not await it.  If the network is slow or
@@ -1393,9 +1388,15 @@ export const activeProject: IActiveProject = {
     }
   }),
 
-  cloudId: "",
-  setCloudId: action((state, newCloudId) => {
-    console.log("setting cloud id to", newCloudId);
-    state.cloudId = newCloudId;
+  cloudProjectId: "",
+  setCloudProjectId: action((state, newCloudProjectId) => {
+    console.log("setting cloud project id to", newCloudProjectId);
+    state.cloudProjectId = newCloudProjectId;
+  }),
+
+  cloudUserId: "",
+  setCloudUserId: action((state, newCloudUserId) => {
+    console.log("setting cloud user id to", newCloudUserId);
+    state.cloudUserId = newCloudUserId;
   })
 };

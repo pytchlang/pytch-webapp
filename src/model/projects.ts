@@ -23,7 +23,8 @@ import { ProjectTemplateKind } from "./project-templates";
 export interface ICreateProjectDescriptor {
   name: string;
   template: ProjectTemplateKind;
-  cloudId: string;
+  cloudProjectId: string;
+  cloudUserId: string;
 }
 
 export interface ICopyProjectDescriptor {
@@ -52,6 +53,7 @@ export interface IProjectSummary {
   linkedContentRef: LinkedContentRef;
   summary?: string;
   cloudProjectId: string;
+  cloudUserId: string;
 }
 
 export interface IDisplayedProjectSummary {
@@ -128,6 +130,8 @@ export const projectCollection: IProjectCollection = {
       try {
         const summaries = await allProjectSummaries();
 
+        // TODO: check if current has access to project
+
         const liveRequiredSeqnum = helpers.getState().loadSeqnumNeeded;
         if (liveRequiredSeqnum === workingSeqnum) {
           actions.setLoadingStatus({
@@ -201,7 +205,8 @@ export const projectCollection: IProjectCollection = {
     })();
 
     const program = templateContent.program;
-    const newProject = await createNewProject(descriptor.name, { program, cloudProjectId: descriptor.cloudId });
+    console.log("two layers down", descriptor );
+    const newProject = await createNewProject(descriptor.name, { program, cloudProjectId: descriptor.cloudProjectId, cloudUserId: descriptor.cloudUserId });
 
     const remoteAssets = templateContent.assets;
 

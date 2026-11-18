@@ -35,6 +35,7 @@ import {
   ExternalContentSlice,
   externalContentSlice,
 } from "./external-json-data";
+import {ProjectDto} from "./project-core";
 
 const kAllowRandomChapterAccessSearchParam =
   "allowRandomChapterAccessInTutorials";
@@ -72,11 +73,13 @@ export interface ITutorialCollection {
   maybeSlugCreating: string | undefined;
   allowRandomChapterAccess: boolean;
   languageSelector: ResourceLanguageSelector;
+  cloudAvailable: Array<ProjectDto>;
 
   setSlugCreating: SAction<string>;
   clearSlugCreating: SAction;
   setAllowRandomChapterAccess: SAction<boolean>;
   setLanguageSelector: SAction<ResourceLanguageSelector>;
+  setCloudAvailable: SAction<Array<ProjectDto>>;
 
   createProjectFromTutorial: ASThunk<CreateProjectFromTutorialArgs>;
   createDemoFromTutorial: ASThunk<string>;

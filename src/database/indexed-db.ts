@@ -1,6 +1,6 @@
 import Dexie, { Transaction } from "dexie";
 
-import { ProjectId, CloudProjectId } from "../model/project-core";
+import { ProjectId, CloudProjectId, CloudUserId} from "../model/project-core";
 import { IProjectSummary } from "../model/projects";
 import { StoredProjectDescriptor } from "../model/project";
 import {
@@ -59,6 +59,7 @@ export type CreateProjectOptions = Partial<{
   linkedContentRef: LinkedContentRef;
   assets: Array<AddAssetDescriptor>;
   cloudProjectId: string | null;
+  cloudUserId: string | null;
 }>;
 
 const _defaultNewProjectProgram =
@@ -70,6 +71,7 @@ const _defaultCreateProjectOptions: Required<CreateProjectOptions> = {
   linkedContentRef: kLinkedContentRefNone,
   assets: [],
   cloudProjectId: null,
+  cloudUserId: null,
 };
 
 // TODO: Is there a good way to avoid repeating this information here vs
@@ -81,6 +83,7 @@ interface ProjectSummaryRecord {
   linkedContentRef: LinkedContentRef; // New in V5
   summary?: string;
   cloudProjectId?: CloudProjectId;
+  cloudUserId?: CloudUserId;
 }
 
 /** Sort `ProjectSummaryRecord` instances in descending order of mtime,
@@ -362,6 +365,7 @@ export class DexieStorage extends Dexie {
       linkedContentRef: completeOptions.linkedContentRef,
       summary: completeOptions.summary ?? undefined,
       cloudProjectId: completeOptions.cloudProjectId,
+      cloudUserId: completeOptions.cloudUserId,
     };
 
     const projectId = await this.projectSummaries.add(protoSummary);
@@ -504,6 +508,7 @@ export class DexieStorage extends Dexie {
       linkedContentRef: summaryRecord.linkedContentRef,
       summary: summaryRecord.summary,
       cloudProjectId: summaryRecord.cloudProjectId,
+      cloudUserId: summaryRecord.cloudUserId,
     };
   }
 
