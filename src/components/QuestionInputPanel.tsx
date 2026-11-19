@@ -47,11 +47,13 @@ const QuestionInputPanel = () => {
           tabIndex={-1}
         ></Form.Control>
         <div className="icon-container">
-          <FontAwesomeIcon
-            className="check-icon fa-lg"
-            icon="check-square"
+          <button
+            type="button"
+            className="check-button"
             onClick={submitAndYieldFocus}
-          />
+          >
+            <FontAwesomeIcon className="check-icon fa-lg" icon="check-square" />
+          </button>
         </div>
       </div>
     </div>
