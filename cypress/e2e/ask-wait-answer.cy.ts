@@ -16,7 +16,7 @@ context("Ask question and wait for answer", () => {
     if (method === "enter") {
       cy.pytchSendKeysToApp("\n");
     } else {
-      cy.get(".question-and-answer .check-icon").click();
+      cy.get('.question-and-answer button[aria-label="Submit answer"]').click();
     }
   };
 
