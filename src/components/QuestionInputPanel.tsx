@@ -46,7 +46,7 @@ const QuestionInputPanel = () => {
           onKeyDown={handleKeyPress}
           tabIndex={-1}
         ></Form.Control>
-        <div className="font-container">
+        <div className="icon-container">
           <FontAwesomeIcon
             className="check-icon fa-lg"
             icon="check-square"
