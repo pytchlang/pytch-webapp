@@ -1,5 +1,7 @@
 /// <reference types="cypress" />
 
+import { assertAccessibleName } from "./utils";
+
 context("Ask question and wait for answer", () => {
   before(() => {
     cy.pytchExactlyOneProject();
@@ -129,6 +131,31 @@ context("Ask question and wait for answer", () => {
       cy.pytchStdoutShouldEqual("Hello, Ben!\nYou are 47\n");
       speechBubble().should("not.exist");
       questionPrompt().should("not.exist");
+    })
+  );
+
+  [
+    { startShown: true, expInputName: "Your answer" },
+    { startShown: false, expInputName: "name?" },
+  ].forEach((spec) =>
+    it(`names answer input and button (shown ${spec.startShown})`, () => {
+      cy.pytchBuildCode(`
+        import pytch
+
+        class Interviewer(pytch.Sprite):
+          Costumes = ["red-rectangle-80-60.png"]
+          start_shown = ${spec.startShown ? "True" : "False"}
+
+          @pytch.when_key_pressed("a")
+          def conduct_interview(self):
+            self.ask_and_wait("name?")
+      `);
+
+      cy.pytchSendKeysToProject("a");
+      const panelElt = (selector: string) =>
+        cy.get(`.question-and-answer ${selector}`);
+      assertAccessibleName(panelElt("input"), spec.expInputName);
+      assertAccessibleName(panelElt("button"), "Submit answer");
     })
   );
 
