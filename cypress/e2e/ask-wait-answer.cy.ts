@@ -37,29 +37,13 @@ context("Ask question and wait for answer", () => {
     },
   ].forEach((spec) =>
     it(`can ask questions sequentially (${spec.tag})`, () => {
-      cy.pytchBuildCode(`
-        import pytch
-
-        class Interviewer(pytch.Sprite):
-          Costumes = ["red-rectangle-80-60.png"]
-          start_shown = ${spec.startShown ? "True" : "False"}
-
-          @pytch.when_key_pressed("a")
-          def conduct_interview(self):
-            self.name = self.ask_and_wait("name?")
-            self.str_age = self.ask_and_wait("age?")
-
-          @pytch.when_key_pressed("b")
-          def summarise_answers(self):
-            self.show()
-            self.say(f"Hi {self.name}; you are {self.str_age}")
-      `);
+      cy.pytchBuildCode(interviewerProgram(spec.startShown));
 
       cy.pytchShouldHaveBuiltWithoutErrors();
       spec.questionSelectorFun().should("not.exist");
       spec.absentSelectorFun().should("not.exist");
 
-      cy.pytchSendKeysToProject("a");
+      cy.pytchSendKeysToProject("b");
       spec.absentSelectorFun().should("not.exist");
       spec.questionSelectorFun().contains("name?");
 
@@ -71,9 +55,7 @@ context("Ask question and wait for answer", () => {
       spec.questionSelectorFun().should("not.exist");
       spec.absentSelectorFun().should("not.exist");
       cy.get("#pytch-speech-bubbles").should("be.focused");
-
-      cy.pytchSendKeysToProject("b");
-      speechBubble().contains("Hi Ben; you are 47");
+      cy.pytchStdoutShouldEqual("name Ben age 47\n");
     })
   );
 
