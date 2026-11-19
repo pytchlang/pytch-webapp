@@ -452,3 +452,30 @@ export function assertAccessibleName(
     cy.wrap(computedAccessibleName(elts[0])).should("equal", expName);
   });
 }
+
+/** Return the code of a Pytch program with one sprite, "Interviewer",
+ * which asks questions.  Pressing "a" makes it ask "name?" and then
+ * print the answer as `name Ben`.  Pressing "b" makes it ask "name?"
+ * then "age?", and print `name Ben age 47`.  If `startShown` is true,
+ * the sprite is shown, so its questions appear in speech bubbles.
+ * Otherwise they appear as the prompt of the question input panel. */
+export function interviewerProgram(startShown: boolean): string {
+  return `
+    import pytch
+
+    class Interviewer(pytch.Sprite):
+      Costumes = ["red-rectangle-80-60.png"]
+      start_shown = ${startShown ? "True" : "False"}
+
+      @pytch.when_key_pressed("a")
+      def ask_one_question(self):
+        name = self.ask_and_wait("name?")
+        print(f"name {name}")
+
+      @pytch.when_key_pressed("b")
+      def ask_two_questions(self):
+        name = self.ask_and_wait("name?")
+        age = self.ask_and_wait("age?")
+        print(f"name {name} age {age}")
+  `;
+}
