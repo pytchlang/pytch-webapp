@@ -258,9 +258,12 @@ type FocusableAreaKind =
   | "medialib-filter-switch"
   | "medialib-cancel-button"
   | "flat-asset"
+  | "flat-assets-tab"
   | "green-flag"
   | "coords-chooser-overlay"
   | "stage"
+  | "question-answer-input"
+  | "question-submit-button"
   | "stage-controls-dropdown"
   | "stage-controls-dropdown-entry"
   | "progress-node"
@@ -347,7 +350,10 @@ export function assertFocus(
     | "demo-chapter-nav-prev"
     | "green-flag"
     | "coords-chooser-overlay"
-    | "stage",
+    | "stage"
+    | "flat-assets-tab"
+    | "question-answer-input"
+    | "question-submit-button",
   locWithinArea: void
 ): void;
 
@@ -607,6 +613,9 @@ export function assertFocus(area: FocusableAreaKind, locWithinArea: any): void {
         const childIdx1b = assetIdx + 1;
         return `.AssetCardList *:nth-child(${childIdx1b})`;
       }
+      case "flat-assets-tab": {
+        return ".AssetCardPane-container ul.nav-tabs li:first-child button";
+      }
       case "green-flag": {
         return "button.GreenFlag";
       }
@@ -615,6 +624,12 @@ export function assertFocus(area: FocusableAreaKind, locWithinArea: any): void {
       }
       case "stage": {
         return "#pytch-speech-bubbles";
+      }
+      case "question-answer-input": {
+        return ".question-and-answer input";
+      }
+      case "question-submit-button": {
+        return ".question-and-answer button";
       }
       case "stage-controls-dropdown": {
         const expExpandedValue =
