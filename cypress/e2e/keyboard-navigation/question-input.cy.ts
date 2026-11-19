@@ -1,4 +1,5 @@
 import { assertFocus, kShiftTab, realPress } from "./utils";
+import { interviewerProgram } from "../utils";
 
 context("Question input panel", () => {
   before(() => {
@@ -10,24 +11,7 @@ context("Question input panel", () => {
   [true, false].forEach((startShown) =>
     context(`asking sprite shown ${startShown}`, () => {
       beforeEach(() => {
-        cy.pytchBuildCode(`
-          import pytch
-
-          class Interviewer(pytch.Sprite):
-            Costumes = ["red-rectangle-80-60.png"]
-            start_shown = ${startShown ? "True" : "False"}
-
-            @pytch.when_key_pressed("a")
-            def ask_one_question(self):
-              name = self.ask_and_wait("name?")
-              print(f"name {name}")
-
-            @pytch.when_key_pressed("b")
-            def ask_two_questions(self):
-              name = self.ask_and_wait("name?")
-              age = self.ask_and_wait("age?")
-              print(f"name {name} age {age}")
-        `);
+        cy.pytchBuildCode(interviewerProgram(startShown));
 
         cy.pytchGreenFlag();
         assertFocus("stage");
