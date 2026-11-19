@@ -1,4 +1,5 @@
 import React, { ChangeEvent } from "react";
+import { useTranslation } from "react-i18next";
 import { useStoreState, useStoreActions } from "../store";
 import { focusOrBlurElementFun, submitOnEnterKeyFun } from "../utils";
 
@@ -6,6 +7,7 @@ import Form from "react-bootstrap/Form";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 
 const QuestionInputPanel = () => {
+  const { t } = useTranslation("ide");
   const state = useStoreState((state) => state.userTextInput.state);
   const maybePrompt = useStoreState((state) => state.userTextInput.prompt);
   const answer = useStoreState((state) => state.userTextInput.answer);
@@ -51,6 +53,7 @@ const QuestionInputPanel = () => {
             type="button"
             className="check-button"
             onClick={submitAndYieldFocus}
+            aria-label={t("question-input.submit")}
           >
             <FontAwesomeIcon className="check-icon fa-lg" icon="check-square" />
           </button>
