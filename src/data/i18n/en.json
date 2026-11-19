@@ -529,6 +529,7 @@
   "ide.project-action.screenshot": "Screenshot",
   "ide.project-action.show-coords": "Show coordinates",
   "ide.project-action.show-tooltips": "Show tooltips",
+  "ide.question-input.answer": "Your answer",
   "ide.question-input.submit": "Submit answer",
   "ide.script.accessible-name": "script {{position}} of {{total}}: {{hatBlock}}",
   "ide.script.action.change-hat-block": "Change hat block",

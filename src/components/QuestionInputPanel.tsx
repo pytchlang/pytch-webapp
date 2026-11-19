@@ -36,17 +36,29 @@ const QuestionInputPanel = () => {
 
   const handleKeyPress = submitOnEnterKeyFun(submitAndYieldFocus, true);
 
+  // If there's a prompt, it labels the input.  Otherwise (the question
+  // is in the asking sprite's speech bubble), use a generic label.
+  const promptId = "pytch-question-prompt";
+  const labelProps =
+    maybePrompt == null
+      ? { "aria-label": t("question-input.answer") }
+      : { "aria-labelledby": promptId };
+
   return (
     <div className="question-and-answer">
-      {maybePrompt == null ? null : <div className="prompt">{maybePrompt}</div>}
+      {maybePrompt == null ? null : (
+        <div id={promptId} className="prompt">
+          {maybePrompt}
+        </div>
+      )}
       <div className="input">
         <Form.Control
           ref={focusOrBlurElementFun(true, true)}
           type="text"
+          {...labelProps}
           value={answer}
           onChange={handleChange}
           onKeyDown={handleKeyPress}
-          tabIndex={-1}
         ></Form.Control>
         <div className="icon-container">
           <button

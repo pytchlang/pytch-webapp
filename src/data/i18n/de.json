@@ -529,6 +529,7 @@
   "ide.project-action.screenshot": "Bildschirmfoto",
   "ide.project-action.show-coords": "Koordinaten anzeigen",
   "ide.project-action.show-tooltips": "Tooltips anzeigen",
+  "ide.question-input.answer": "Deine Antwort",
   "ide.question-input.submit": "Antwort absenden",
   "ide.script.accessible-name": "Skript {{position}} von {{total}}: {{hatBlock}}",
   "ide.script.action.change-hat-block": "Startblock ändern",

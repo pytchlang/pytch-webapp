@@ -87,6 +87,7 @@
   "project-action.screenshot": "Screenshot",
   "project-action.show-coords": "Show coordinates",
   "project-action.show-tooltips": "Show tooltips",
+  "question-input.answer": "Your answer",
   "question-input.submit": "Submit answer",
   "script.accessible-name": "script {{position}} of {{total}}: {{hatBlock}}",
   "script.action.change-hat-block": "Change hat block",

@@ -69,6 +69,7 @@
   "project-action.screenshot": "Gabháil scáileáin",
   "project-action.show-coords": "Taispeáin comhordanáidí",
   "project-action.show-tooltips": "Taispeáin leideanna uirlise",
+  "question-input.answer": "D'fhreagra",
   "question-input.submit": "Seol an freagra",
   "script.accessible-name": "script {{position}} as {{total}}: {{hatBlock}}",
   "script.action.change-hat-block": "Athraigh bloc hata",
