@@ -1,4 +1,5 @@
 import React, { ChangeEvent } from "react";
+import { useTranslation } from "react-i18next";
 import { useStoreState, useStoreActions } from "../store";
 import { focusOrBlurElementFun, submitOnEnterKeyFun } from "../utils";
 
@@ -6,6 +7,7 @@ import Form from "react-bootstrap/Form";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 
 const QuestionInputPanel = () => {
+  const { t } = useTranslation("ide");
   const state = useStoreState((state) => state.userTextInput.state);
   const maybePrompt = useStoreState((state) => state.userTextInput.prompt);
   const answer = useStoreState((state) => state.userTextInput.answer);
@@ -34,24 +36,39 @@ const QuestionInputPanel = () => {
 
   const handleKeyPress = submitOnEnterKeyFun(submitAndYieldFocus, true);
 
+  // If there's a prompt, it labels the input.  Otherwise (the question
+  // is in the asking sprite's speech bubble), use a generic label.
+  const promptId = "pytch-question-prompt";
+  const labelProps =
+    maybePrompt == null
+      ? { "aria-label": t("question-input.answer") }
+      : { "aria-labelledby": promptId };
+
   return (
     <div className="question-and-answer">
-      {maybePrompt == null ? null : <div className="prompt">{maybePrompt}</div>}
+      {maybePrompt == null ? null : (
+        <div id={promptId} className="prompt">
+          {maybePrompt}
+        </div>
+      )}
       <div className="input">
         <Form.Control
           ref={focusOrBlurElementFun(true, true)}
           type="text"
+          {...labelProps}
           value={answer}
           onChange={handleChange}
           onKeyDown={handleKeyPress}
-          tabIndex={-1}
         ></Form.Control>
-        <div className="font-container">
-          <FontAwesomeIcon
-            className="check-icon fa-lg"
-            icon="check-square"
+        <div className="icon-container">
+          <button
+            type="button"
+            className="check-button"
             onClick={submitAndYieldFocus}
-          />
+            aria-label={t("question-input.submit")}
+          >
+            <FontAwesomeIcon className="check-icon fa-lg" icon="check-square" />
+          </button>
         </div>
       </div>
     </div>

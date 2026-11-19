@@ -559,6 +559,8 @@
   "ide.project-action.screenshot": "Gabháil scáileáin",
   "ide.project-action.show-coords": "Taispeáin comhordanáidí",
   "ide.project-action.show-tooltips": "Taispeáin leideanna uirlise",
+  "ide.question-input.answer": "D'fhreagra",
+  "ide.question-input.submit": "Seol an freagra",
   "ide.script.accessible-name": "script {{position}} as {{total}}: {{hatBlock}}",
   "ide.script.action.change-hat-block": "Athraigh bloc hata",
   "ide.script.action.duplicate": "Script a dhúbailt",

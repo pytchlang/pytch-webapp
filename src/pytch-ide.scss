@@ -148,7 +148,7 @@ $stage-controls-height: 37.6px;
     }
     .input {
       position: relative;
-      .font-container {
+      .icon-container {
         position: absolute;
         right: 8px;
         top: 0px;
@@ -156,8 +156,13 @@ $stage-controls-height: 37.6px;
         display: flex;
         flex-direction: column;
         justify-content: center;
-        .check-icon {
+        .check-button {
+          border: none;
+          background: none;
+          padding: 0px;
           cursor: pointer;
+        }
+        .check-icon {
           @include foreground-color-as-button($pytch-colour-main-blue);
         }
       }

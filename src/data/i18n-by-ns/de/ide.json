@@ -85,6 +85,8 @@
   "project-action.screenshot": "Bildschirmfoto",
   "project-action.show-coords": "Koordinaten anzeigen",
   "project-action.show-tooltips": "Tooltips anzeigen",
+  "question-input.answer": "Deine Antwort",
+  "question-input.submit": "Antwort absenden",
   "script.accessible-name": "Skript {{position}} von {{total}}: {{hatBlock}}",
   "script.action.change-hat-block": "Startblock ändern",
   "script.action.duplicate": "Skript duplizieren",
