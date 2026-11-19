@@ -1,6 +1,6 @@
 /// <reference types="cypress" />
 
-import { assertAccessibleName } from "./utils";
+import { assertAccessibleName, interviewerProgram } from "./utils";
 
 context("Ask question and wait for answer", () => {
   before(() => {
@@ -139,17 +139,7 @@ context("Ask question and wait for answer", () => {
     { startShown: false, expInputName: "name?" },
   ].forEach((spec) =>
     it(`names answer input and button (shown ${spec.startShown})`, () => {
-      cy.pytchBuildCode(`
-        import pytch
-
-        class Interviewer(pytch.Sprite):
-          Costumes = ["red-rectangle-80-60.png"]
-          start_shown = ${spec.startShown ? "True" : "False"}
-
-          @pytch.when_key_pressed("a")
-          def conduct_interview(self):
-            self.ask_and_wait("name?")
-      `);
+      cy.pytchBuildCode(interviewerProgram(spec.startShown));
 
       cy.pytchSendKeysToProject("a");
       const panelElt = (selector: string) =>
@@ -160,15 +150,7 @@ context("Ask question and wait for answer", () => {
   );
 
   it("resets question on opening project", () => {
-    cy.pytchBuildCode(`
-      import pytch
-
-      class Interviewer(pytch.Sprite):
-        Costumes = []
-        @pytch.when_key_pressed("a")
-        def conduct_interview(self):
-          self.ask_and_wait("name?")
-    `);
+    cy.pytchBuildCode(interviewerProgram(false));
 
     cy.pytchSendKeysToProject("a");
     questionPrompt().contains("name?");
@@ -178,15 +160,7 @@ context("Ask question and wait for answer", () => {
   });
 
   it("resets question on red stop", () => {
-    cy.pytchBuildCode(`
-      import pytch
-
-      class Interviewer(pytch.Sprite):
-        Costumes = []
-        @pytch.when_key_pressed("a")
-        def conduct_interview(self):
-          self.ask_and_wait("name?")
-    `);
+    cy.pytchBuildCode(interviewerProgram(false));
 
     cy.pytchSendKeysToProject("a");
     questionPrompt().contains("name?");
