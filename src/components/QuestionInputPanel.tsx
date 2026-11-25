@@ -9,6 +9,7 @@ import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 const QuestionInputPanel = () => {
   const { t } = useTranslation("ide");
   const state = useStoreState((state) => state.userTextInput.state);
+  const questionId = useStoreState((state) => state.userTextInput.questionId);
   const maybePrompt = useStoreState((state) => state.userTextInput.prompt);
   const answer = useStoreState((state) => state.userTextInput.answer);
   const { setAnswer, submit } = useStoreActions(
@@ -44,8 +45,10 @@ const QuestionInputPanel = () => {
       ? { "aria-label": t("question-input.answer") }
       : { "aria-labelledby": promptId };
 
+  // The key ensures that if one question replaces another, the input is
+  // re-mounted, and so takes focus and is announced by screen readers.
   return (
-    <div className="question-and-answer">
+    <div key={questionId} className="question-and-answer">
       {maybePrompt == null ? null : (
         <div id={promptId} className="prompt">
           {maybePrompt}
