@@ -245,7 +245,8 @@ export class ProjectEngine {
         if (
           liveBubble.content !== wantedBubble.content ||
           liveBubble.tipX !== wantedBubble.tipX ||
-          liveBubble.tipY !== wantedBubble.tipY
+          liveBubble.tipY !== wantedBubble.tipY ||
+          liveBubble.isLiveQuestion !== wantedBubble.isLiveQuestion
         ) {
           bubblesToRemove.add(liveBubble.speakerId);
           bubblesToAdd.add(wantedBubble);
