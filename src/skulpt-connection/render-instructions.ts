@@ -12,6 +12,11 @@ export interface ImageRenderInstruction {
 export interface SpeechBubbleRenderInstruction {
   kind: "RenderSpeechBubble";
   speaker_id: number;
+
+  // Unique across all speakers.  Identifies the utterance, so can be
+  // compared with the speech_id of a question's IntendedPromptLocation.
+  speech_id: number;
+
   content: string;
   tip_x: number;
   tip_y: number;

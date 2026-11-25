@@ -117,6 +117,72 @@ context("Ask question and wait for answer", () => {
     })
   );
 
+  context("prompt's intended speech bubble", () => {
+    beforeEach(() => {
+      cy.pytchBuildCode(interviewerProgram(true));
+      cy.pytchShouldHaveBuiltWithoutErrors();
+      cy.pytchSendKeysToProject("a");
+      speechBubble().should("have.length", 1).contains("name?");
+      questionPrompt().should("not.exist");
+    });
+
+    // The accessible name should not depend on where the prompt is.
+    const assertPromptInPanel = () => {
+      questionPrompt().should("have.text", "name?");
+      assertAccessibleName(answerInput(), "name?");
+    };
+
+    const submitAndAssertFinished = () => {
+      answerInput().focus();
+      submitQuestionAnswer("Ben", "enter");
+      cy.pytchStdoutShouldEqual("name Ben\n");
+      answerInput().should("not.exist");
+    };
+
+    it("is absent while sprite is hidden", () => {
+      cy.pytchSendKeysToProject("h");
+      speechBubble().should("not.exist");
+      assertPromptInPanel();
+
+      cy.pytchSendKeysToProject("v");
+      speechBubble().contains("name?");
+      questionPrompt().should("not.exist");
+
+      submitAndAssertFinished();
+      speechBubble().should("not.exist");
+    });
+
+    it("is replaced by other speech", () => {
+      cy.pytchSendKeysToProject("s");
+      speechBubble().should("have.length", 1).contains("hello");
+      assertPromptInPanel();
+
+      submitAndAssertFinished();
+      speechBubble().contains("hello");
+    });
+
+    it("is removed by empty speech", () => {
+      cy.pytchSendKeysToProject("n");
+      speechBubble().should("not.exist");
+      assertPromptInPanel();
+      submitAndAssertFinished();
+    });
+
+    it("does not affect focus or partial answer", () => {
+      cy.pytchSendKeysToApp("Be");
+
+      cy.pytchSendKeysToProject("h");
+      assertPromptInPanel();
+      cy.get("#pytch-speech-bubbles").should("be.focused");
+      answerInput().should("have.value", "Be");
+
+      cy.pytchSendKeysToProject("v");
+      questionPrompt().should("not.exist");
+      cy.get("#pytch-speech-bubbles").should("be.focused");
+      answerInput().should("have.value", "Be");
+    });
+  });
+
   [true, false].forEach((startShown) =>
     it(`names answer input and button (shown ${startShown})`, () => {
       cy.pytchBuildCode(interviewerProgram(startShown));
