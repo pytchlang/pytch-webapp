@@ -6,6 +6,10 @@ import { focusOrBlurElementFun, submitOnEnterKeyFun } from "../utils";
 import Form from "react-bootstrap/Form";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 
+// This needs to have a stable identity, so that the input takes focus
+// when mounted but not each time the panel is re-rendered.
+const focusElement = focusOrBlurElementFun(true, true);
+
 const QuestionInputPanel = () => {
   const { t } = useTranslation("ide");
   const state = useStoreState((state) => state.userTextInput.state);
@@ -30,8 +34,7 @@ const QuestionInputPanel = () => {
 
     // Give the focus back to the stage (which in fact means the
     // speech-bubble layer).  If another question is queued, we'll
-    // take focus back when it's rendered, via the focusOrBlurFun()
-    // call above.
+    // take focus back when it's rendered, via focusElement().
     document.getElementById("pytch-speech-bubbles")?.focus();
   };
 
@@ -54,7 +57,7 @@ const QuestionInputPanel = () => {
       {maybePrompt == null ? null : <div className="prompt">{maybePrompt}</div>}
       <div className="input">
         <Form.Control
-          ref={focusOrBlurElementFun(true, true)}
+          ref={focusElement}
           type="text"
           aria-label={inputName}
           value={answer}
