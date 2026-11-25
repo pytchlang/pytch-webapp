@@ -117,6 +117,42 @@ context("Ask question and wait for answer", () => {
     })
   );
 
+  context("question of deleted clone", () => {
+    beforeEach(() => {
+      cy.pytchBuildCode(`
+        import pytch
+
+        class Banana(pytch.Sprite):
+          Costumes = ["red-rectangle-80-60.png"]
+
+          @pytch.when_key_pressed("c")
+          def make_clone(self):
+            self.create_clone()
+
+          @pytch.when_I_start_as_a_clone
+          def ask_name(self):
+            self.go_to_xy(-100, 0)
+            self.ask_and_wait("name?")
+
+          @pytch.when_key_pressed("d")
+          def delete(self):
+            self.delete_this_clone()
+
+        class Orange(pytch.Sprite):
+          Costumes = ["red-rectangle-80-60.png"]
+
+          @pytch.when_key_pressed("o")
+          def ask_age(self):
+            age = self.ask_and_wait("age?")
+            print(f"You are {age}")
+      `);
+      cy.pytchShouldHaveBuiltWithoutErrors();
+      cy.pytchSendKeysToProject("c");
+      assertAccessibleName(answerInput(), "name?");
+      cy.pytchSendKeysToApp("Be");
+    });
+  });
+
   context("prompt's intended speech bubble", () => {
     beforeEach(() => {
       cy.pytchBuildCode(interviewerProgram(true));
