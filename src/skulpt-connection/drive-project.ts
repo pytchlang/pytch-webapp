@@ -36,6 +36,9 @@ export interface ISpeechBubble {
   content: string;
   tipX: number;
   tipY: number;
+
+  // Does this bubble contain the prompt of the live question?
+  isLiveQuestion: boolean;
 }
 
 type LiveSpeechBubble = ISpeechBubble & { div: HTMLDivElement };
@@ -139,17 +142,18 @@ export class ProjectEngine {
   // needing to clamp it to the right or top edge, we replace the 'left'
   // constraint with 'right', or the 'bottom' with 'top'.
 
-  createRawSpeechBubble(content: string): HTMLDivElement {
+  createRawSpeechBubble(bubble: ISpeechBubble): HTMLDivElement {
     // This is really tedious but it seemed worse to bring React and JSX
     // into it.
     let div = document.createElement("div");
     div.className = "speech-bubble";
+    if (bubble.isLiveQuestion) div.classList.add("live-question");
     div.style.left = "0px";
     div.style.bottom = "0px";
 
     let contentSpan = document.createElement("span");
     contentSpan.className = "content";
-    contentSpan.innerText = content;
+    contentSpan.innerText = bubble.content;
     div.appendChild(contentSpan);
 
     let arrowDiv = document.createElement("div");
@@ -160,7 +164,7 @@ export class ProjectEngine {
   }
 
   addSpeechBubble(bubble: ISpeechBubble) {
-    const div = this.createRawSpeechBubble(bubble.content);
+    const div = this.createRawSpeechBubble(bubble);
     this.bubblesDiv.appendChild(div);
 
     const canvasWidth = this.canvas.width;
@@ -242,7 +246,8 @@ export class ProjectEngine {
         if (
           liveBubble.content !== wantedBubble.content ||
           liveBubble.tipX !== wantedBubble.tipX ||
-          liveBubble.tipY !== wantedBubble.tipY
+          liveBubble.tipY !== wantedBubble.tipY ||
+          liveBubble.isLiveQuestion !== wantedBubble.isLiveQuestion
         ) {
           bubblesToRemove.add(liveBubble.speakerId);
           bubblesToAdd.add(wantedBubble);
@@ -306,16 +311,18 @@ export class ProjectEngine {
           this.canvasContext.restore();
           break;
 
-        case "RenderSpeechBubble":
-          if (instr.speech_id === maybeQuestionSpeechId)
-            promptIsInBubble = true;
+        case "RenderSpeechBubble": {
+          const isLiveQuestion = instr.speech_id === maybeQuestionSpeechId;
+          if (isLiveQuestion) promptIsInBubble = true;
           wantedSpeechBubbles.set(instr.speaker_id, {
             speakerId: instr.speaker_id,
             content: instr.content,
             tipX: instr.tip_x,
             tipY: instr.tip_y,
+            isLiveQuestion,
           });
           break;
+        }
 
         case "RenderAttributeWatcher":
           wantedWatchers.push(instr);

@@ -279,6 +279,20 @@ $speech-bubble-max-height: stage-scaled(180px);
     border-left: stage-scaled(6px) solid transparent;
     border-right: stage-scaled(6px) solid transparent;
   }
+
+  // Highlight the live question's bubble with the colours of an active
+  // activity-bar tab; the border and arrow match the answer box's submit
+  // button (.check-icon).  The thicker border avoids relying on colour.
+  &.live-question {
+    .content {
+      background-color: $pytch-colour-main-yellow;
+      border-width: stage-scaled-border(3px);
+      border-color: $pytch-colour-main-blue;
+    }
+    .arrow {
+      border-top-color: $pytch-colour-main-blue;
+    }
+  }
 }
 
 /* This div appears at top level in the DOM even though it's logically

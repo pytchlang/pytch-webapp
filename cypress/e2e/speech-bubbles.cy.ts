@@ -238,6 +238,73 @@ context("Speech bubbles", () => {
       );
   });
 
+  it("highlights bubble of live question", () => {
+    cy.pytchBuildCode(`
+      import pytch
+
+      class Talker(pytch.Sprite):
+        Costumes = ["red-rectangle-80-60.png"]
+        @pytch.when_key_pressed("t")
+        def talk(self):
+          self.go_to_xy(0, 100)
+          self.say("hello")
+
+      class Alien(pytch.Sprite):
+        Costumes = ["red-rectangle-80-60.png"]
+        @pytch.when_key_pressed("a")
+        def ask_name(self):
+          self.go_to_xy(-100, 0)
+          self.ask_and_wait("name?")
+        @pytch.when_key_pressed("s")
+        def say_name(self):
+          self.say("name?")
+
+      class Earthling(pytch.Sprite):
+        Costumes = ["red-rectangle-80-60.png"]
+        @pytch.when_key_pressed("e")
+        def ask_age(self):
+          self.go_to_xy(100, 0)
+          self.ask_and_wait("age?")
+    `);
+    cy.pytchShouldHaveBuiltWithoutErrors();
+
+    const assertBubbles = (expAll: string[], expHighlighted: string[]) => {
+      const assertContents = (selector: string, expContents: string[]) =>
+        cy.get("#pytch-speech-bubbles").should(($stage) => {
+          const bubbles = $stage.find(selector).toArray();
+          const contents = bubbles.map((bubble) => bubble.innerText.trim());
+          expect(contents.sort()).deep.equal(expContents);
+        });
+      assertContents("div.speech-bubble", expAll);
+      assertContents("div.speech-bubble.live-question", expHighlighted);
+    };
+
+    const submitAnswer = () =>
+      cy.get(".question-and-answer input").type("xyz{enter}");
+
+    cy.pytchSendKeysToProject("t");
+    assertBubbles(["hello"], []);
+
+    cy.pytchSendKeysToProject("a");
+    assertBubbles(["hello", "name?"], ["name?"]);
+
+    // The Earthling's question is queued, so not yet live.
+    cy.pytchSendKeysToProject("e");
+    assertBubbles(["age?", "hello", "name?"], ["name?"]);
+
+    // Other speech is not highlighted, even if it has the same content.
+    cy.pytchSendKeysToProject("s");
+    assertBubbles(["age?", "hello", "name?"], []);
+
+    // The content and position of the Earthling's bubble do not change,
+    // but it should become highlighted when its question becomes live.
+    submitAnswer();
+    assertBubbles(["age?", "hello", "name?"], ["age?"]);
+
+    submitAnswer();
+    assertBubbles(["hello", "name?"], []);
+  });
+
   it("scales speech bubble size with stage", () => {
     // Put the sprite in the top-left corner, so the bubble is clamped
     // to the top and left edges.  Make the content long enough that
