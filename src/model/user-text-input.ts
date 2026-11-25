@@ -1,5 +1,6 @@
 import { Action, action, Thunk, thunk } from "easy-peasy";
 import { IPytchAppModel } from ".";
+import { propSetterAction } from "../utils";
 
 ////////////////////////////////////////////////////////////////////////////////
 //
@@ -104,6 +105,13 @@ export interface IUserTextInput {
   questionId: number;
   prompt: QuestionPrompt;
 
+  // Is the prompt currently displayed in its intended speech bubble?
+  // This can change during the lifetime of a question, e.g., if the
+  // sprite is hidden, or says something else.  If not in a bubble, the
+  // prompt (if there is one) should be displayed in the answer box.
+  promptIsInBubble: boolean;
+  setPromptIsInBubble: Action<IUserTextInput, boolean>;
+
   // Ensure we are asking the given question as received from the VM. It
   // is permissible, and is a no-op, to make consecutive calls to
   // setQuestion() with the same question-id and no intervening
@@ -132,6 +140,7 @@ export const userTextInput: IUserTextInput = {
     // have a consistent state.
     state.questionId = 0;
     state.prompt = { kind: "none" };
+    state.promptIsInBubble = false;
     state.answer = "";
     state.state = "idle";
   }),
@@ -157,9 +166,17 @@ export const userTextInput: IUserTextInput = {
 
     state.questionId = questionFromVM.id;
     state.prompt = questionFromVM.prompt;
+
+    // Until the next render tells us otherwise, assume that a prompt is
+    // where it was intended to be.
+    state.promptIsInBubble =
+      maybeIntendedSpeechId(questionFromVM.prompt) != null;
+
     state.answer = ""; // TODO: Allow ask/wait-answer to specify initial answer?
     state.state = "interactable";
   }),
+
+  setPromptIsInBubble: propSetterAction("promptIsInBubble"),
 
   setAnswer: action((state, value) => {
     if (state.state !== "interactable")
@@ -194,6 +211,7 @@ export const userTextInput: IUserTextInput = {
 
   questionId: 0,
   prompt: { kind: "none" },
+  promptIsInBubble: false,
   answer: "",
   state: "idle",
 };
