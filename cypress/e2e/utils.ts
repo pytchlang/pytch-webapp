@@ -458,7 +458,10 @@ export function assertAccessibleName(
  * print the answer as `name Ben`.  Pressing "b" makes it ask "name?"
  * then "age?", and print `name Ben age 47`.  If `startShown` is true,
  * the sprite is shown, so its questions appear in speech bubbles.
- * Otherwise they appear as the prompt of the question input panel. */
+ * Otherwise they appear as the prompt of the question input panel.
+ *
+ * Pressing "h" hides the sprite; "v" makes it visible.  Pressing "s"
+ * makes it say "hello"; "n" makes it say nothing. */
 export function interviewerProgram(startShown: boolean): string {
   return `
     import pytch
@@ -477,5 +480,21 @@ export function interviewerProgram(startShown: boolean): string {
         name = self.ask_and_wait("name?")
         age = self.ask_and_wait("age?")
         print(f"name {name} age {age}")
+
+      @pytch.when_key_pressed("h")
+      def become_hidden(self):
+        self.hide()
+
+      @pytch.when_key_pressed("v")
+      def become_visible(self):
+        self.show()
+
+      @pytch.when_key_pressed("s")
+      def say_hello(self):
+        self.say("hello")
+
+      @pytch.when_key_pressed("n")
+      def say_nothing(self):
+        self.say("")
   `;
 }
