@@ -55,6 +55,31 @@ describe("User text input", () => {
     assert.equal(state.answer, "");
   });
 
+  it("tracks whether prompt is in bubble", () => {
+    const store = makeStore();
+    const actions = store.getActions().userTextInput;
+    const assertPromptIsInBubble = (expected: boolean) =>
+      assert.equal(store.getState().userTextInput.promptIsInBubble, expected);
+
+    assertPromptIsInBubble(false);
+    actions.setQuestion(nameQuestion);
+    assertPromptIsInBubble(false);
+    actions.setQuestion(ageQuestion);
+    assertPromptIsInBubble(true);
+
+    actions.setPromptIsInBubble(false);
+    assertPromptIsInBubble(false);
+
+    // Repeating the question should have no effect.
+    actions.setQuestion(ageQuestion);
+    assertPromptIsInBubble(false);
+
+    actions.setPromptIsInBubble(true);
+    assertPromptIsInBubble(true);
+    actions.reset();
+    assertPromptIsInBubble(false);
+  });
+
   it("rejects question while answer submitted", () => {
     const store = makeStore();
     const actions = store.getActions().userTextInput;
