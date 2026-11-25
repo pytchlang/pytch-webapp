@@ -42,28 +42,23 @@ const QuestionInputPanel = () => {
       ? prompt.text
       : null;
 
-  // If there's a prompt, it labels the input.  Otherwise (the question
-  // is in the asking sprite's speech bubble), use a generic label.
-  const promptId = "pytch-question-prompt";
-  const labelProps =
-    maybePrompt == null
-      ? { "aria-label": t("question-input.answer") }
-      : { "aria-labelledby": promptId };
+  // The prompt names the input, wherever the prompt is displayed.  If
+  // there's no prompt, or it's blank, use a generic name.
+  const promptText = prompt.kind === "text" ? prompt.text.trim() : "";
+  const inputName = promptText || t("question-input.answer");
 
   // The key ensures that if one question replaces another, the input is
   // re-mounted, and so takes focus and is announced by screen readers.
   return (
     <div key={questionId} className="question-and-answer">
       {maybePrompt == null ? null : (
-        <div id={promptId} className="prompt">
-          {maybePrompt}
-        </div>
+        <div className="prompt">{maybePrompt}</div>
       )}
       <div className="input">
         <Form.Control
           ref={focusOrBlurElementFun(true, true)}
           type="text"
-          {...labelProps}
+          aria-label={inputName}
           value={answer}
           onChange={handleChange}
           onKeyDown={handleKeyPress}
