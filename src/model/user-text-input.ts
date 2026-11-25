@@ -54,6 +54,23 @@ import { IPytchAppModel } from ".";
 
 ////////////////////////////////////////////////////////////////////////////////
 
+// Where the VM intended the prompt to appear, decided once, when the
+// question was asked.  There might be no such speech bubble by the time
+// a frame is rendered.
+//
+// Property names are as used by the VM.
+export type IntendedPromptLocation =
+  | { kind: "answer-box" }
+  | { kind: "speech-bubble"; speech_id: number };
+
+export type QuestionPrompt =
+  | { kind: "none" }
+  | {
+      kind: "text";
+      text: string;
+      intended_location: IntendedPromptLocation;
+    };
+
 // Description, coming from the VM, of a question which should be live.
 export interface IQuestionFromVM {
   id: number;
