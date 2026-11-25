@@ -51,7 +51,7 @@ import { propSetterAction } from "../utils";
 //
 // The user's answer is get/set by the QuestionInputPanel component,
 // which renders the text input element, along with the live question's
-// prompt, if any.
+// prompt, if there is one and it is not displayed in a speech bubble.
 
 ////////////////////////////////////////////////////////////////////////////////
 

@@ -15,6 +15,9 @@ const QuestionInputPanel = () => {
   const state = useStoreState((state) => state.userTextInput.state);
   const questionId = useStoreState((state) => state.userTextInput.questionId);
   const prompt = useStoreState((state) => state.userTextInput.prompt);
+  const promptIsInBubble = useStoreState(
+    (state) => state.userTextInput.promptIsInBubble
+  );
   const answer = useStoreState((state) => state.userTextInput.answer);
   const { setAnswer, submit } = useStoreActions(
     (actions) => actions.userTextInput
@@ -41,9 +44,7 @@ const QuestionInputPanel = () => {
   const handleKeyPress = submitOnEnterKeyFun(submitAndYieldFocus, true);
 
   const maybePrompt =
-    prompt.kind === "text" && prompt.intended_location.kind === "answer-box"
-      ? prompt.text
-      : null;
+    prompt.kind === "text" && !promptIsInBubble ? prompt.text : null;
 
   // The prompt names the input, wherever the prompt is displayed.  If
   // there's no prompt, or it's blank, use a generic name.
