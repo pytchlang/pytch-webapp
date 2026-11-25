@@ -11,6 +11,7 @@ import {
 import { failIfNull } from "../utils";
 import {
   IQuestionFromVM,
+  maybeIntendedSpeechId,
   MaybeUserAnswerSubmissionToVM,
 } from "../model/user-text-input";
 import { FrameFiringArbiter } from "./frame-firing";
@@ -268,8 +269,11 @@ export class ProjectEngine {
     );
   }
 
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  render(project: any): ProjectRenderResult {
+  render(
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    project: any,
+    maybeQuestion: IQuestionFromVM | null
+  ): ProjectRenderResult {
     this.clearCanvas();
 
     const instructions = project.rendering_instructions();
@@ -280,6 +284,13 @@ export class ProjectEngine {
 
     let wantedSpeechBubbles: Map<SpeakerId, ISpeechBubble> = new Map();
     let wantedWatchers: Array<AttributeWatcherRenderInstruction> = [];
+
+    const maybeQuestionSpeechId =
+      maybeQuestion == null
+        ? null
+        : maybeIntendedSpeechId(maybeQuestion.prompt);
+    let promptIsInBubble = false;
+
     instructions.forEach((instr: RenderInstruction) => {
       switch (instr.kind) {
         case "RenderImage":
@@ -296,6 +307,8 @@ export class ProjectEngine {
           break;
 
         case "RenderSpeechBubble":
+          if (instr.speech_id === maybeQuestionSpeechId)
+            promptIsInBubble = true;
           wantedSpeechBubbles.set(instr.speaker_id, {
             speakerId: instr.speaker_id,
             content: instr.content,
@@ -318,10 +331,16 @@ export class ProjectEngine {
 
     this.patchLiveSpeechBubbles(wantedSpeechBubbles);
 
-    return {
-      succeeded: true,
-      webApiCalls: [() => this.webAppAPI.setVariableWatchers(wantedWatchers)],
-    };
+    let webApiCalls = [
+      () => this.webAppAPI.setVariableWatchers(wantedWatchers),
+    ];
+
+    if (maybeQuestion != null)
+      webApiCalls.push(() =>
+        this.webAppAPI.setPromptIsInBubble(promptIsInBubble)
+      );
+
+    return { succeeded: true, webApiCalls };
   }
 
   oneFrame(nowTime: number) {
@@ -361,16 +380,15 @@ export class ProjectEngine {
     }
 
     const question = projectState.maybe_live_question;
-    if (question == null) {
+    const maybeQuestion: IQuestionFromVM | null =
+      question == null ? null : { id: question.id, prompt: question.prompt };
+    if (maybeQuestion == null) {
       this.webAppAPI.clearUserQuestion();
     } else {
-      this.webAppAPI.askUserQuestion({
-        id: question.id,
-        prompt: question.prompt,
-      });
+      this.webAppAPI.askUserQuestion(maybeQuestion);
     }
 
-    const renderResult = this.render(project);
+    const renderResult = this.render(project, maybeQuestion);
     renderResult.webApiCalls.forEach((f) => f());
 
     if (renderResult.succeeded) {
