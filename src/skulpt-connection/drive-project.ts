@@ -36,6 +36,9 @@ export interface ISpeechBubble {
   content: string;
   tipX: number;
   tipY: number;
+
+  // Does this bubble contain the prompt of the live question?
+  isLiveQuestion: boolean;
 }
 
 type LiveSpeechBubble = ISpeechBubble & { div: HTMLDivElement };
@@ -306,16 +309,18 @@ export class ProjectEngine {
           this.canvasContext.restore();
           break;
 
-        case "RenderSpeechBubble":
-          if (instr.speech_id === maybeQuestionSpeechId)
-            promptIsInBubble = true;
+        case "RenderSpeechBubble": {
+          const isLiveQuestion = instr.speech_id === maybeQuestionSpeechId;
+          if (isLiveQuestion) promptIsInBubble = true;
           wantedSpeechBubbles.set(instr.speaker_id, {
             speakerId: instr.speaker_id,
             content: instr.content,
             tipX: instr.tip_x,
             tipY: instr.tip_y,
+            isLiveQuestion,
           });
           break;
+        }
 
         case "RenderAttributeWatcher":
           wantedWatchers.push(instr);
