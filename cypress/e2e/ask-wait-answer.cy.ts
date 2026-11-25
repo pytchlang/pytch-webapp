@@ -151,6 +151,28 @@ context("Ask question and wait for answer", () => {
       assertAccessibleName(answerInput(), "name?");
       cy.pytchSendKeysToApp("Be");
     });
+
+    it("is removed", () => {
+      cy.pytchSendKeysToProject("d");
+      answerInput().should("not.exist");
+      speechBubble().should("not.exist");
+    });
+
+    it("is replaced by queued question", () => {
+      cy.pytchSendKeysToProject("o");
+      speechBubble().should("have.length", 2);
+      cy.get("#pytch-speech-bubbles").should("be.focused");
+
+      cy.pytchSendKeysToProject("d");
+      speechBubble().should("have.length", 1).contains("age?");
+      answerInput().should("be.focused").and("have.value", "");
+      assertAccessibleName(answerInput(), "age?");
+
+      submitQuestionAnswer("47", "enter");
+      cy.pytchStdoutShouldEqual("You are 47\n");
+      answerInput().should("not.exist");
+      speechBubble().should("not.exist");
+    });
   });
 
   context("prompt's intended speech bubble", () => {
