@@ -29,6 +29,11 @@ import { IPytchAppModel } from ".";
 // It is also permissible to call reset() while in "interactable", to
 // move back to "idle".
 //
+// It is also permissible to call setQuestion() with a different
+// question while in "interactable".  This happens if the VM cancels the
+// live question (e.g., because the clone asking it has been deleted),
+// and another question was queued.  Any partial answer is discarded.
+//
 // The main ProjectEngine.oneFrame() method takes care of moving data in
 // both directions: passing a question from the VM to the webapp, and
 // passing an answer from the webapp to the VM.
@@ -75,9 +80,9 @@ export interface IUserTextInput {
 
   // Ensure we are asking the given question as received from the VM. It
   // is permissible, and is a no-op, to make consecutive calls to
-  // setQuestion() with no intervening successful call to
-  // maybeAcquireSubmission() as long as all such calls to setQuestion()
-  // have the same question-id.
+  // setQuestion() with the same question-id and no intervening
+  // successful call to maybeAcquireSubmission().  A call with a
+  // different question-id replaces the existing question.
   setQuestion: Action<IUserTextInput, IQuestionFromVM>;
 
   answer: string;
@@ -116,11 +121,8 @@ export const userTextInput: IUserTextInput = {
           // Same question we already have; do nothing.
           return;
         }
-        throw Error(
-          `cannot change question while "interactable"` +
-            ` (current qId ${state.questionId}` +
-            ` but called with qId ${questionFromVM.id})`
-        );
+        // Replace existing question, which the VM must have cancelled.
+        break;
       case "submitted":
         throw Error(`cannot set question while "submitted"`);
       default:
