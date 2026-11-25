@@ -117,6 +117,64 @@ context("Ask question and wait for answer", () => {
     })
   );
 
+  context("question of deleted clone", () => {
+    beforeEach(() => {
+      cy.pytchBuildCode(`
+        import pytch
+
+        class Banana(pytch.Sprite):
+          Costumes = ["red-rectangle-80-60.png"]
+
+          @pytch.when_key_pressed("c")
+          def make_clone(self):
+            self.create_clone()
+
+          @pytch.when_I_start_as_a_clone
+          def ask_name(self):
+            self.go_to_xy(-100, 0)
+            self.ask_and_wait("name?")
+
+          @pytch.when_key_pressed("d")
+          def delete(self):
+            self.delete_this_clone()
+
+        class Orange(pytch.Sprite):
+          Costumes = ["red-rectangle-80-60.png"]
+
+          @pytch.when_key_pressed("o")
+          def ask_age(self):
+            age = self.ask_and_wait("age?")
+            print(f"You are {age}")
+      `);
+      cy.pytchShouldHaveBuiltWithoutErrors();
+      cy.pytchSendKeysToProject("c");
+      assertAccessibleName(answerInput(), "name?");
+      cy.pytchSendKeysToApp("Be");
+    });
+
+    it("is removed", () => {
+      cy.pytchSendKeysToProject("d");
+      answerInput().should("not.exist");
+      speechBubble().should("not.exist");
+    });
+
+    it("is replaced by queued question", () => {
+      cy.pytchSendKeysToProject("o");
+      speechBubble().should("have.length", 2);
+      cy.get("#pytch-speech-bubbles").should("be.focused");
+
+      cy.pytchSendKeysToProject("d");
+      speechBubble().should("have.length", 1).contains("age?");
+      answerInput().should("be.focused").and("have.value", "");
+      assertAccessibleName(answerInput(), "age?");
+
+      submitQuestionAnswer("47", "enter");
+      cy.pytchStdoutShouldEqual("You are 47\n");
+      answerInput().should("not.exist");
+      speechBubble().should("not.exist");
+    });
+  });
+
   context("prompt's intended speech bubble", () => {
     beforeEach(() => {
       cy.pytchBuildCode(interviewerProgram(true));
