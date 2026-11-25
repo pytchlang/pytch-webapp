@@ -74,7 +74,7 @@ export type QuestionPrompt =
 // Description, coming from the VM, of a question which should be live.
 export interface IQuestionFromVM {
   id: number;
-  prompt: string | null;
+  prompt: QuestionPrompt;
 }
 
 // Description, ready to be given to the VM, of the answer submitted by
@@ -93,7 +93,7 @@ export interface IUserTextInput {
   reset: Action<IUserTextInput>;
 
   questionId: number;
-  prompt: string | null;
+  prompt: QuestionPrompt;
 
   // Ensure we are asking the given question as received from the VM. It
   // is permissible, and is a no-op, to make consecutive calls to
@@ -122,7 +122,7 @@ export const userTextInput: IUserTextInput = {
     // Should be enough just to go to "idle" state, but it's cleaner to
     // have a consistent state.
     state.questionId = 0;
-    state.prompt = null;
+    state.prompt = { kind: "none" };
     state.answer = "";
     state.state = "idle";
   }),
@@ -184,7 +184,7 @@ export const userTextInput: IUserTextInput = {
   }),
 
   questionId: 0,
-  prompt: null,
+  prompt: { kind: "none" },
   answer: "",
   state: "idle",
 };

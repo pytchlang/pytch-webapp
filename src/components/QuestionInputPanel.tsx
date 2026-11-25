@@ -10,7 +10,7 @@ const QuestionInputPanel = () => {
   const { t } = useTranslation("ide");
   const state = useStoreState((state) => state.userTextInput.state);
   const questionId = useStoreState((state) => state.userTextInput.questionId);
-  const maybePrompt = useStoreState((state) => state.userTextInput.prompt);
+  const prompt = useStoreState((state) => state.userTextInput.prompt);
   const answer = useStoreState((state) => state.userTextInput.answer);
   const { setAnswer, submit } = useStoreActions(
     (actions) => actions.userTextInput
@@ -36,6 +36,11 @@ const QuestionInputPanel = () => {
   };
 
   const handleKeyPress = submitOnEnterKeyFun(submitAndYieldFocus, true);
+
+  const maybePrompt =
+    prompt.kind === "text" && prompt.intended_location.kind === "answer-box"
+      ? prompt.text
+      : null;
 
   // If there's a prompt, it labels the input.  Otherwise (the question
   // is in the asking sprite's speech bubble), use a generic label.
