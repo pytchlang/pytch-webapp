@@ -9,6 +9,7 @@ context("Ask question and wait for answer", () => {
 
   const speechBubble = () => cy.get(".speech-bubble");
   const questionPrompt = () => cy.get(".question-and-answer .prompt");
+  const answerInput = () => cy.get(".question-and-answer input");
 
   const submitMethods = ["enter", "click"] as const;
   type SubmitMethod = (typeof submitMethods)[number];
@@ -116,18 +117,38 @@ context("Ask question and wait for answer", () => {
     })
   );
 
-  [
-    { startShown: true, expInputName: "Your answer" },
-    { startShown: false, expInputName: "name?" },
-  ].forEach((spec) =>
-    it(`names answer input and button (shown ${spec.startShown})`, () => {
-      cy.pytchBuildCode(interviewerProgram(spec.startShown));
+  [true, false].forEach((startShown) =>
+    it(`names answer input and button (shown ${startShown})`, () => {
+      cy.pytchBuildCode(interviewerProgram(startShown));
 
       cy.pytchSendKeysToProject("a");
       const panelElt = (selector: string) =>
         cy.get(`.question-and-answer ${selector}`);
-      assertAccessibleName(panelElt("input"), spec.expInputName);
+      assertAccessibleName(panelElt("input"), "name?");
       assertAccessibleName(panelElt("button"), "Submit answer");
+    })
+  );
+
+  [
+    { label: "None", askCall: "pytch.ask_and_wait(None)" },
+    { label: "empty", askCall: 'self.ask_and_wait("")' },
+    { label: "blank", askCall: 'self.ask_and_wait("  ")' },
+  ].forEach((spec) =>
+    it(`names answer input if no prompt (${spec.label})`, () => {
+      cy.pytchBuildCode(`
+        import pytch
+
+        class Interviewer(pytch.Sprite):
+          Costumes = ["red-rectangle-80-60.png"]
+
+          @pytch.when_key_pressed("a")
+          def ask_question(self):
+            ${spec.askCall}
+      `);
+
+      cy.pytchSendKeysToProject("a");
+      assertAccessibleName(answerInput(), "Your answer");
+      questionPrompt().should("not.exist");
     })
   );
 

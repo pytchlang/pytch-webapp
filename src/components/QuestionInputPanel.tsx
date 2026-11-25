@@ -10,7 +10,7 @@ const QuestionInputPanel = () => {
   const { t } = useTranslation("ide");
   const state = useStoreState((state) => state.userTextInput.state);
   const questionId = useStoreState((state) => state.userTextInput.questionId);
-  const maybePrompt = useStoreState((state) => state.userTextInput.prompt);
+  const prompt = useStoreState((state) => state.userTextInput.prompt);
   const answer = useStoreState((state) => state.userTextInput.answer);
   const { setAnswer, submit } = useStoreActions(
     (actions) => actions.userTextInput
@@ -37,28 +37,26 @@ const QuestionInputPanel = () => {
 
   const handleKeyPress = submitOnEnterKeyFun(submitAndYieldFocus, true);
 
-  // If there's a prompt, it labels the input.  Otherwise (the question
-  // is in the asking sprite's speech bubble), use a generic label.
-  const promptId = "pytch-question-prompt";
-  const labelProps =
-    maybePrompt == null
-      ? { "aria-label": t("question-input.answer") }
-      : { "aria-labelledby": promptId };
+  const maybePrompt =
+    prompt.kind === "text" && prompt.intended_location.kind === "answer-box"
+      ? prompt.text
+      : null;
+
+  // The prompt names the input, wherever the prompt is displayed.  If
+  // there's no prompt, or it's blank, use a generic name.
+  const promptText = prompt.kind === "text" ? prompt.text.trim() : "";
+  const inputName = promptText || t("question-input.answer");
 
   // The key ensures that if one question replaces another, the input is
   // re-mounted, and so takes focus and is announced by screen readers.
   return (
     <div key={questionId} className="question-and-answer">
-      {maybePrompt == null ? null : (
-        <div id={promptId} className="prompt">
-          {maybePrompt}
-        </div>
-      )}
+      {maybePrompt == null ? null : <div className="prompt">{maybePrompt}</div>}
       <div className="input">
         <Form.Control
           ref={focusOrBlurElementFun(true, true)}
           type="text"
-          {...labelProps}
+          aria-label={inputName}
           value={answer}
           onChange={handleChange}
           onKeyDown={handleKeyPress}

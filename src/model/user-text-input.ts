@@ -54,10 +54,27 @@ import { IPytchAppModel } from ".";
 
 ////////////////////////////////////////////////////////////////////////////////
 
+// Where the VM intended the prompt to appear, decided once, when the
+// question was asked.  There might be no such speech bubble by the time
+// a frame is rendered.
+//
+// Property names are as used by the VM.
+export type IntendedPromptLocation =
+  | { kind: "answer-box" }
+  | { kind: "speech-bubble"; speech_id: number };
+
+export type QuestionPrompt =
+  | { kind: "none" }
+  | {
+      kind: "text";
+      text: string;
+      intended_location: IntendedPromptLocation;
+    };
+
 // Description, coming from the VM, of a question which should be live.
 export interface IQuestionFromVM {
   id: number;
-  prompt: string | null;
+  prompt: QuestionPrompt;
 }
 
 // Description, ready to be given to the VM, of the answer submitted by
@@ -76,7 +93,7 @@ export interface IUserTextInput {
   reset: Action<IUserTextInput>;
 
   questionId: number;
-  prompt: string | null;
+  prompt: QuestionPrompt;
 
   // Ensure we are asking the given question as received from the VM. It
   // is permissible, and is a no-op, to make consecutive calls to
@@ -105,7 +122,7 @@ export const userTextInput: IUserTextInput = {
     // Should be enough just to go to "idle" state, but it's cleaner to
     // have a consistent state.
     state.questionId = 0;
-    state.prompt = null;
+    state.prompt = { kind: "none" };
     state.answer = "";
     state.state = "idle";
   }),
@@ -167,7 +184,7 @@ export const userTextInput: IUserTextInput = {
   }),
 
   questionId: 0,
-  prompt: null,
+  prompt: { kind: "none" },
   answer: "",
   state: "idle",
 };
