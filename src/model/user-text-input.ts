@@ -71,6 +71,15 @@ export type QuestionPrompt =
       intended_location: IntendedPromptLocation;
     };
 
+// The speech-id of the bubble intended to contain the given prompt, or
+// null if the prompt was not intended to be in a bubble.
+export function maybeIntendedSpeechId(prompt: QuestionPrompt): number | null {
+  return prompt.kind === "text" &&
+    prompt.intended_location.kind === "speech-bubble"
+    ? prompt.intended_location.speech_id
+    : null;
+}
+
 // Description, coming from the VM, of a question which should be live.
 export interface IQuestionFromVM {
   id: number;
