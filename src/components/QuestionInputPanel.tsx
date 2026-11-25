@@ -51,9 +51,7 @@ const QuestionInputPanel = () => {
   // re-mounted, and so takes focus and is announced by screen readers.
   return (
     <div key={questionId} className="question-and-answer">
-      {maybePrompt == null ? null : (
-        <div className="prompt">{maybePrompt}</div>
-      )}
+      {maybePrompt == null ? null : <div className="prompt">{maybePrompt}</div>}
       <div className="input">
         <Form.Control
           ref={focusOrBlurElementFun(true, true)}
