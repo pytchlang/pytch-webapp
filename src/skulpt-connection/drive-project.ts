@@ -45,6 +45,7 @@ type LiveSpeechBubble = ISpeechBubble & { div: HTMLDivElement };
 export interface IWebAppAPI {
   clearUserQuestion: () => void;
   askUserQuestion: (q: IQuestionFromVM) => void;
+  setPromptIsInBubble: (promptIsInBubble: boolean) => void;
   maybeAcquireUserInputSubmission: () => MaybeUserAnswerSubmissionToVM;
 
   setVariableWatchers: (ws: Array<AttributeWatcherRenderInstruction>) => void;

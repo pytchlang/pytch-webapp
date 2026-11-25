@@ -29,6 +29,7 @@ const Stage = () => {
   const {
     reset: resetQuestion,
     setQuestion,
+    setPromptIsInBubble,
     maybeAcquireSubmission,
   } = useStoreActions((actions) => actions.userTextInput);
 
@@ -50,6 +51,7 @@ const Stage = () => {
   const webAppAPI: IWebAppAPI = {
     clearUserQuestion: () => resetQuestion(),
     askUserQuestion: (q) => setQuestion(q),
+    setPromptIsInBubble: (isInBubble) => setPromptIsInBubble(isInBubble),
     maybeAcquireUserInputSubmission: () => maybeAcquireSubmission(),
 
     setVariableWatchers: (ws) => setVariableWatchers(ws),
