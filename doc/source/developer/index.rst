@@ -56,6 +56,13 @@ Stage and controls
 ^^^^^^^^^^^^^^^^^^
 
 Contains an HTML Canvas where the running project is rendered.
+Speech bubbles and attribute watchers are HTML elements layered over
+the canvas.  The speech-bubble layer (``#pytch-speech-bubbles``) is
+the focusable “stage”: it receives the key presses which are passed
+to the running project.  For screen readers, it has role
+``application`` (so key presses are passed through rather than being
+taken as navigation commands) and the accessible name “Your Pytch
+project”.
 
 Information panel
 ^^^^^^^^^^^^^^^^^
