@@ -64,6 +64,19 @@ to the running project.  For screen readers, it has role
 taken as navigation commands) and the accessible name “Your Pytch
 project”.
 
+Below the stage is the panel (``QuestionInputPanel``) where the user
+answers a question asked by ``ask_and_wait()``.  It appears when the
+VM reports a live question (see the VM’s :doc:`integration docs
+</vm/developer/integration-with-client>`), and its input takes focus
+when it appears.  The question’s prompt is shown in the panel only if
+it is not in a speech bubble on the stage.  This is re-computed every
+frame, because the bubble can go away and come back while the question
+is waiting.  The input is always named by the prompt’s text, wherever
+the prompt is shown.  The speech bubble of the live question is
+highlighted.  Focus returns to the stage when the user submits an
+answer, or if the VM withdraws the question while focus is in the
+panel.
+
 Information panel
 ^^^^^^^^^^^^^^^^^
 
