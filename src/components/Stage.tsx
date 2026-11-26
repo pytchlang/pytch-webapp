@@ -49,7 +49,14 @@ const Stage = () => {
   );
 
   const webAppAPI: IWebAppAPI = {
-    clearUserQuestion: () => resetQuestion(),
+    clearUserQuestion: () => {
+      // If the VM withdraws the live question (e.g., because the clone
+      // asking it was deleted) while the user is in the answer box,
+      // give focus to the stage rather than letting it fall to <body>.
+      if (document.activeElement?.closest(".question-and-answer") != null)
+        bubblesRef.current?.focus();
+      resetQuestion();
+    },
     askUserQuestion: (q) => setQuestion(q),
     setPromptIsInBubble: (isInBubble) => setPromptIsInBubble(isInBubble),
     maybeAcquireUserInputSubmission: () => maybeAcquireSubmission(),

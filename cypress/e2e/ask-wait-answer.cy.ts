@@ -175,6 +175,37 @@ context("Ask question and wait for answer", () => {
     });
   });
 
+  it("gives focus to stage if question withdrawn", () => {
+    cy.pytchBuildCode(`
+      import pytch
+
+      class Banana(pytch.Sprite):
+        Costumes = ["red-rectangle-80-60.png"]
+
+        @pytch.when_key_pressed("c")
+        def make_clone(self):
+          self.create_clone()
+
+        @pytch.when_I_start_as_a_clone
+        def ask_name(self):
+          self.go_to_xy(-100, 0)
+          self.ask_and_wait("name?")
+
+        @pytch.when_I_start_as_a_clone
+        def vanish(self):
+          pytch.wait_seconds(1.5)
+          self.delete_this_clone()
+    `);
+    cy.pytchShouldHaveBuiltWithoutErrors();
+
+    // The clone deletes itself while the user is typing an answer.
+    cy.pytchSendKeysToProject("c");
+    answerInput().should("be.focused");
+    cy.pytchSendKeysToApp("Be");
+    answerInput().should("not.exist");
+    cy.get("#pytch-speech-bubbles").should("be.focused");
+  });
+
   context("prompt's intended speech bubble", () => {
     beforeEach(() => {
       cy.pytchBuildCode(interviewerProgram(true));
