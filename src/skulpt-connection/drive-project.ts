@@ -147,6 +147,7 @@ export class ProjectEngine {
     // into it.
     let div = document.createElement("div");
     div.className = "speech-bubble";
+    if (bubble.isLiveQuestion) div.classList.add("live-question");
     div.style.left = "0px";
     div.style.bottom = "0px";
 
