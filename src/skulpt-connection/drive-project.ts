@@ -142,7 +142,7 @@ export class ProjectEngine {
   // needing to clamp it to the right or top edge, we replace the 'left'
   // constraint with 'right', or the 'bottom' with 'top'.
 
-  createRawSpeechBubble(content: string): HTMLDivElement {
+  createRawSpeechBubble(bubble: ISpeechBubble): HTMLDivElement {
     // This is really tedious but it seemed worse to bring React and JSX
     // into it.
     let div = document.createElement("div");
@@ -152,7 +152,7 @@ export class ProjectEngine {
 
     let contentSpan = document.createElement("span");
     contentSpan.className = "content";
-    contentSpan.innerText = content;
+    contentSpan.innerText = bubble.content;
     div.appendChild(contentSpan);
 
     let arrowDiv = document.createElement("div");
@@ -163,7 +163,7 @@ export class ProjectEngine {
   }
 
   addSpeechBubble(bubble: ISpeechBubble) {
-    const div = this.createRawSpeechBubble(bubble.content);
+    const div = this.createRawSpeechBubble(bubble);
     this.bubblesDiv.appendChild(div);
 
     const canvasWidth = this.canvas.width;
