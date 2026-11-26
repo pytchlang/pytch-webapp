@@ -80,6 +80,7 @@
   "scripts.action.add": "Script a chur leis",
   "stage-controls.aria-label": "Rialtáin an Stáitse",
   "stage-with-controls.aria-label": "Stáitse an tionscadail",
+  "stage.aria-label": "Do thionscadal Pytch",
   "tooltip.green-flag": "Cliceáil ar an mbratach ghlas chun an tionscadal a rith",
   "upsert-handler-modal.empty-message-hint": "Cuir teachtaireacht ar fáil le do thoil.",
   "upsert-handler-modal.message-placeholder": "teachtaireacht",

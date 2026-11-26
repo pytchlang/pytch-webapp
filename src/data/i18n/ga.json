@@ -577,6 +577,7 @@
   "ide.skip-links.aria-label": "",
   "ide.stage-controls.aria-label": "Rialtáin an Stáitse",
   "ide.stage-with-controls.aria-label": "Stáitse an tionscadail",
+  "ide.stage.aria-label": "Do thionscadal Pytch",
   "ide.tooltip.green-flag": "Cliceáil ar an mbratach ghlas chun an tionscadal a rith",
   "ide.upsert-handler-modal.empty-message-hint": "Cuir teachtaireacht ar fáil le do thoil.",
   "ide.upsert-handler-modal.message-placeholder": "teachtaireacht",

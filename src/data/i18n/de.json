@@ -547,6 +547,7 @@
   "ide.skip-links.aria-label": "Links überspringen",
   "ide.stage-controls.aria-label": "Bühnensteuerung",
   "ide.stage-with-controls.aria-label": "Projektbühne",
+  "ide.stage.aria-label": "Dein Pytch-Projekt",
   "ide.tooltip.green-flag": "Klick auf die grüne Flagge um das Projekt zu starten",
   "ide.upsert-handler-modal.empty-message-hint": "Bitte gib eine Nachricht ein.",
   "ide.upsert-handler-modal.message-placeholder": "Nachricht",

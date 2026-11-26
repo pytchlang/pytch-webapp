@@ -1,4 +1,5 @@
 import React, { useEffect, useRef } from "react";
+import { useTranslation } from "react-i18next";
 import { BrowserKeyboard } from "../skulpt-connection/browser-keyboard";
 import { BrowserMouse } from "../skulpt-connection/browser-mouse";
 import { IWebAppAPI, ProjectEngine } from "../skulpt-connection/drive-project";
@@ -12,6 +13,7 @@ import { stageHeight } from "../constants";
 
 const Stage = () => {
   console.log("rendering Stage");
+  const { t } = useTranslation("ide");
 
   // The build sequence number is provided in a data attr for use in e2e
   // tests to ensure the build has actually completed before, e.g.,
@@ -137,6 +139,8 @@ const Stage = () => {
         <div
           ref={bubblesRef}
           id="pytch-speech-bubbles"
+          role="application"
+          aria-label={t("stage.aria-label")}
           style={sizeStyle}
           tabIndex={coordsChooserIsActive ? -1 : 0}
         />
