@@ -1,9 +1,16 @@
 import { assertFocus, kShiftTab, realPress } from "./utils";
+import { assertAccessibleName } from "../utils";
 
 context("Stage controls", () => {
   beforeEach(() => {
     cy.pytchResetDatabase();
     cy.pytchTryUploadZipfiles(["four-empty-sprites.zip"]);
+  });
+
+  it("gives stage a role and name", () => {
+    const stage = () => cy.get("#pytch-speech-bubbles");
+    stage().should("have.attr", "role", "application");
+    assertAccessibleName(stage(), "Your Pytch project");
   });
 
   it("work with coords chooser", () => {

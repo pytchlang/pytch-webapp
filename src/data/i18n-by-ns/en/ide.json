@@ -105,6 +105,7 @@
   "skip-links.aria-label": "Skip links",
   "stage-controls.aria-label": "Stage controls",
   "stage-with-controls.aria-label": "Project stage",
+  "stage.aria-label": "Your Pytch project",
   "tooltip.green-flag": "Click the green flag to run the project",
   "upsert-handler-modal.empty-message-hint": "Please provide a message.",
   "upsert-handler-modal.message-placeholder": "message",
