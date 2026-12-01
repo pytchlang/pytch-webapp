@@ -5,6 +5,7 @@ import {
   allTutorialSummaries,
   tutorialAssetURLs,
   tutorialContent,
+  tutorialSummariesFromHTML,
 } from "./tutorials-data";
 import {
   createNewProject,
@@ -17,6 +18,7 @@ import { PytchProgramOps } from "./pytch-program";
 import {
   assertNever,
   fetchMimeTypedArrayBuffer,
+  fetchTextValue,
   propSetterAction,
 } from "../utils";
 import { tutorialResourceParsedJson, tutorialUrl } from "./tutorial";
@@ -31,6 +33,10 @@ import { kLinkedContentRefNone, LinkedContentRef } from "./linked-content-core";
 import { TutorialSlugAndMetadata } from "./tutorial-metadata";
 import { withUniqueTutorialLanguages } from "./tutorial-languages";
 import { ResourceLanguageSelector } from "./resource-language";
+import {
+  ExternalContentSlice,
+  externalContentSlice,
+} from "./external-json-data";
 
 const kAllowRandomChapterAccessSearchParam =
   "allowRandomChapterAccessInTutorials";
@@ -64,6 +70,7 @@ type ASThunk<PayloadT = void, ReturnT = void> = SThunk<
 >;
 
 export interface ITutorialCollection {
+  summaries: ExternalContentSlice<Array<ITutorialSummary>>;
   syncState: SyncState;
   available: Array<ITutorialSummary>;
   maybeSlugCreating: string | undefined;
@@ -227,6 +234,11 @@ const jrTutorialCheckpointCreateOptions = async (
 };
 
 export const tutorialCollection: ITutorialCollection = {
+  summaries: externalContentSlice(
+    () => tutorialUrl("tutorial-index.html"),
+    fetchTextValue,
+    (rawHTML) => withUniqueTutorialLanguages(tutorialSummariesFromHTML(rawHTML))
+  ),
   syncState: "idle",
   available: [],
   maybeSlugCreating: undefined,
