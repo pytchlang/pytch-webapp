@@ -2,10 +2,10 @@ import { action, Action, generic, Generic, thunk, Thunk } from "easy-peasy";
 import { fetchParsedJsonValue } from "../utils";
 
 export type ContentFetchState<ContentT> =
-  | { state: "idle"; urlFun: () => string }
-  | { state: "pending" }
-  | { state: "succeeded"; content: ContentT }
-  | { state: "failed" };
+  | { kind: "idle"; urlFun: () => string }
+  | { kind: "pending" }
+  | { kind: "succeeded"; content: ContentT }
+  | { kind: "failed" };
 
 /** Type intended to be used as a model slice representing a piece of
  * externally-fetched data, which is parsed as JSON and then transformed
@@ -25,14 +25,14 @@ export type ExternalJsonSlice<ContentT> = {
 
 function assertFetchState<
   ContentT,
-  RequiredStateKindT extends ContentFetchState<ContentT>["state"],
+  RequiredStateKindT extends ContentFetchState<ContentT>["kind"],
 >(
   fetchState: ContentFetchState<ContentT>,
   requiredStateKind: RequiredStateKindT
 ): asserts fetchState is ContentFetchState<ContentT> & {
-  state: RequiredStateKindT;
+  kind: RequiredStateKindT;
 } {
-  const gotStateKind = fetchState.state;
+  const gotStateKind = fetchState.kind;
   if (gotStateKind !== requiredStateKind)
     throw new Error(
       `expecting state "${requiredStateKind}" but got "${gotStateKind}"`
@@ -52,28 +52,28 @@ export function externalJsonSlice<ContentT>(
   urlFun: () => string,
   contentFromRawObj: (rawObj: unknown) => ContentT
 ): ExternalJsonSlice<ContentT> {
-  const idleState = { state: "idle", urlFun } as const;
+  const idleState = { kind: "idle", urlFun } as const;
 
   return {
     contentFetchState: generic(idleState),
 
     setRequestingContent: action((state) => {
       assertFetchState(state.contentFetchState, "idle");
-      state.contentFetchState = { state: "pending" };
+      state.contentFetchState = { kind: "pending" };
     }),
     setContentFetchError: action((state) => {
       assertFetchState(state.contentFetchState, "pending");
-      state.contentFetchState = { state: "failed" };
+      state.contentFetchState = { kind: "failed" };
     }),
     setContent: action((state, content) => {
       assertFetchState(state.contentFetchState, "pending");
-      state.contentFetchState = { state: "succeeded", content };
+      state.contentFetchState = { kind: "succeeded", content };
     }),
 
     maybeLoadContent: thunk(async (actions, _voidPayload, helpers) => {
       const state = helpers.getState();
       const fetchState = state.contentFetchState;
-      if (fetchState.state !== "idle") return;
+      if (fetchState.kind !== "idle") return;
 
       const url = fetchState.urlFun();
       actions.setRequestingContent();

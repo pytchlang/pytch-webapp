@@ -63,7 +63,7 @@ export function RenderedExternalContent<ContentT>(
   const contentFetchState = useStoreState(props.fetchStateMapper);
   const errorRef = useRef<HTMLDivElement>(null);
 
-  switch (contentFetchState.state) {
+  switch (contentFetchState.kind) {
     case "idle":
     case "pending":
       return <ContentLoadingSpinner />;

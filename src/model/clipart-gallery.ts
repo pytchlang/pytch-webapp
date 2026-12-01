@@ -35,7 +35,7 @@ export const nSelectedItemsInGallery = (
   fetchState: FetchState,
   selectedIds: Array<ClipArtGalleryEntryId>
 ): number => {
-  switch (fetchState.state) {
+  switch (fetchState.kind) {
     case "idle":
     case "pending":
     case "failed":
@@ -51,11 +51,11 @@ const selectedEntriesInGallery = (
   fetchState: FetchState,
   selectedIds: Array<ClipArtGalleryEntryId>
 ): Array<ClipArtGalleryEntry> => {
-  switch (fetchState.state) {
+  switch (fetchState.kind) {
     case "idle":
     case "pending":
     case "failed":
-      console.warn(`unexpected gallery fetch-state ${fetchState.state}`);
+      console.warn(`unexpected gallery fetch-state ${fetchState.kind}`);
       return [];
     case "succeeded": {
       const allEntries = fetchState.content.entries;
