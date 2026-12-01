@@ -19,21 +19,6 @@ const builtinRead = (fileName: string) => {
   return Sk.builtinFiles["files"][fileName];
 };
 
-export type BuildOutcomeKind = "success" | "failure";
-
-export class BuildOutcomeKindOps {
-  static displayName(kind: BuildOutcomeKind) {
-    switch (kind) {
-      case "success":
-        return "success";
-      case "failure":
-        return "failure";
-      default:
-        return "unknown";
-    }
-  }
-}
-
 interface BuildSuccess {
   kind: "success";
 }

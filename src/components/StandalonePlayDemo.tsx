@@ -9,7 +9,7 @@ import { envVarOrDefault } from "../env-utils";
 import { useStoreActions, useStoreState } from "../store";
 import { Actions, State } from "easy-peasy";
 
-import { BuildOutcomeKind, build } from "../skulpt-connection/build";
+import { build } from "../skulpt-connection/build";
 import { eqDisplaySize, fullScreenStageDisplaySize } from "../model/ui";
 
 import {

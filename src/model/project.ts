@@ -40,12 +40,7 @@ import {
 } from "../database/indexed-db";
 
 import { AssetTransform } from "./asset";
-import {
-  build,
-  BuildOutcomeKind,
-  BuildOutcome,
-  BuildOutcomeKindOps,
-} from "../skulpt-connection/build";
+import { build, BuildOutcome } from "../skulpt-connection/build";
 import { IPytchAppModel } from ".";
 import { assetServer } from "../skulpt-connection/asset-server";
 import {
