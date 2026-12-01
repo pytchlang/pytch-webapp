@@ -94,6 +94,12 @@ An example run might be:
 The process reads the monolithic source files for both the target
 language (``ga``) and the fallback language (``en``).
 
+The GNU tool ``parallel`` can be useful here:
+
+.. code-block:: console
+
+   $ parallel python tools/i18n/demux_poeditor_file.py ::: en de ga
+
 
 Help sidebar app-file generation
 --------------------------------
