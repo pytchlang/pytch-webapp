@@ -2,7 +2,6 @@ import React, { useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { NavBanner } from "./NavBanner";
 import { useStoreActions, useStoreState } from "../store";
-import { SyncState } from "../model/project";
 import { TutorialSummaryDisplay } from "./TutorialSummaryDisplay";
 import { EmptyProps } from "../utils";
 import { ContentLoadingSpinner } from "./Junior/ContentLoadingSpinner";
