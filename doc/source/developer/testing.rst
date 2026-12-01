@@ -38,10 +38,10 @@ for the Cypress tests:
   webserver is also provided by the ``dev-server.sh`` script within
   the ``pytch-build`` repo.
 
-* **Demo zipfiles** must be available at ``localhost:8126``.  Because
-  this feature is experimental, this webserver must be started
-  manually.  See the ``README`` within the ``tools`` directory of the
-  ``pytch-demos`` repo for more information.
+Demo zipfiles, the discoverable-demos catalogue, and lesson specimens
+are not fetched from a server during the tests.  Instead, the tests
+use ``cy.intercept()`` to serve them from files under
+``cypress/fixtures``.
 
 
 .. _testing_zipfile_with_Cypress:
