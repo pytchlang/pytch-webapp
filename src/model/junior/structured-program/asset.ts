@@ -72,16 +72,25 @@ export class AssetMetaDataOps {
   /** Return the "type" (as opposed to the "subtype") of the given
    * `mimeType`, forced to all-lowercase, ensuring it is suitable for an
    * asset, i.e., is one of `"image"` or `"audio"`.  The "type" is the
-   * part up to but not including the first `/` character.  If the type
-   * is neither `"image"` nor `"audio"`, throw an error, including the
-   * `contextMessage` (if supplied) in its message. */
+   * part up to but not including the first `/` character.  If the
+   * `mimeType` cannot be parsed, or the type is neither `"image"` nor
+   * `"audio"`, throw an error, including the `contextMessage` (if
+   * supplied) in its message. */
   static mimeAssetKind(
     mimeFullType: string,
     contextMessage?: string
   ): AssetMimeType {
-    const rawType = AssetMetaDataOps.mimeMajorType(mimeFullType);
+    const context = contextMessage == null ? "" : ` (${contextMessage})`;
+
+    let rawType: string;
+    try {
+      rawType = AssetMetaDataOps.mimeMajorType(mimeFullType);
+    } catch (err) {
+      const message = err instanceof Error ? err.message : String(err);
+      throw new Error(`${message}${context}`, { cause: err });
+    }
+
     if (rawType !== "image" && rawType !== "audio") {
-      const context = contextMessage == null ? "" : ` (${contextMessage})`;
       throw new Error(
         `mime-type "${rawType}" is not suitable for an asset${context}`
       );
