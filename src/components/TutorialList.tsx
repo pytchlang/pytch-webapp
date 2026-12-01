@@ -8,6 +8,7 @@ import { ContentLoadingSpinner } from "./Junior/ContentLoadingSpinner";
 import { useI18nResolvedLanguage } from "./Junior/hooks";
 import { ResourceLanguageSwitch } from "./ResourceLanguageSwitch";
 import { displayedTutorials } from "../model/tutorial-languages";
+import { ITutorialSummary } from "../model/tutorials";
 
 const LoadingTutorialsPlaceholder = () => {
   const syncState = useStoreState(
@@ -35,6 +36,31 @@ const TutorialsLanguageSwitch: React.FC<EmptyProps> = () => {
         setLanguageSelector={setLanguageSelector}
       />
     </div>
+  );
+};
+
+type TutorialListContentProps = {
+  content: Array<ITutorialSummary>;
+};
+const TutorialListContent: React.FC<TutorialListContentProps> = ({
+  content,
+}) => {
+  const languageSelector = useStoreState(
+    (state) => state.tutorialCollection.languageSelector
+  );
+  const uiLanguage = useI18nResolvedLanguage();
+  const tutorials = displayedTutorials(content, uiLanguage, languageSelector);
+
+  return (
+    <ul className="tutorial-list">
+      {tutorials.map((t) => (
+        <TutorialSummaryDisplay
+          key={t.slug}
+          tutorial={t}
+          kind="tutorial-demo-and-share"
+        />
+      ))}
+    </ul>
   );
 };
 
