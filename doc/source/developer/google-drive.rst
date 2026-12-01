@@ -10,10 +10,14 @@ What’s stored
 -------------
 
 Export/import uses :ref:`the same zipfile format <Storage as zipfile>`
-as “download” / “upload”.  When exporting, the filename is
-automatically generated along the lines of
-
-* ``My cool project (exported 20230516T160905).zip``
+as “download” / “upload”.  When exporting, the user chooses the
+filename, in the same way as for downloading.  The form of the
+filename depends on the project's linked content (see
+``filenameFormatSpecifier()``).  Usually, the user edits the part
+before ``.zip``, starting from ``pytch-project``.  For a project
+linked to a specimen, the filename ends with `` - SPECIMEN-NAME.zip``,
+and the user supplies the part before this, e.g., their name.  If the
+chosen filename does not end in ``.zip``, that extension is added.
 
 
 API objects
