@@ -109,3 +109,24 @@ files, e.g.,
 Currently the linked content is just the project, but in future we
 might combine this with metadata, such as suggested tasks or
 challenges which the student can attempt based on that specimen.
+
+Tutorial linked content
+~~~~~~~~~~~~~~~~~~~~~~~
+
+For ``"jr-tutorial"`` and ``"flat-tutorial"`` linked content, the
+reference holds the tutorial's slug (as ``name``) and the learner's
+progress through it (``interactionState``).  The tutorial content is
+fetched from the tutorials server (``VITE_TUTORIALS_BASE``) via a URL
+based on the slug.  Unlike the other kinds, the ``interactionState``
+changes as the learner works through the tutorial, and so the
+reference stored in the IndexedDB is updated.  See
+:doc:`tutorials`.
+
+Demo linked content
+~~~~~~~~~~~~~~~~~~~
+
+For ``"demo"`` linked content, the reference holds the demo's ``uuid``
+and ``language``.  The demo's metadata and its description (as
+Markdown, divided into chapters) are fetched from the demo catalogue
+server (``VITE_DEMO_CATALOGUE_BASE``), via URLs based on the uuid and
+language.
