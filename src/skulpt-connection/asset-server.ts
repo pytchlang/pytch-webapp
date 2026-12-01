@@ -1,6 +1,10 @@
 import { TransformedAssetDescriptor, assetData } from "../database/indexed-db";
 import { IAssetInProject, ImageCropDescriptor } from "../model/asset";
-import { AssetMimeType } from "../model/junior/structured-program/asset";
+import {
+  AssetMetaDataOps,
+  AssetMimeType,
+} from "../model/junior/structured-program/asset";
+import { assertNever } from "../utils";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 declare let Sk: any;
@@ -133,10 +137,8 @@ class AssetServer {
     asset: TransformedAssetDescriptor,
     label: string
   ): Promise<Asset> {
-    const mimeTopLevelType = asset.mimeType.split("/")[0];
-    switch (mimeTopLevelType) {
-      // TODO: Should check that we only ever create assets
-      // with these mime top-level types:
+    const assetKind = AssetMetaDataOps.mimeAssetKind(asset.mimeType, label);
+    switch (assetKind) {
       case "image": {
         const blob = new Blob([asset.data], { type: asset.mimeType });
 
@@ -171,9 +173,7 @@ class AssetServer {
         };
       }
       default:
-        throw Error(
-          `unknown top-level mime type ${mimeTopLevelType} for ${label}`
-        );
+        return assertNever(assetKind);
     }
   }
 
