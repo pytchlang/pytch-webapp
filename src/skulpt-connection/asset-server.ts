@@ -139,8 +139,6 @@ class AssetServer {
   ): Promise<Asset> {
     const assetKind = AssetMetaDataOps.mimeAssetKind(asset.mimeType, label);
     switch (assetKind) {
-      // TODO: Should check that we only ever create assets
-      // with these mime top-level types:
       case "image": {
         const blob = new Blob([asset.data], { type: asset.mimeType });
 
