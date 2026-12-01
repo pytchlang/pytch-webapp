@@ -71,17 +71,14 @@ Loading of linked content
 -------------------------
 
 When the user is working with a project which has non-trivial (i.e.,
-not of kind ``"none"``) linked content, an information bar appears
-above the editor pane.  This shows the title of the linked specimen,
-and has a drop-down for various actions relating to the specimen.  The
-linked content is loaded (asynchronously) as part of fetching the
-project from the IndexedDB store.
-
-.. note::
-   The script-by-script IDE shows a brief summary panel for
-   ``"specimen"`` linked content.  For linked ``"jr-tutorial"``
-   content, the IDE has a *lesson* tab in the activity bar at the
-   left.
+not of kind ``"none"``) linked content, the IDE's activity bar has a
+tab for that content, and that tab is initially expanded.  The tab is
+*specimen*, *lesson* (for ``"jr-tutorial"``), *tutorial* (for
+``"flat-tutorial"``), or *demo*.  For a specimen, the tab shows the
+name of the specimen, and, for a flat program, a button to compare
+the user's code to the specimen's.  The linked content is loaded
+(asynchronously) as part of fetching the project from the IndexedDB
+store.
 
 Specimen linked content
 ~~~~~~~~~~~~~~~~~~~~~~~
