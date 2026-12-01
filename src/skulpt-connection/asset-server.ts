@@ -7,8 +7,6 @@ declare let Sk: any;
 
 // TODO: Does this whole file belong in "database"?
 
-type AssetKind = "image" | "sound";
-
 // Names used in PytchAssetLoadError messages (also by pytch-vm itself).
 const assetKindDisplayName: Record<AssetMimeType, string> = {
   image: "Image",
