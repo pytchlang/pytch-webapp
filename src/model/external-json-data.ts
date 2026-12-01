@@ -49,10 +49,11 @@ function assertFetchState<
  * `maybeLoadContent()` action is called.  This allows the function to
  * use information which is only available once the app has fully
  * booted, for instance calls to `envVarOrFail()`. */
-export function externalJsonSlice<ContentT>(
+export function externalContentSlice<RawT, ContentT>(
   urlFun: () => string,
-  contentFromRawObj: (rawObj: unknown) => ContentT
-): ExternalJsonSlice<ContentT> {
+  fetchRaw: (url: string) => Promise<RawT>,
+  contentFromRaw: (raw: RawT) => ContentT
+): ExternalContentSlice<ContentT> {
   const idleState = { kind: "idle", urlFun } as const;
 
   return {
@@ -80,8 +81,8 @@ export function externalJsonSlice<ContentT>(
       actions.setRequestingContent();
 
       try {
-        const rawObject = await fetchParsedJsonValue(url);
-        const content = contentFromRawObj(rawObject);
+        const raw = await fetchRaw(url);
+        const content = contentFromRaw(raw);
         actions.setContent(content);
       } catch (err) {
         console.error(`error fetching content from "${url}":`, err);
