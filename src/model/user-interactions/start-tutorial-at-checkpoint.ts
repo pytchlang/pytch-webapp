@@ -57,7 +57,7 @@ async function prepare(
   const summaryHtmlText = await tutorialResourceText(summaryRelUrl);
   const summaryHtml = parsedHtmlBody(summaryHtmlText, summaryRelUrl);
 
-  // There is some duplication between here and allTutorialSummaries().
+  // There is some duplication between here and tutorialSummariesFromHTML().
   // Tidy up somehow?
 
   let summaryDiv = failIfNull(
