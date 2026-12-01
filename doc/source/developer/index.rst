@@ -111,3 +111,4 @@ The interaction between the Skulpt Python runtime and the webapp is
    content-hashes
    linked-content
    i18n
+   error-reporting
