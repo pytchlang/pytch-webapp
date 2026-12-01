@@ -60,14 +60,24 @@ Integrated development environment
 
 The main component of the app.  Allows the user to work with a
 particular one of their projects.  User can edit code, manage project
-assets (images and sounds), and run their program.  Contains the
-following, in two possible layouts.  The user can also open a
+assets (images and sounds), and run their program.
+
+The same layout (``IDELayout``) is used for both kinds of program,
+``"flat"`` and script-by-script (``"per-method"``), with some of its
+parts depending on the program kind.  From left to right, it contains:
+the activity bar and its content; the editor, with the information
+panel below it; the stage and its controls, with the project's assets
+(flat) or actors (per-method) below.  The user can also open a
 full-screen mode, containing just the stage and its controls.
 
 Editor
 ^^^^^^
 
-Based on the Ace editor, augmented with custom completions and some
+For a flat program, a single editor (``CodeEditor``) for the whole
+program.  For a per-method program, the properties of the selected
+actor (``ActorProperties``): tabs for its scripts, costumes or
+backdrops, and sounds, with one editor per script.  The editors are
+based on the Ace editor, augmented with custom completions and some
 other keyboard commands.
 
 Stage and controls
