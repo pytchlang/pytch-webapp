@@ -69,10 +69,12 @@ The data regarding the media library is, during development, served
 through a local server ``http://localhost:8127``.  This happens via
 the script ``dev-server-medialib.sh`` within the ``pytch-build`` repo.
 
-For a deployment build, the ``pytch-medialib`` subproject contributes
-its own layer of the build image, in a similar fashion to other layers
-such as the tutorials.  As noted above, this is handled by tools
-within the ``pytch-build`` repo.
+For a deployment build, the media library is built by the
+``tutorials-layer.sh`` script within the ``pytch-build`` repo, using
+the ``pytchbuild-gather-asset-media`` tool.  The media library is part
+of the same layer of the build image as the tutorials, under
+``medialib/DEPLOYMENT-ID``.  (The ``pytch-medialib`` repo does not
+currently contribute a layer of its own.)
 
 
 App model slices
