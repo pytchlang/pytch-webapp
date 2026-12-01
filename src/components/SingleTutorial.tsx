@@ -137,8 +137,10 @@ const SingleTutorialContent: React.FC<SingleTutorialContentProps> = (props) => {
 
     case "error":
     case "syncing-to-back-end":
-    default:
       return <SingleTutorialError />;
+
+    default:
+      return assertNever(props.syncState);
   }
 
   const requestedTutorial = props.availableSummaries.find(
