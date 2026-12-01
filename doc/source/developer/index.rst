@@ -1,7 +1,7 @@
 Webapp (developer guide)
 ========================
 
-The webapp is a *React* (v18) app, using *Easy-Peasy* (v5) for state
+The webapp is a *React* (v19) app, using *Easy-Peasy* (v6) for state
 maintenance.  We use *Bootstrap* (v5) for UI primitives such as buttons.
 Routing is done with *react-router*.  Testing is done with *Cypress*.
 
