@@ -5,7 +5,7 @@ import {
   allTutorialSummaries,
   tutorialAssetURLs,
   tutorialContent,
-} from "../database/tutorials";
+} from "./tutorials-data";
 import {
   createNewProject,
   addRemoteAssetToProject,

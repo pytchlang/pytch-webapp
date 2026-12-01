@@ -1,4 +1,4 @@
-import { ITutorialSummary } from "../model/tutorials";
+import { ITutorialSummary } from "./tutorials";
 import {
   TutorialId,
   ITutorialContent,
@@ -6,9 +6,9 @@ import {
   tutorialUrl,
   patchImageSrcURLs,
   tutorialResourceText,
-} from "../model/tutorial";
+} from "./tutorial";
 import { failIfNull } from "../utils";
-import { tutorialMetadataFromElement } from "../model/tutorial-metadata";
+import { tutorialMetadataFromElement } from "./tutorial-metadata";
 
 /** Parse the given `rawHTML`, the content of the tutorials index, into
  * an array of tutorial summaries. */
