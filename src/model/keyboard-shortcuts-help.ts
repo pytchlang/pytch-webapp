@@ -1,5 +1,5 @@
 import { urlWithinApp } from "../env-utils";
-import { externalJsonSlice, ExternalJsonSlice } from "./external-json-data";
+import { externalJsonSlice, ExternalContentSlice } from "./external-json-data";
 import { PytchProgramKind } from "./pytch-program-types";
 
 type ProgramKindSpecifier = { forProgramKind?: PytchProgramKind };
@@ -23,7 +23,7 @@ export type Content = { sections: Array<Section> };
 
 ////////////////////////////////////////////////////////////////////////
 
-export type KeyboardShortcutsHelpContent = ExternalJsonSlice<Content>;
+export type KeyboardShortcutsHelpContent = ExternalContentSlice<Content>;
 
 export let keyboardShortcutsHelpContent = externalJsonSlice(
   () => urlWithinApp("/data/keyboard-shortcuts.json"),

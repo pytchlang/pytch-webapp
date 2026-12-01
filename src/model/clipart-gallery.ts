@@ -4,7 +4,7 @@ import { assertNever } from "../utils";
 import { envVarOrFail } from "../env-utils";
 import {
   ContentFetchState,
-  ExternalJsonSlice,
+  ExternalContentSlice,
   externalJsonSlice,
 } from "./external-json-data";
 
@@ -67,7 +67,7 @@ const selectedEntriesInGallery = (
 };
 
 export interface IClipArtGallery {
-  gallery: ExternalJsonSlice<ClipArtGalleryData>;
+  gallery: ExternalContentSlice<ClipArtGalleryData>;
 
   selectedEntries: Thunk<
     IClipArtGallery,

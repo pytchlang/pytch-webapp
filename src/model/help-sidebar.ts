@@ -16,7 +16,7 @@ import {
 } from "./dev-work-context";
 import { activeActorKindSelector } from "../components/Junior/hooks";
 import { zActorKind } from "./junior/structured-program/actor";
-import { ExternalJsonSlice, externalJsonSlice } from "./external-json-data";
+import { ExternalContentSlice, externalJsonSlice } from "./external-json-data";
 import {
   HelpSidebarContentEntry,
   HelpSidebarBlockEntry,
@@ -456,7 +456,7 @@ const helpSidebarUrl = () => {
   return mUrl ?? `${kHelpSidebarSourceDirname}/en.json`;
 };
 
-export type IHelpSidebar = ExternalJsonSlice<HelpContent>;
+export type IHelpSidebar = ExternalContentSlice<HelpContent>;
 export const helpSidebar = externalJsonSlice(
   helpSidebarUrl,
   groupHelpIntoSections
