@@ -1,10 +1,9 @@
 import { Action, action, Actions, Thunk, thunk } from "easy-peasy";
 import i18next from "i18next";
-import { SyncState } from "./project";
 import {
-  allTutorialSummaries,
   tutorialAssetURLs,
   tutorialContent,
+  tutorialSummariesFromHTML,
 } from "./tutorials-data";
 import {
   createNewProject,
@@ -17,6 +16,7 @@ import { PytchProgramOps } from "./pytch-program";
 import {
   assertNever,
   fetchMimeTypedArrayBuffer,
+  fetchTextValue,
   propSetterAction,
 } from "../utils";
 import { tutorialResourceParsedJson, tutorialUrl } from "./tutorial";
@@ -31,6 +31,10 @@ import { kLinkedContentRefNone, LinkedContentRef } from "./linked-content-core";
 import { TutorialSlugAndMetadata } from "./tutorial-metadata";
 import { withUniqueTutorialLanguages } from "./tutorial-languages";
 import { ResourceLanguageSelector } from "./resource-language";
+import {
+  ExternalContentSlice,
+  externalContentSlice,
+} from "./external-json-data";
 
 const kAllowRandomChapterAccessSearchParam =
   "allowRandomChapterAccessInTutorials";
@@ -64,19 +68,15 @@ type ASThunk<PayloadT = void, ReturnT = void> = SThunk<
 >;
 
 export interface ITutorialCollection {
-  syncState: SyncState;
-  available: Array<ITutorialSummary>;
+  summaries: ExternalContentSlice<Array<ITutorialSummary>>;
   maybeSlugCreating: string | undefined;
   allowRandomChapterAccess: boolean;
   languageSelector: ResourceLanguageSelector;
 
-  setSyncState: SAction<SyncState>;
-  setAvailable: SAction<Array<ITutorialSummary>>;
   setSlugCreating: SAction<string>;
   clearSlugCreating: SAction;
   setAllowRandomChapterAccess: SAction<boolean>;
   setLanguageSelector: SAction<ResourceLanguageSelector>;
-  loadSummaries: ASThunk;
 
   createProjectFromTutorial: ASThunk<CreateProjectFromTutorialArgs>;
   createDemoFromTutorial: ASThunk<string>;
@@ -227,19 +227,14 @@ const jrTutorialCheckpointCreateOptions = async (
 };
 
 export const tutorialCollection: ITutorialCollection = {
-  syncState: "idle",
-  available: [],
+  summaries: externalContentSlice(
+    () => tutorialUrl("tutorial-index.html"),
+    fetchTextValue,
+    (rawHTML) => withUniqueTutorialLanguages(tutorialSummariesFromHTML(rawHTML))
+  ),
   maybeSlugCreating: undefined,
   allowRandomChapterAccess: false,
   languageSelector: "all",
-
-  setSyncState: action((state, syncState) => {
-    state.syncState = syncState;
-  }),
-
-  setAvailable: action((state, summaries) => {
-    state.available = summaries;
-  }),
 
   setSlugCreating: action((state, slug) => {
     state.maybeSlugCreating = slug;
@@ -250,13 +245,6 @@ export const tutorialCollection: ITutorialCollection = {
 
   setAllowRandomChapterAccess: propSetterAction("allowRandomChapterAccess"),
   setLanguageSelector: propSetterAction("languageSelector"),
-
-  loadSummaries: thunk(async (actions) => {
-    actions.setSyncState("pending");
-    const summaries = await allTutorialSummaries();
-    actions.setAvailable(withUniqueTutorialLanguages(summaries));
-    actions.setSyncState("succeeded");
-  }),
 
   createProjectFromTutorial: thunk(async (actions, args, helpers) => {
     const tutorialSlug = args.slug;

@@ -4,20 +4,12 @@ import { NavBanner } from "./NavBanner";
 import { useStoreActions, useStoreState } from "../store";
 import { TutorialSummaryDisplay } from "./TutorialSummaryDisplay";
 import { EmptyProps } from "../utils";
-import { ContentLoadingSpinner } from "./Junior/ContentLoadingSpinner";
 import { useI18nResolvedLanguage } from "./Junior/hooks";
 import { ResourceLanguageSwitch } from "./ResourceLanguageSwitch";
 import { displayedTutorials } from "../model/tutorial-languages";
-
-const LoadingTutorialsPlaceholder = () => {
-  const syncState = useStoreState(
-    (state) => state.tutorialCollection.syncState
-  );
-
-  if (syncState === "succeeded") return null;
-
-  return <ContentLoadingSpinner />;
-};
+import { ITutorialSummary } from "../model/tutorials";
+import { RenderedExternalContent } from "./RenderedExternalContent";
+import { useActionAsEffect } from "./hooks/use-action-as-effect";
 
 const TutorialsLanguageSwitch: React.FC<EmptyProps> = () => {
   const languageSelector = useStoreState(
@@ -38,30 +30,42 @@ const TutorialsLanguageSwitch: React.FC<EmptyProps> = () => {
   );
 };
 
-const TutorialList: React.FC<EmptyProps> = () => {
-  const { t } = useTranslation("tutorials");
-  const loadSummaries = useStoreActions(
-    (actions) => actions.tutorialCollection.loadSummaries
-  );
-  const syncState = useStoreState(
-    (state) => state.tutorialCollection.syncState
-  );
-  const available = useStoreState(
-    (state) => state.tutorialCollection.available
-  );
+type TutorialListContentProps = {
+  content: Array<ITutorialSummary>;
+};
+const TutorialListContent: React.FC<TutorialListContentProps> = ({
+  content,
+}) => {
   const languageSelector = useStoreState(
     (state) => state.tutorialCollection.languageSelector
   );
   const uiLanguage = useI18nResolvedLanguage();
-  const tutorials = displayedTutorials(available, uiLanguage, languageSelector);
+  const tutorials = displayedTutorials(content, uiLanguage, languageSelector);
+
+  return (
+    <ul className="tutorial-list">
+      {tutorials.map((t) => (
+        <TutorialSummaryDisplay
+          key={t.slug}
+          tutorial={t}
+          kind="tutorial-demo-and-share"
+        />
+      ))}
+    </ul>
+  );
+};
+
+const TutorialList: React.FC<EmptyProps> = () => {
+  const { t } = useTranslation("tutorials");
+
+  useActionAsEffect(
+    (actions) => actions.tutorialCollection.summaries.maybeLoadContent
+  );
 
   const docTitle = t("list.window-title");
   useEffect(() => {
     document.title = docTitle;
-    if (syncState === "idle") {
-      loadSummaries();
-    }
-  }, [loadSummaries, syncState, docTitle]);
+  }, [docTitle]);
 
   const paneRef = React.useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -74,16 +78,13 @@ const TutorialList: React.FC<EmptyProps> = () => {
       <div className="TutorialList" tabIndex={-1} ref={paneRef}>
         <h1>{t("list.title")}</h1>
         <TutorialsLanguageSwitch />
-        <LoadingTutorialsPlaceholder />
-        <ul className="tutorial-list">
-          {tutorials.map((t) => (
-            <TutorialSummaryDisplay
-              key={t.slug}
-              tutorial={t}
-              kind="tutorial-demo-and-share"
-            />
-          ))}
-        </ul>
+        <RenderedExternalContent
+          fetchStateMapper={(state) =>
+            state.tutorialCollection.summaries.contentFetchState
+          }
+          contentComponent={TutorialListContent}
+          resourceKeySuffix="tutorial-index"
+        />
       </div>
     </>
   );

@@ -4,4 +4,5 @@ export type FetchedResourceKind =
   | "demos-catalogue"
   | "help-sidebar"
   | "project-list"
-  | "keynavhelp";
+  | "keynavhelp"
+  | "tutorial-index";

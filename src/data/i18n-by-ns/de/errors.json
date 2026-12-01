@@ -6,6 +6,7 @@
   "fetch-failure.description.help-sidebar": "Information für das Hilfsseitenleiste",
   "fetch-failure.description.keynavhelp": "Information für die Tastaturnavigationshilfe",
   "fetch-failure.description.project-list": "Gespeicherte Liste an Projekten",
+  "fetch-failure.description.tutorial-index": "Liste der Tutorials",
   "fetch-failure.intro": "Entschuldigung, es gab ein Problem beim Laden der folgenden Information. Bitte kontaktieren sie das Pytch-Team falls das Problem weiterhin besteht",
   "fetch-failure.title": "Fehler beim Laden von Information",
   "file-processing-failures.check-and-retry": "Bitte überprüfe die Dateien und versuche es erneut.",

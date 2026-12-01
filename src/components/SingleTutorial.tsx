@@ -1,22 +1,21 @@
-import React, { useEffect } from "react";
-import { SyncState } from "../model/project";
+import React from "react";
 import {
   ITutorialSummary,
   SingleTutorialDisplayKind,
 } from "../model/tutorials";
-import { useStoreActions, useStoreState } from "../store";
 import Button from "react-bootstrap/Button";
 import { NavBanner } from "./NavBanner";
 import { TutorialSummaryDisplay } from "./TutorialSummaryDisplay";
 import { useParams } from "react-router-dom";
 import { Link } from "./LinkWithinApp";
-import { ContentLoadingSpinner } from "./Junior/ContentLoadingSpinner";
 import { useTranslation } from "react-i18next";
 import Card from "react-bootstrap/Card";
 import { assertNever } from "../utils";
 import { useI18nResolvedLanguage } from "./Junior/hooks";
 import { ResourceLanguageBadge } from "./ResourceLanguageBadge";
 import { otherTranslations } from "../model/tutorial-languages";
+import { RenderedExternalContent } from "./RenderedExternalContent";
+import { useActionAsEffect } from "./hooks/use-action-as-effect";
 
 const SingleTutorialError = () => {
   const { t } = useTranslation("tutorials");
@@ -116,33 +115,11 @@ const OtherTranslations: React.FC<OtherTranslationsProps> = ({
 
 interface SingleTutorialContentProps {
   targetSlug: string;
-  syncState: SyncState;
   availableSummaries: Array<ITutorialSummary>;
   targetKind: SingleTutorialDisplayKind;
 }
 
 const SingleTutorialContent: React.FC<SingleTutorialContentProps> = (props) => {
-  switch (props.syncState) {
-    case "succeeded":
-      // Fall through into rest of function for usual case.
-      break;
-
-    case "idle":
-    case "pending":
-      return (
-        <div className="loading-placeholder py-5">
-          <ContentLoadingSpinner />
-        </div>
-      );
-
-    case "failed":
-    case "syncing-to-back-end":
-      return <SingleTutorialError />;
-
-    default:
-      return assertNever(props.syncState);
-  }
-
   const requestedTutorial = props.availableSummaries.find(
     (t) => t.slug === props.targetSlug
   );
@@ -181,23 +158,12 @@ export const SingleTutorial: React.FC<SingleTutorialProps> = ({ kind }) => {
   const { t } = useTranslation("tutorials");
   const params = useParams();
 
-  const loadSummaries = useStoreActions(
-    (actions) => actions.tutorialCollection.loadSummaries
-  );
-  const syncState = useStoreState(
-    (state) => state.tutorialCollection.syncState
-  );
-  const available = useStoreState(
-    (state) => state.tutorialCollection.available
+  useActionAsEffect(
+    (actions) => actions.tutorialCollection.summaries.maybeLoadContent
   );
 
-  useEffect(() => {
-    if (syncState === "idle") {
-      loadSummaries();
-    }
-  });
-
-  if (params.slug == null) {
+  const slug = params.slug;
+  if (slug == null) {
     return <SingleTutorialError />;
   }
 
@@ -206,11 +172,18 @@ export const SingleTutorial: React.FC<SingleTutorialProps> = ({ kind }) => {
       <NavBanner />
       <div className="TutorialList single-tutorial">
         <h1>{t("single.title")}</h1>
-        <SingleTutorialContent
-          availableSummaries={available}
-          targetSlug={params.slug}
-          syncState={syncState}
-          targetKind={kind}
+        <RenderedExternalContent
+          fetchStateMapper={(state) =>
+            state.tutorialCollection.summaries.contentFetchState
+          }
+          renderContent={(summaries) => (
+            <SingleTutorialContent
+              availableSummaries={summaries}
+              targetSlug={slug}
+              targetKind={kind}
+            />
+          )}
+          resourceKeySuffix="tutorial-index"
         />
         <p className="button-wrapper">
           <Link to="/tutorials/">

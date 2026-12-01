@@ -6,6 +6,7 @@
   "fetch-failure.description.help-sidebar": "Information for the help sidebar",
   "fetch-failure.description.keynavhelp": "Information for the keyboard navigation help",
   "fetch-failure.description.project-list": "Stored list of projects",
+  "fetch-failure.description.tutorial-index": "List of tutorials",
   "fetch-failure.intro": "Sorry, there was a problem fetching the following information.  Please contact the Pytch team if the problem persists.",
   "fetch-failure.title": "Problem fetching information",
   "file-processing-failures.check-and-retry": "Please check the files and try again.",

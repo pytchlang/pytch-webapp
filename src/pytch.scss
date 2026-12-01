@@ -146,7 +146,6 @@ $tutorial-display-side-margin: 3rem;
       font-size: 2rem;
     }
   }
-  .loading-placeholder,
   .loading-error {
     margin: 0rem #{$tutorial-display-side-margin};
     border-radius: 4px;
@@ -154,13 +153,6 @@ $tutorial-display-side-margin: 3rem;
     p {
       padding: 4rem;
       text-align: center;
-    }
-  }
-  .loading-placeholder {
-    background-color: $busy-overlay-bg-color;
-    p {
-      font-size: 1.5rem;
-      color: white;
     }
   }
   .loading-error {
