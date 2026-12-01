@@ -40,12 +40,7 @@ import {
 } from "../database/indexed-db";
 
 import { AssetTransform } from "./asset";
-import {
-  build,
-  BuildOutcomeKind,
-  BuildOutcome,
-  BuildOutcomeKindOps,
-} from "../skulpt-connection/build";
+import { build, BuildOutcome } from "../skulpt-connection/build";
 import { IPytchAppModel } from ".";
 import { assetServer } from "../skulpt-connection/asset-server";
 import {
@@ -134,13 +129,12 @@ export interface ILoadSaveStatus {
 }
 
 // Used elsewhere but maybe those places needed review too?
-export enum SyncState {
-  SyncNotStarted,
-  SyncingFromBackEnd,
-  SyncingToBackEnd,
-  Syncd,
-  Error,
-}
+export type SyncState =
+  | "sync-not-started"
+  | "syncing-from-back-end"
+  | "syncing-to-back-end"
+  | "syncd"
+  | "error";
 
 interface ISetCodeTextAndBuildPayload {
   codeText: string;
@@ -1326,13 +1320,13 @@ export const activeProject: IActiveProject = {
       const buildOutcome = await build(project, appendOutput, recordError);
 
       const programKind = project.program.kind;
-      const outcomeKind = BuildOutcomeKindOps.displayName(buildOutcome.kind);
+      const outcomeKind = buildOutcome.kind;
       const eventData = JSON.stringify(project.program);
       fireAndForgetEvent(`build-${programKind}-${outcomeKind}`, eventData);
 
       console.log("build outcome:", buildOutcome);
 
-      if (buildOutcome.kind === BuildOutcomeKind.Success) {
+      if (buildOutcome.kind === "success") {
         switch (focusDestination) {
           case "running-project":
             document.getElementById("pytch-speech-bubbles")?.focus();
@@ -1343,7 +1337,7 @@ export const activeProject: IActiveProject = {
         }
       }
 
-      if (buildOutcome.kind === BuildOutcomeKind.Failure) {
+      if (buildOutcome.kind === "failure") {
         const buildError = buildOutcome.error;
         if (buildError.tp$name !== "PytchBuildError") {
           throw Error(

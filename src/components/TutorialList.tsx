@@ -2,7 +2,6 @@ import React, { useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { NavBanner } from "./NavBanner";
 import { useStoreActions, useStoreState } from "../store";
-import { SyncState } from "../model/project";
 import { TutorialSummaryDisplay } from "./TutorialSummaryDisplay";
 import { EmptyProps } from "../utils";
 import { ContentLoadingSpinner } from "./Junior/ContentLoadingSpinner";
@@ -15,7 +14,7 @@ const LoadingTutorialsPlaceholder = () => {
     (state) => state.tutorialCollection.syncState
   );
 
-  if (syncState === SyncState.Syncd) return null;
+  if (syncState === "syncd") return null;
 
   return <ContentLoadingSpinner />;
 };
@@ -59,7 +58,7 @@ const TutorialList: React.FC<EmptyProps> = () => {
   const docTitle = t("list.window-title");
   useEffect(() => {
     document.title = docTitle;
-    if (syncState === SyncState.SyncNotStarted) {
+    if (syncState === "sync-not-started") {
       loadSummaries();
     }
   }, [loadSummaries, syncState, docTitle]);

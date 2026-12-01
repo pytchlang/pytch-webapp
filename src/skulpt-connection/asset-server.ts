@@ -6,19 +6,22 @@ declare let Sk: any;
 
 // TODO: Does this whole file belong in "database"?
 
-enum AssetKind {
-  Image,
-  Sound,
-}
+type AssetKind = "image" | "sound";
+
+// Names used in PytchAssetLoadError messages (also by pytch-vm itself).
+const assetKindDisplayName: Record<AssetKind, string> = {
+  image: "Image",
+  sound: "Sound",
+};
 
 type ImageAsset = {
-  kind: AssetKind.Image;
+  kind: "image";
   image: HTMLImageElement;
   fullSourceImage: HTMLImageElement;
 };
 
 type SoundAsset = {
-  kind: AssetKind.Sound;
+  kind: "sound";
   audioData: ArrayBuffer;
 };
 
@@ -156,7 +159,7 @@ class AssetServer {
         );
 
         return {
-          kind: AssetKind.Image,
+          kind: "image",
           image: image,
           fullSourceImage: sourceImage,
         };
@@ -164,7 +167,7 @@ class AssetServer {
       case "audio": {
         // TODO: Audio transform?
         return {
-          kind: AssetKind.Sound,
+          kind: "sound",
           audioData: asset.data,
         };
       }
@@ -197,7 +200,7 @@ class AssetServer {
   /** Discard all stored assets. */
   clear() {
     const revokeURLIfImage = (asset: Asset) => {
-      if (asset.kind === AssetKind.Image) {
+      if (asset.kind === "image") {
         URL.revokeObjectURL(asset.image.src);
       }
     };
@@ -206,20 +209,20 @@ class AssetServer {
     this.assetByName.clear();
   }
 
-  private assetOfKind(name: string, kind: AssetKind.Image): ImageAsset;
-  private assetOfKind(name: string, kind: AssetKind.Sound): SoundAsset;
+  private assetOfKind(name: string, kind: "image"): ImageAsset;
+  private assetOfKind(name: string, kind: "sound"): SoundAsset;
   private assetOfKind(name: string, kind: AssetKind) {
-    const kindName = AssetKind[kind];
+    const kindName = assetKindDisplayName[kind];
     const asset = this.assetByName.get(name);
     if (asset == null) {
       throw new Sk.pytchsupport.PytchAssetLoadError({
-        kind: AssetKind[kind],
+        kind: assetKindDisplayName[kind],
         path: name,
         message: "no file with that name",
       });
     }
     if (asset.kind !== kind) {
-      const gotKindName = AssetKind[asset.kind];
+      const gotKindName = assetKindDisplayName[asset.kind];
       throw new Sk.pytchsupport.PytchAssetLoadError({
         kind: kindName,
         path: name,
@@ -233,20 +236,20 @@ class AssetServer {
 
   /** Return an image corresponding to the given asset name. */
   loadImage(name: string): HTMLImageElement {
-    const asset = this.assetOfKind(name, AssetKind.Image);
+    const asset = this.assetOfKind(name, "image");
     return asset.image;
   }
 
   /** Return cropped/scaled and full-source images corresponding to the
    * given asset name. */
   loadSourceAndTransformedImages(name: string): SourceAndTransformedImages {
-    const asset = this.assetOfKind(name, AssetKind.Image);
+    const asset = this.assetOfKind(name, "image");
     return { source: asset.fullSourceImage, transformed: asset.image };
   }
 
   /** Return sound data corresponding to the given asset name. */
   loadSoundData(name: string): ArrayBuffer {
-    const asset = this.assetOfKind(name, AssetKind.Sound);
+    const asset = this.assetOfKind(name, "sound");
     return (asset as SoundAsset).audioData;
   }
 }

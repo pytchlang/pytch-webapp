@@ -123,22 +123,24 @@ interface SingleTutorialContentProps {
 
 const SingleTutorialContent: React.FC<SingleTutorialContentProps> = (props) => {
   switch (props.syncState) {
-    case SyncState.Syncd:
+    case "syncd":
       // Fall through into rest of function for usual case.
       break;
 
-    case SyncState.SyncNotStarted:
-    case SyncState.SyncingFromBackEnd:
+    case "sync-not-started":
+    case "syncing-from-back-end":
       return (
         <div className="loading-placeholder py-5">
           <ContentLoadingSpinner />
         </div>
       );
 
-    case SyncState.Error:
-    case SyncState.SyncingToBackEnd:
-    default:
+    case "error":
+    case "syncing-to-back-end":
       return <SingleTutorialError />;
+
+    default:
+      return assertNever(props.syncState);
   }
 
   const requestedTutorial = props.availableSummaries.find(
@@ -190,7 +192,7 @@ export const SingleTutorial: React.FC<SingleTutorialProps> = ({ kind }) => {
   );
 
   useEffect(() => {
-    if (syncState === SyncState.SyncNotStarted) {
+    if (syncState === "sync-not-started") {
       loadSummaries();
     }
   });
