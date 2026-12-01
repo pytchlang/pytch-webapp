@@ -15,8 +15,9 @@ inside a React component function.
 Apart from the help-sidebar content (see below), the strings are
 divided into *namespaces*, with the app reading data for each
 namespace from its own JSON file
-``public/locales/LANG-CODE/NAMESPACE.json``.  In the above code
-example, the namespace is ``ide``.
+``src/data/i18n-by-ns/LANG-CODE/NAMESPACE.json``.  These files are
+bundled into the app, being loaded with dynamic ``import()``.  In the
+above code example, the namespace is ``ide``.
 
 For incomplete translations, ``en`` is used as a fallback language.
 
