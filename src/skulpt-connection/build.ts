@@ -19,17 +19,14 @@ const builtinRead = (fileName: string) => {
   return Sk.builtinFiles["files"][fileName];
 };
 
-export enum BuildOutcomeKind {
-  Success,
-  Failure,
-}
+export type BuildOutcomeKind = "success" | "failure";
 
 export class BuildOutcomeKindOps {
   static displayName(kind: BuildOutcomeKind) {
     switch (kind) {
-      case BuildOutcomeKind.Success:
+      case "success":
         return "success";
-      case BuildOutcomeKind.Failure:
+      case "failure":
         return "failure";
       default:
         return "unknown";
@@ -38,11 +35,11 @@ export class BuildOutcomeKindOps {
 }
 
 interface BuildSuccess {
-  kind: BuildOutcomeKind.Success;
+  kind: "success";
 }
 
 interface BuildFailure {
-  kind: BuildOutcomeKind.Failure;
+  kind: "failure";
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   error: any; // TODO: Can we do better here?
 }
@@ -74,8 +71,8 @@ export const build = async (
     liveSourceMap.setEntries(flattenedProgram.mapEntries);
     await Sk.pytchsupport.import_with_auto_configure(codeText);
     Sk.pytch.current_live_project.on_green_flag_clicked();
-    return { kind: BuildOutcomeKind.Success };
+    return { kind: "success" };
   } catch (err) {
-    return { kind: BuildOutcomeKind.Failure, error: err };
+    return { kind: "failure", error: err };
   }
 };

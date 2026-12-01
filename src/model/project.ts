@@ -1332,7 +1332,7 @@ export const activeProject: IActiveProject = {
 
       console.log("build outcome:", buildOutcome);
 
-      if (buildOutcome.kind === BuildOutcomeKind.Success) {
+      if (buildOutcome.kind === "success") {
         switch (focusDestination) {
           case "running-project":
             document.getElementById("pytch-speech-bubbles")?.focus();
@@ -1343,7 +1343,7 @@ export const activeProject: IActiveProject = {
         }
       }
 
-      if (buildOutcome.kind === BuildOutcomeKind.Failure) {
+      if (buildOutcome.kind === "failure") {
         const buildError = buildOutcome.error;
         if (buildError.tp$name !== "PytchBuildError") {
           throw Error(

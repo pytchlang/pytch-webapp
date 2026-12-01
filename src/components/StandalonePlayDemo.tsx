@@ -214,7 +214,7 @@ export const StandalonePlayDemo: React.FC<EmptyProps> = () => {
       }
     );
 
-    if (buildResult.kind === BuildOutcomeKind.Success) {
+    if (buildResult.kind === "success") {
       if (mOutElt != null) {
         mOutElt.dataset.capturedStdout = "";
       }
