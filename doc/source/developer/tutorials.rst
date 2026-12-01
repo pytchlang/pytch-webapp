@@ -1,6 +1,16 @@
 Tutorials
 =========
 
+There are two kinds of tutorial, corresponding to the two kinds of
+Pytch projects: ``"flat"`` tutorials, where the learner builds up one
+big flat Python program, and ``"per-method"`` tutorials (also called
+*lessons*, or “jr”, or “script-by-script” tutorials in the code),
+where the learner builds a program as a structured collection of
+sprites and scripts.  This page mostly describes flat tutorials.  A
+script-by-script tutorial is followed via linked content of kind
+``"jr-tutorial"``; its content is shown in the IDE's *lesson* activity
+tab.
+
 A tutorial arrives as a lump of HTML, where each chapters is its own
 ``DIV`` within a top-level ``DIV``.  The first 'chapter' is the *front
 matter*, which contains the introduction and usually a marker for
