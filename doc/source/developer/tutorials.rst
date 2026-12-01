@@ -68,3 +68,7 @@ the in-development HTML can contain a marker signifying which chapter
 is currently being worked on, and the webapp selects that chapter, and
 sets the content of the code editor to be the code as of the most
 recent commit mentioned strictly before the start of that chapter.
+
+Script-by-script tutorials are also live-reloaded, but only their
+content is replaced; the code is not changed.  See
+``handleLiveReloadMessage()``.
