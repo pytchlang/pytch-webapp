@@ -9,6 +9,8 @@ import { useI18nResolvedLanguage } from "./Junior/hooks";
 import { ResourceLanguageSwitch } from "./ResourceLanguageSwitch";
 import { displayedTutorials } from "../model/tutorial-languages";
 import { ITutorialSummary } from "../model/tutorials";
+import { RenderedExternalContent } from "./RenderedExternalContent";
+import { useActionAsEffect } from "./hooks/use-action-as-effect";
 
 const LoadingTutorialsPlaceholder = () => {
   const syncState = useStoreState(
@@ -66,28 +68,15 @@ const TutorialListContent: React.FC<TutorialListContentProps> = ({
 
 const TutorialList: React.FC<EmptyProps> = () => {
   const { t } = useTranslation("tutorials");
-  const loadSummaries = useStoreActions(
-    (actions) => actions.tutorialCollection.loadSummaries
+
+  useActionAsEffect(
+    (actions) => actions.tutorialCollection.summaries.maybeLoadContent
   );
-  const syncState = useStoreState(
-    (state) => state.tutorialCollection.syncState
-  );
-  const available = useStoreState(
-    (state) => state.tutorialCollection.available
-  );
-  const languageSelector = useStoreState(
-    (state) => state.tutorialCollection.languageSelector
-  );
-  const uiLanguage = useI18nResolvedLanguage();
-  const tutorials = displayedTutorials(available, uiLanguage, languageSelector);
 
   const docTitle = t("list.window-title");
   useEffect(() => {
     document.title = docTitle;
-    if (syncState === "idle") {
-      loadSummaries();
-    }
-  }, [loadSummaries, syncState, docTitle]);
+  }, [docTitle]);
 
   const paneRef = React.useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -100,16 +89,13 @@ const TutorialList: React.FC<EmptyProps> = () => {
       <div className="TutorialList" tabIndex={-1} ref={paneRef}>
         <h1>{t("list.title")}</h1>
         <TutorialsLanguageSwitch />
-        <LoadingTutorialsPlaceholder />
-        <ul className="tutorial-list">
-          {tutorials.map((t) => (
-            <TutorialSummaryDisplay
-              key={t.slug}
-              tutorial={t}
-              kind="tutorial-demo-and-share"
-            />
-          ))}
-        </ul>
+        <RenderedExternalContent
+          fetchStateMapper={(state) =>
+            state.tutorialCollection.summaries.contentFetchState
+          }
+          contentComponent={TutorialListContent}
+          resourceKeySuffix="tutorial-index"
+        />
       </div>
     </>
   );
