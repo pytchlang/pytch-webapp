@@ -13,9 +13,19 @@ Top-level routes
 ----------------
 
 The main user-visible “modes” of the webapp are as follows.  As well
-as the below, there are two unlinked routes, intended to be sent as
-links to interested parties: for suggesting a particular tutorial, and
-for suggesting a particular demo.  These are not discussed here.
+as the below, there are some unlinked routes, intended to be sent as
+links to interested parties:
+
+* suggesting a particular tutorial (``suggested-tutorial/``,
+  ``suggested-tutorial-demo/``);
+* suggesting a particular demo (``suggested-demo/``);
+* starting a tutorial at a particular chapter
+  (``tutorial-checkpoint/``);
+* playing a demo full-screen without the IDE (``play-demo/``);
+* creating a project from a lesson specimen (``lesson/``; see
+  :doc:`linked-content`).
+
+See code for details on these.
 
 Welcome / home page
 ~~~~~~~~~~~~~~~~~~~
