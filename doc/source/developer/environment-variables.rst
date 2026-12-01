@@ -56,7 +56,7 @@ make them available to the browser.
 
 ``VITE_USE_REAL_GOOGLE_DRIVE``
   Whether (``"no"`` or ``"yes"``) to truly connect to the Google Drive
-  API endpoints; if not, a test mock is instead.
+  API endpoints; if not, a test mock is used instead.
 
 ``VITE_GOOGLE_API_KEY``
   If truly using the Google Drive API, the API Key to use.  Ignored
