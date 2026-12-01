@@ -14,7 +14,7 @@ const LoadingTutorialsPlaceholder = () => {
     (state) => state.tutorialCollection.syncState
   );
 
-  if (syncState === "syncd") return null;
+  if (syncState === "succeeded") return null;
 
   return <ContentLoadingSpinner />;
 };
@@ -58,7 +58,7 @@ const TutorialList: React.FC<EmptyProps> = () => {
   const docTitle = t("list.window-title");
   useEffect(() => {
     document.title = docTitle;
-    if (syncState === "sync-not-started") {
+    if (syncState === "idle") {
       loadSummaries();
     }
   }, [loadSummaries, syncState, docTitle]);

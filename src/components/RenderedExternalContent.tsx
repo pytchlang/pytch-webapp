@@ -63,17 +63,17 @@ export function RenderedExternalContent<ContentT>(
   const contentFetchState = useStoreState(props.fetchStateMapper);
   const errorRef = useRef<HTMLDivElement>(null);
 
-  switch (contentFetchState.state) {
+  switch (contentFetchState.kind) {
     case "idle":
-    case "requesting":
+    case "pending":
       return <ContentLoadingSpinner />;
-    case "available": {
+    case "succeeded": {
       const content = contentFetchState.content;
       return props.renderContent != null
         ? props.renderContent(content)
         : React.createElement(props.contentComponent, { content });
     }
-    case "error": {
+    case "failed": {
       const resourceKeySuffix = props.resourceKeySuffix;
       if (resourceKeySuffix === false) return false;
 
