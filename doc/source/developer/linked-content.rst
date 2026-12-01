@@ -18,8 +18,12 @@ content.  Other kinds of linked content are:
 ``"jr-tutorial"``
   The project is following a script-by-script tutorial.
 
-It's possible that "flat" tutorial content will be folded into this
-model in the future.
+``"demo"``
+  The project is showing a demo.  (A project with attached extra
+  content, typically explaining how the code works.)
+
+``"flat-tutorial"``
+  The project is following a "one flat program" tutorial.
 
 
 Linked specimen
@@ -67,17 +71,14 @@ Loading of linked content
 -------------------------
 
 When the user is working with a project which has non-trivial (i.e.,
-not of kind ``"none"``) linked content, an information bar appears
-above the editor pane.  This shows the title of the linked specimen,
-and has a drop-down for various actions relating to the specimen.  The
-linked content is loaded (asynchronously) as part of fetching the
-project from the IndexedDB store.
-
-.. note::
-   The script-by-script IDE shows a brief summary panel for
-   ``"specimen"`` linked content.  For linked ``"jr-tutorial"``
-   content, the IDE has a *lesson* tab in the activity bar at the
-   left.
+not of kind ``"none"``) linked content, the IDE's activity bar has a
+tab for that content, and that tab is initially expanded.  The tab is
+*specimen*, *lesson* (for ``"jr-tutorial"``), *tutorial* (for
+``"flat-tutorial"``), or *demo*.  For a specimen, the tab shows the
+name of the specimen, and, for a flat program, a button to compare
+the user's code to the specimen's.  The linked content is loaded
+(asynchronously) as part of fetching the project from the IndexedDB
+store.
 
 Specimen linked content
 ~~~~~~~~~~~~~~~~~~~~~~~
@@ -108,3 +109,24 @@ files, e.g.,
 Currently the linked content is just the project, but in future we
 might combine this with metadata, such as suggested tasks or
 challenges which the student can attempt based on that specimen.
+
+Tutorial linked content
+~~~~~~~~~~~~~~~~~~~~~~~
+
+For ``"jr-tutorial"`` and ``"flat-tutorial"`` linked content, the
+reference holds the tutorial's slug (as ``name``) and the learner's
+progress through it (``interactionState``).  The tutorial content is
+fetched from the tutorials server (``VITE_TUTORIALS_BASE``) via a URL
+based on the slug.  Unlike the other kinds, the ``interactionState``
+changes as the learner works through the tutorial, and so the
+reference stored in the IndexedDB is updated.  See
+:doc:`tutorials`.
+
+Demo linked content
+~~~~~~~~~~~~~~~~~~~
+
+For ``"demo"`` linked content, the reference holds the demo's ``uuid``
+and ``language``.  The demo's metadata and its description (as
+Markdown, divided into chapters) are fetched from the demo catalogue
+server (``VITE_DEMO_CATALOGUE_BASE``), via URLs based on the uuid and
+language.

@@ -10,10 +10,14 @@ What’s stored
 -------------
 
 Export/import uses :ref:`the same zipfile format <Storage as zipfile>`
-as “download” / “upload”.  When exporting, the filename is
-automatically generated along the lines of
-
-* ``My cool project (exported 20230516T160905).zip``
+as “download” / “upload”.  When exporting, the user chooses the
+filename, in the same way as for downloading.  The form of the
+filename depends on the project's linked content (see
+``filenameFormatSpecifier()``).  Usually, the user edits the part
+before ``.zip``, starting from ``pytch-project``.  For a project
+linked to a specimen, the filename ends with `` - SPECIMEN-NAME.zip``,
+and the user supplies the part before this, e.g., their name.  If the
+chosen filename does not end in ``.zip``, that extension is added.
 
 
 API objects
@@ -99,17 +103,24 @@ diagram:
 
    State-machine for Google Drive flows.
 
+The diagram is simplified in that it omits one state.  While the
+Google file-picker is showing during an import, the task state is
+``pending-already-modal`` rather than ``pending``, and so the app does
+not show its own “working” modal on top of the picker.  Once the user
+has chosen files, the task state goes back to ``pending``.
+
 
 Choice of real vs mock APIs
 ---------------------------
 
-The real Google API objects are used for production builds and also
-for the development server when a particular React environment
+The real Google API objects are used when a particular environment
 variable is set:
 
 * ``VITE_USE_REAL_GOOGLE_DRIVE=yes``
 
 Otherwise, the mock API objects are used, to allow Cypress testing.
-This does mean that you must stop and re-start the development server
-in order to switch between working with the real Google Drive and
-running tests.
+Both the development server and the deployment build script read this
+setting from the ``src/.env`` file, so that file must have the above
+setting when building for production.  You must stop and re-start the
+development server in order to switch between working with the real
+Google Drive and running tests.

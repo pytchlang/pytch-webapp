@@ -56,7 +56,7 @@ make them available to the browser.
 
 ``VITE_USE_REAL_GOOGLE_DRIVE``
   Whether (``"no"`` or ``"yes"``) to truly connect to the Google Drive
-  API endpoints; if not, a test mock is instead.
+  API endpoints; if not, a test mock is used instead.
 
 ``VITE_GOOGLE_API_KEY``
   If truly using the Google Drive API, the API Key to use.  Ignored
@@ -95,10 +95,6 @@ additional, optional environment variables:
   Using ``vite build`` is slower, but a closer approximation to what
   happens when deploying a build.
 
-``BROWSER``
-  Can be set to ``"none"`` to suppress Vite's normal behaviour of
-  launching the default browser.
-
 The ``dev-server-webapp.sh`` script also reads environment
 variables from the ``src/.env`` file within this repo.  That file sets
 up the environment variables relating to the Google Drive integration.
@@ -111,9 +107,15 @@ Building deployment zipfile
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 The script ``website-layer/make.sh`` in this ``pytch-webapp`` repo
-sets the paths relative to the value of the ``DEPLOY_BASE_URL``
-environment variable, which in turn is provided by the ``make.sh``
-script in the top-level ``pytch-releases`` repo.  The ``make.sh``
+sets ``VITE_DEPLOY_BASE_URL``, ``VITE_SKULPT_BASE``,
+``VITE_TUTORIALS_BASE``, and ``VITE_MEDIALIB_BASE`` relative to the
+value of the ``DEPLOY_BASE_URL`` environment variable, which in turn
+is provided by the ``make.sh`` script in the top-level
+``pytch-releases`` repo.  The other ``…_BASE`` variables
+(``VITE_DEMOS_BASE``, ``VITE_DEMO_CATALOGUE_BASE``,
+``VITE_STATIC_BLOBS_BASE``, ``VITE_LESSON_SPECIMENS_BASE``) are set to
+fixed paths at the root of the site, such as ``/demos``, because that
+content is managed separately from releases of the webapp.  The ``make.sh``
 script works out whether you're building a versioned release or a beta
 and sets ``DEPLOY_BASE_URL`` accordingly.
 

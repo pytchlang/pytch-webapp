@@ -37,10 +37,9 @@ The top-level ``meta.json`` file contains the following properties:
 ``linkedContentRef`` — object **[new in v4]**
   Reference to the content to which this project is linked.  In
   summary, this can be nothing (for a standalone project), a
-  per-method tutorial, or a lesson specimen.  (Currently, "flat"
-  tutorials are handled separately, a design wart which hopefully will
-  be removed one day.)  See source for details, starting with
-  definition of the type ``LinkedContentRef``.
+  per-method tutorial, a flat tutorial, a lesson specimen, or a demo.
+  See :doc:`linked-content`, and the source for details, starting
+  with definition of the type ``LinkedContentRef``.
 
 
 Pytch zipfile version 3
