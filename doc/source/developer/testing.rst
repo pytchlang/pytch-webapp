@@ -45,6 +45,15 @@ are not fetched from a server during the tests.  Instead, the tests
 use ``cy.intercept()`` to serve them from files under
 ``cypress/fixtures``.
 
+To run all the tests headless from the command line, in parallel, use
+
+.. code-block:: shell
+
+   CY_PARALLEL_N_THREADS=8 npm run cy:parallel
+
+(The number of threads defaults to 8 if ``CY_PARALLEL_N_THREADS`` is
+not set.)
+
 
 .. _testing_zipfile_with_Cypress:
 
