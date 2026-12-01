@@ -326,8 +326,8 @@ const MaybeProjectList: React.FC<EmptyProps> = () => {
   const deactivateProject = useStoreActions(
     (actions) => actions.activeProject.deactivate
   );
-  const loadingStatus = useStoreState(
-    (state) => state.projectCollection.loadingStatus
+  const loadingStatusKind = useStoreState(
+    (state) => state.projectCollection.loadingStatus.kind
   );
 
   useEffect(() => {
@@ -342,7 +342,7 @@ const MaybeProjectList: React.FC<EmptyProps> = () => {
     paneRef.current?.focus();
   });
 
-  const InnerComponent = componentFromState(loadingStatus.kind);
+  const InnerComponent = componentFromState(loadingStatusKind);
 
   return (
     <>
