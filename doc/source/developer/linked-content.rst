@@ -18,8 +18,8 @@ content.  Other kinds of linked content are:
 ``"jr-tutorial"``
   The project is following a script-by-script tutorial.
 
-It's possible that "flat" tutorial content will be folded into this
-model in the future.
+``"flat-tutorial"``
+  The project is following a "one flat program" tutorial.
 
 
 Linked specimen
