@@ -1,16 +1,13 @@
-import React, { useEffect } from "react";
-import { SyncState } from "../model/project";
+import React from "react";
 import {
   ITutorialSummary,
   SingleTutorialDisplayKind,
 } from "../model/tutorials";
-import { useStoreActions, useStoreState } from "../store";
 import Button from "react-bootstrap/Button";
 import { NavBanner } from "./NavBanner";
 import { TutorialSummaryDisplay } from "./TutorialSummaryDisplay";
 import { useParams } from "react-router-dom";
 import { Link } from "./LinkWithinApp";
-import { ContentLoadingSpinner } from "./Junior/ContentLoadingSpinner";
 import { useTranslation } from "react-i18next";
 import Card from "react-bootstrap/Card";
 import { assertNever } from "../utils";

@@ -4,23 +4,12 @@ import { NavBanner } from "./NavBanner";
 import { useStoreActions, useStoreState } from "../store";
 import { TutorialSummaryDisplay } from "./TutorialSummaryDisplay";
 import { EmptyProps } from "../utils";
-import { ContentLoadingSpinner } from "./Junior/ContentLoadingSpinner";
 import { useI18nResolvedLanguage } from "./Junior/hooks";
 import { ResourceLanguageSwitch } from "./ResourceLanguageSwitch";
 import { displayedTutorials } from "../model/tutorial-languages";
 import { ITutorialSummary } from "../model/tutorials";
 import { RenderedExternalContent } from "./RenderedExternalContent";
 import { useActionAsEffect } from "./hooks/use-action-as-effect";
-
-const LoadingTutorialsPlaceholder = () => {
-  const syncState = useStoreState(
-    (state) => state.tutorialCollection.syncState
-  );
-
-  if (syncState === "succeeded") return null;
-
-  return <ContentLoadingSpinner />;
-};
 
 const TutorialsLanguageSwitch: React.FC<EmptyProps> = () => {
   const languageSelector = useStoreState(
