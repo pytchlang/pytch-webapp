@@ -95,10 +95,6 @@ additional, optional environment variables:
   Using ``vite build`` is slower, but a closer approximation to what
   happens when deploying a build.
 
-``BROWSER``
-  Can be set to ``"none"`` to suppress Vite's normal behaviour of
-  launching the default browser.
-
 The ``dev-server-webapp.sh`` script also reads environment
 variables from the ``src/.env`` file within this repo.  That file sets
 up the environment variables relating to the Google Drive integration.
