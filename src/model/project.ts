@@ -129,13 +129,12 @@ export interface ILoadSaveStatus {
 }
 
 // Used elsewhere but maybe those places needed review too?
-export enum SyncState {
-  SyncNotStarted,
-  SyncingFromBackEnd,
-  SyncingToBackEnd,
-  Syncd,
-  Error,
-}
+export type SyncState =
+  | "sync-not-started"
+  | "syncing-from-back-end"
+  | "syncing-to-back-end"
+  | "syncd"
+  | "error";
 
 interface ISetCodeTextAndBuildPayload {
   codeText: string;
