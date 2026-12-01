@@ -111,10 +111,6 @@ Information panel
 A collapsible tabbed panel (``InfoPanel``), with tabs for: output
 printed by user programs; errors raised by user programs.
 
-(In local development mode, also contains a tab of diagnostics for
-live-reload editing of code or tutorial content in an external
-editor.)
-
 
 Individual aspects of design
 ----------------------------
