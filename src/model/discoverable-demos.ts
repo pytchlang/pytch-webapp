@@ -8,7 +8,7 @@ import {
   type DemoInLangCatalogueEntry,
   type SortBy,
 } from "./discoverable-demos-schema";
-import { ExternalJsonSlice, externalJsonSlice } from "./external-json-data";
+import { ExternalContentSlice, externalJsonSlice } from "./external-json-data";
 import { Action, action } from "easy-peasy";
 import flatIcon from "../images/flat-simple.png";
 import permethodIcon from "../images/per-method-simple.png";
@@ -132,7 +132,7 @@ export type IDemosSearchFilters = {
 };
 
 export type IDiscoverableDemos = {
-  fetchedDemos: ExternalJsonSlice<DemoInLangCatalogue>;
+  fetchedDemos: ExternalContentSlice<DemoInLangCatalogue>;
   searchFilters: IDemosSearchFilters;
   setSearchTerm: Action<IDiscoverableDemos, string>;
   setDemoKindSelector: Action<IDiscoverableDemos, DemoKindSelector>;

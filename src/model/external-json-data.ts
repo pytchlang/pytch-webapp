@@ -8,19 +8,20 @@ export type ContentFetchState<ContentT> =
   | { kind: "failed" };
 
 /** Type intended to be used as a model slice representing a piece of
- * externally-fetched data, which is parsed as JSON and then transformed
- * into the final "content".  An object of this type is typically
- * constructed via `externalJsonSlice()`.  Components will typically
- * only need to refer to the `contentFetchState` slot, and call the
- * `maybeLoadContent()` thunk via an effect, for which
+ * externally-fetched data, which is fetched in some "raw" form and then
+ * transformed into the final "content".  An object of this type is
+ * typically constructed via `externalContentSlice()`, or, for the
+ * common case of JSON data, `externalJsonSlice()`.  Components will
+ * typically only need to refer to the `contentFetchState` slot, and
+ * call the `maybeLoadContent()` thunk via an effect, for which
  * `useActionAsEffect()` is helpful. */
-export type ExternalJsonSlice<ContentT> = {
+export type ExternalContentSlice<ContentT> = {
   contentFetchState: Generic<ContentFetchState<ContentT>>;
-  setRequestingContent: Action<ExternalJsonSlice<ContentT>>;
-  setContentFetchError: Action<ExternalJsonSlice<ContentT>>;
-  setContent: Action<ExternalJsonSlice<ContentT>, ContentT>;
-  maybeLoadContent: Thunk<ExternalJsonSlice<ContentT>>;
-  forceReloadContent: Action<ExternalJsonSlice<ContentT>>;
+  setRequestingContent: Action<ExternalContentSlice<ContentT>>;
+  setContentFetchError: Action<ExternalContentSlice<ContentT>>;
+  setContent: Action<ExternalContentSlice<ContentT>, ContentT>;
+  maybeLoadContent: Thunk<ExternalContentSlice<ContentT>>;
+  forceReloadContent: Action<ExternalContentSlice<ContentT>>;
 };
 
 function assertFetchState<
@@ -40,18 +41,21 @@ function assertFetchState<
 }
 
 /** Construct a new object suitable for use as a model slice value.  The
- * resulting `maybeLoadContent()` thunk fetches JSON from the URL
- * returned by the given `urlFun`, and then passes the parsed result
- * through the given `contentFromRawObj()` conversion function.
+ * resulting `maybeLoadContent()` thunk uses the given `fetchRaw()` to
+ * fetch raw data from the URL returned by the given `urlFun`, and then
+ * passes that raw data through the given `contentFromRaw()` conversion
+ * function.  An error thrown by either `fetchRaw()` or
+ * `contentFromRaw()` puts the slice into the "failed" state.
  *
  * Note that the given `urlFun()` is only invoked once the
  * `maybeLoadContent()` action is called.  This allows the function to
  * use information which is only available once the app has fully
  * booted, for instance calls to `envVarOrFail()`. */
-export function externalJsonSlice<ContentT>(
+export function externalContentSlice<RawT, ContentT>(
   urlFun: () => string,
-  contentFromRawObj: (rawObj: unknown) => ContentT
-): ExternalJsonSlice<ContentT> {
+  fetchRaw: (url: string) => Promise<RawT>,
+  contentFromRaw: (raw: RawT) => ContentT
+): ExternalContentSlice<ContentT> {
   const idleState = { kind: "idle", urlFun } as const;
 
   return {
@@ -79,8 +83,8 @@ export function externalJsonSlice<ContentT>(
       actions.setRequestingContent();
 
       try {
-        const rawObject = await fetchParsedJsonValue(url);
-        const content = contentFromRawObj(rawObject);
+        const raw = await fetchRaw(url);
+        const content = contentFromRaw(raw);
         actions.setContent(content);
       } catch (err) {
         console.error(`error fetching content from "${url}":`, err);
@@ -92,4 +96,15 @@ export function externalJsonSlice<ContentT>(
       state.contentFetchState = idleState;
     }),
   };
+}
+
+/** Construct a new object suitable for use as a model slice value, for
+ * content fetched as JSON from the URL returned by the given `urlFun`,
+ * and then passed through the given `contentFromRawObj()` conversion
+ * function.  See `externalContentSlice()` for details. */
+export function externalJsonSlice<ContentT>(
+  urlFun: () => string,
+  contentFromRawObj: (rawObj: unknown) => ContentT
+): ExternalContentSlice<ContentT> {
+  return externalContentSlice(urlFun, fetchParsedJsonValue, contentFromRawObj);
 }
