@@ -8,11 +8,12 @@ export type ContentFetchState<ContentT> =
   | { kind: "failed" };
 
 /** Type intended to be used as a model slice representing a piece of
- * externally-fetched data, which is parsed as JSON and then transformed
- * into the final "content".  An object of this type is typically
- * constructed via `externalJsonSlice()`.  Components will typically
- * only need to refer to the `contentFetchState` slot, and call the
- * `maybeLoadContent()` thunk via an effect, for which
+ * externally-fetched data, which is fetched in some "raw" form and then
+ * transformed into the final "content".  An object of this type is
+ * typically constructed via `externalContentSlice()`, or, for the
+ * common case of JSON data, `externalJsonSlice()`.  Components will
+ * typically only need to refer to the `contentFetchState` slot, and
+ * call the `maybeLoadContent()` thunk via an effect, for which
  * `useActionAsEffect()` is helpful. */
 export type ExternalContentSlice<ContentT> = {
   contentFetchState: Generic<ContentFetchState<ContentT>>;
