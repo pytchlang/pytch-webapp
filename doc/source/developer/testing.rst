@@ -30,13 +30,15 @@ is where the Vite development server (``npm run dev``) listens.
 Note that you will also need some supporting local webservers running
 for the Cypress tests:
 
-* **Skulpt files** must be available at ``localhost:8124``.  This
-  webserver is provided by the ``dev-server.sh`` script within the
-  ``pytch-build`` repo.
+* **Skulpt files** must be available at ``localhost:8124``.
 
-* **Tutorial files** must be available at ``localhost:8125``.  This
-  webserver is also provided by the ``dev-server.sh`` script within
-  the ``pytch-build`` repo.
+* **Tutorial files** must be available at ``localhost:8125``.
+
+* **Media library files** must be available at ``localhost:8127``.
+
+All of these webservers, as well as the webapp itself, are launched
+(in a ``tmux`` session) by the ``dev-server.sh`` script within the
+``pytch-build`` repo.
 
 Demo zipfiles, the discoverable-demos catalogue, and lesson specimens
 are not fetched from a server during the tests.  Instead, the tests
