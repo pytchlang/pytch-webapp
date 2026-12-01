@@ -1,8 +1,6 @@
 import { Action, action, Actions, Thunk, thunk } from "easy-peasy";
 import i18next from "i18next";
-import { SyncState } from "./project";
 import {
-  allTutorialSummaries,
   tutorialAssetURLs,
   tutorialContent,
   tutorialSummariesFromHTML,
@@ -71,19 +69,14 @@ type ASThunk<PayloadT = void, ReturnT = void> = SThunk<
 
 export interface ITutorialCollection {
   summaries: ExternalContentSlice<Array<ITutorialSummary>>;
-  syncState: SyncState;
-  available: Array<ITutorialSummary>;
   maybeSlugCreating: string | undefined;
   allowRandomChapterAccess: boolean;
   languageSelector: ResourceLanguageSelector;
 
-  setSyncState: SAction<SyncState>;
-  setAvailable: SAction<Array<ITutorialSummary>>;
   setSlugCreating: SAction<string>;
   clearSlugCreating: SAction;
   setAllowRandomChapterAccess: SAction<boolean>;
   setLanguageSelector: SAction<ResourceLanguageSelector>;
-  loadSummaries: ASThunk;
 
   createProjectFromTutorial: ASThunk<CreateProjectFromTutorialArgs>;
   createDemoFromTutorial: ASThunk<string>;
@@ -239,19 +232,9 @@ export const tutorialCollection: ITutorialCollection = {
     fetchTextValue,
     (rawHTML) => withUniqueTutorialLanguages(tutorialSummariesFromHTML(rawHTML))
   ),
-  syncState: "idle",
-  available: [],
   maybeSlugCreating: undefined,
   allowRandomChapterAccess: false,
   languageSelector: "all",
-
-  setSyncState: action((state, syncState) => {
-    state.syncState = syncState;
-  }),
-
-  setAvailable: action((state, summaries) => {
-    state.available = summaries;
-  }),
 
   setSlugCreating: action((state, slug) => {
     state.maybeSlugCreating = slug;
@@ -262,13 +245,6 @@ export const tutorialCollection: ITutorialCollection = {
 
   setAllowRandomChapterAccess: propSetterAction("allowRandomChapterAccess"),
   setLanguageSelector: propSetterAction("languageSelector"),
-
-  loadSummaries: thunk(async (actions) => {
-    actions.setSyncState("pending");
-    const summaries = await allTutorialSummaries();
-    actions.setAvailable(withUniqueTutorialLanguages(summaries));
-    actions.setSyncState("succeeded");
-  }),
 
   createProjectFromTutorial: thunk(async (actions, args, helpers) => {
     const tutorialSlug = args.slug;

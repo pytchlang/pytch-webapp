@@ -128,14 +128,6 @@ export interface ILoadSaveStatus {
   saveState: SyncRequestState;
 }
 
-// Used elsewhere but maybe those places needed review too?
-export type SyncState =
-  | "idle"
-  | "pending"
-  | "syncing-to-back-end"
-  | "succeeded"
-  | "failed";
-
 interface ISetCodeTextAndBuildPayload {
   codeText: string;
   focusDestination: FocusDestination;

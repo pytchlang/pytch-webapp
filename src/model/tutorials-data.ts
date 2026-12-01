@@ -44,11 +44,6 @@ export const tutorialSummariesFromHTML = (
   return summaries;
 };
 
-export const allTutorialSummaries = async () => {
-  const rawHTML = await tutorialResourceText("tutorial-index.html");
-  return tutorialSummariesFromHTML(rawHTML);
-};
-
 export const tutorialContent = async (
   slug: TutorialId
 ): Promise<ITutorialContent> => {
