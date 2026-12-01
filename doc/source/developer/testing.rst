@@ -25,7 +25,7 @@ running, the Cypress UI can be launched with:
    ./node_modules/.bin/cypress open
 
 By default Cypress looks for the server at ``localhost:3000``, which
-is where ``npm start`` listens.
+is where the Vite development server (``npm run dev``) listens.
 
 Note that you will also need some supporting local webservers running
 for the Cypress tests:
