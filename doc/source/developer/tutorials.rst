@@ -22,7 +22,7 @@ List of available tutorials
 
 On first presentation of the tutorials list, a ``tutorial-index.html``
 file is fetched.  The base URL is controlled by the environment
-variable ``REACT_APP_TUTORIALS_BASE`` and is different for development
+variable ``VITE_TUTORIALS_BASE`` and is different for development
 vs production deployments.
 
 That HTML file contains one ``DIV`` of class ``tutorial-summary`` per
