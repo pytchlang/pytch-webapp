@@ -24,6 +24,22 @@ context("Work with tutorials list", () => {
       .contains("advanced")
       .should("have.length.above", 0);
   });
+
+  it("shows error if list of tutorials unavailable", () => {
+    interceptGetAsNotFound("**/tutorial-index.html");
+    cy.visit("/tutorials/");
+    cy.get(".TutorialList .ErrorFetchingSomething").contains(
+      "List of tutorials"
+    );
+  });
+
+  it("shows error on single-tutorial page if list unavailable", () => {
+    interceptGetAsNotFound("**/tutorial-index.html");
+    cy.visit("/suggested-tutorial/boing");
+    cy.get(".TutorialList .ErrorFetchingSomething").contains(
+      "List of tutorials"
+    );
+  });
 });
 
 context("Interact with a tutorial", () => {
