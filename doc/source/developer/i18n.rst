@@ -78,6 +78,7 @@ An example run might be:
    INFO: read "src/data/i18n/ga.json"
    INFO: wrote "src/data/i18n-by-ns/ga/assets.json"
    INFO: wrote "src/data/i18n-by-ns/ga/common.json"
+   INFO: wrote "src/data/i18n-by-ns/ga/demos.json"
    INFO: wrote "src/data/i18n-by-ns/ga/errors.json"
    INFO: wrote "src/data/i18n-by-ns/ga/flows.json"
    INFO: wrote "src/data/i18n-by-ns/ga/ide.json"
