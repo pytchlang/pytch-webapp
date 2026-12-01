@@ -123,13 +123,13 @@ const ExportToDriveDropdownItem: React.FC<EmptyProps> = () => {
     });
   };
 
-  const googleDriveStatus = useStoreState(
-    (state) => state.googleDriveImportExport.apiBootStatus
+  const googleDriveStatusKind = useStoreState(
+    (state) => state.googleDriveImportExport.apiBootStatus.kind
   );
 
   const itemId = "export-google";
 
-  switch (googleDriveStatus.kind) {
+  switch (googleDriveStatusKind) {
     case "not-yet-started":
     case "pending":
       return (
