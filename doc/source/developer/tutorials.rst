@@ -40,6 +40,18 @@ available tutorial, which contains various pieces of metadata as well
 as the actual content of the summary, usually including reference to a
 screenshot.
 
+Each tutorial is written in one language, given by the ``language``
+property of its metadata.  A tutorial can be translated into other
+languages, and each translation is itself a tutorial, with its own
+slug.  An original tutorial and its translations form a *translation
+group*: all tutorials in the group have the same value for the
+``tutorialId`` property of their metadata.  The list shows one
+tutorial from each translation group: the one whose language is most
+preferred given the user's UI language.  The user can also restrict
+the list to tutorials written in the UI language, which omits any
+translation group with no tutorial in that language.  See
+``tutorial-languages.ts``.
+
 
 Active project's tracked tutorial
 ---------------------------------
