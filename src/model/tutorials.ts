@@ -227,7 +227,7 @@ const jrTutorialCheckpointCreateOptions = async (
 };
 
 export const tutorialCollection: ITutorialCollection = {
-  syncState: "sync-not-started",
+  syncState: "idle",
   available: [],
   maybeSlugCreating: undefined,
   allowRandomChapterAccess: false,
@@ -252,10 +252,10 @@ export const tutorialCollection: ITutorialCollection = {
   setLanguageSelector: propSetterAction("languageSelector"),
 
   loadSummaries: thunk(async (actions) => {
-    actions.setSyncState("syncing-from-back-end");
+    actions.setSyncState("pending");
     const summaries = await allTutorialSummaries();
     actions.setAvailable(withUniqueTutorialLanguages(summaries));
-    actions.setSyncState("syncd");
+    actions.setSyncState("succeeded");
   }),
 
   createProjectFromTutorial: thunk(async (actions, args, helpers) => {

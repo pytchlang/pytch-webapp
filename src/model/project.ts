@@ -130,11 +130,11 @@ export interface ILoadSaveStatus {
 
 // Used elsewhere but maybe those places needed review too?
 export type SyncState =
-  | "sync-not-started"
-  | "syncing-from-back-end"
+  | "idle"
+  | "pending"
   | "syncing-to-back-end"
-  | "syncd"
-  | "error";
+  | "succeeded"
+  | "failed";
 
 interface ISetCodeTextAndBuildPayload {
   codeText: string;

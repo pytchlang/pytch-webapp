@@ -123,19 +123,19 @@ interface SingleTutorialContentProps {
 
 const SingleTutorialContent: React.FC<SingleTutorialContentProps> = (props) => {
   switch (props.syncState) {
-    case "syncd":
+    case "succeeded":
       // Fall through into rest of function for usual case.
       break;
 
-    case "sync-not-started":
-    case "syncing-from-back-end":
+    case "idle":
+    case "pending":
       return (
         <div className="loading-placeholder py-5">
           <ContentLoadingSpinner />
         </div>
       );
 
-    case "error":
+    case "failed":
     case "syncing-to-back-end":
       return <SingleTutorialError />;
 
@@ -192,7 +192,7 @@ export const SingleTutorial: React.FC<SingleTutorialProps> = ({ kind }) => {
   );
 
   useEffect(() => {
-    if (syncState === "sync-not-started") {
+    if (syncState === "idle") {
       loadSummaries();
     }
   });
