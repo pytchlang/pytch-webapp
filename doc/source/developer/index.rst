@@ -47,6 +47,14 @@ Lists the available self-paced tutorials, allowing the user to try the
 finished version of each one, or set up a project which tracks that
 tutorial, showing them the chapters of text, code diffs, etc.
 
+Demos list
+~~~~~~~~~~
+
+Lists the “discoverable demos” from the demo catalogue, allowing the
+user to search and filter them, and to create a project from one.
+Such a project has the demo as its :doc:`linked content
+<linked-content>`.
+
 Integrated development environment
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
