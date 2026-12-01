@@ -34,12 +34,13 @@ screenshot.
 Active project's tracked tutorial
 ---------------------------------
 
-If there is a currently-active project, this state is held at
-``activeProject.project``.  Within this, there is optionally::
-
-   activeProject.project.trackedTutorial
-
-containing the *content* and *active chapter index*.
+A ``"flat"`` project follows a tutorial by having it as its
+:doc:`linked content <linked-content>`, of kind ``"flat-tutorial"``,
+which has the tutorial's slug (as ``name``) and an
+``interactionState`` containing the *active chapter index*.  Once the
+tutorial has been loaded, the
+``activeProject.linkedContentLoadingState`` has its *content* as well
+as a copy of the ``interactionState``.
 
 The chapter index is initialised when loading a project, updated as
 the user navigates through the tutorial, and saved to backend storage
