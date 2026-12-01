@@ -99,11 +99,11 @@ VM reports a live question (see the VM’s :doc:`integration docs
 when it appears.  The question’s prompt is shown in the panel only if
 it is not in a speech bubble on the stage.  This is re-computed every
 frame, because the bubble can go away and come back while the question
-is waiting.  The input is always named by the prompt’s text, wherever
-the prompt is shown.  The speech bubble of the live question is
-highlighted.  Focus returns to the stage when the user submits an
-answer, or if the VM withdraws the question while focus is in the
-panel.
+is waiting.  The input is named by the prompt’s text, wherever the
+prompt is shown, or by a generic “Your answer” if the prompt is blank.
+The speech bubble of the live question is highlighted.  Focus returns
+to the stage when the user submits an answer, or if the VM withdraws
+the question while focus is in the panel.
 
 Information panel
 ^^^^^^^^^^^^^^^^^
