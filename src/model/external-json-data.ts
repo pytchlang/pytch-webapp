@@ -97,3 +97,14 @@ export function externalContentSlice<RawT, ContentT>(
     }),
   };
 }
+
+/** Construct a new object suitable for use as a model slice value, for
+ * content fetched as JSON from the URL returned by the given `urlFun`,
+ * and then passed through the given `contentFromRawObj()` conversion
+ * function.  See `externalContentSlice()` for details. */
+export function externalJsonSlice<ContentT>(
+  urlFun: () => string,
+  contentFromRawObj: (rawObj: unknown) => ContentT
+): ExternalContentSlice<ContentT> {
+  return externalContentSlice(urlFun, fetchParsedJsonValue, contentFromRawObj);
+}
