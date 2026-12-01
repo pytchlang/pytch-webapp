@@ -1,5 +1,6 @@
 import { TransformedAssetDescriptor, assetData } from "../database/indexed-db";
 import { IAssetInProject, ImageCropDescriptor } from "../model/asset";
+import { AssetMimeType } from "../model/junior/structured-program/asset";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 declare let Sk: any;
@@ -9,9 +10,9 @@ declare let Sk: any;
 type AssetKind = "image" | "sound";
 
 // Names used in PytchAssetLoadError messages (also by pytch-vm itself).
-const assetKindDisplayName: Record<AssetKind, string> = {
+const assetKindDisplayName: Record<AssetMimeType, string> = {
   image: "Image",
-  sound: "Sound",
+  audio: "Sound",
 };
 
 type ImageAsset = {
@@ -21,7 +22,7 @@ type ImageAsset = {
 };
 
 type SoundAsset = {
-  kind: "sound";
+  kind: "audio";
   audioData: ArrayBuffer;
 };
 
@@ -167,7 +168,7 @@ class AssetServer {
       case "audio": {
         // TODO: Audio transform?
         return {
-          kind: "sound",
+          kind: "audio",
           audioData: asset.data,
         };
       }
@@ -210,8 +211,8 @@ class AssetServer {
   }
 
   private assetOfKind(name: string, kind: "image"): ImageAsset;
-  private assetOfKind(name: string, kind: "sound"): SoundAsset;
-  private assetOfKind(name: string, kind: AssetKind) {
+  private assetOfKind(name: string, kind: "audio"): SoundAsset;
+  private assetOfKind(name: string, kind: AssetMimeType) {
     const kindName = assetKindDisplayName[kind];
     const asset = this.assetByName.get(name);
     if (asset == null) {
@@ -249,7 +250,7 @@ class AssetServer {
 
   /** Return sound data corresponding to the given asset name. */
   loadSoundData(name: string): ArrayBuffer {
-    const asset = this.assetOfKind(name, "sound");
+    const asset = this.assetOfKind(name, "audio");
     return (asset as SoundAsset).audioData;
   }
 }
