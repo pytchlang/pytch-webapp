@@ -113,13 +113,14 @@ has chosen files, the task state goes back to ``pending``.
 Choice of real vs mock APIs
 ---------------------------
 
-The real Google API objects are used for production builds and also
-for the development server when a particular React environment
+The real Google API objects are used when a particular environment
 variable is set:
 
 * ``VITE_USE_REAL_GOOGLE_DRIVE=yes``
 
 Otherwise, the mock API objects are used, to allow Cypress testing.
-This does mean that you must stop and re-start the development server
-in order to switch between working with the real Google Drive and
-running tests.
+Both the development server and the deployment build script read this
+setting from the ``src/.env`` file, so that file must have the above
+setting when building for production.  You must stop and re-start the
+development server in order to switch between working with the real
+Google Drive and running tests.
