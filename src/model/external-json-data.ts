@@ -41,9 +41,11 @@ function assertFetchState<
 }
 
 /** Construct a new object suitable for use as a model slice value.  The
- * resulting `maybeLoadContent()` thunk fetches JSON from the URL
- * returned by the given `urlFun`, and then passes the parsed result
- * through the given `contentFromRawObj()` conversion function.
+ * resulting `maybeLoadContent()` thunk uses the given `fetchRaw()` to
+ * fetch raw data from the URL returned by the given `urlFun`, and then
+ * passes that raw data through the given `contentFromRaw()` conversion
+ * function.  An error thrown by either `fetchRaw()` or
+ * `contentFromRaw()` puts the slice into the "failed" state.
  *
  * Note that the given `urlFun()` is only invoked once the
  * `maybeLoadContent()` action is called.  This allows the function to
