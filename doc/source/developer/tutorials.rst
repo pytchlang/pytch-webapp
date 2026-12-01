@@ -43,9 +43,9 @@ tutorial has been loaded, the
 as a copy of the ``interactionState``.
 
 The chapter index is initialised when loading a project, updated as
-the user navigates through the tutorial, and saved to backend storage
-when the user clicks *Save*.  It is also set by the live-reload
-mechanism; see next.
+the user navigates through the tutorial, and saved to the IndexedDB
+store automatically whenever it changes, independently of saving the
+code.  It is also set by the live-reload mechanism; see next.
 
 
 Live-reload (for tutorial developers)
