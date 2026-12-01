@@ -3,9 +3,9 @@ import { fetchParsedJsonValue } from "../utils";
 
 export type ContentFetchState<ContentT> =
   | { state: "idle"; urlFun: () => string }
-  | { state: "requesting" }
-  | { state: "available"; content: ContentT }
-  | { state: "error" };
+  | { state: "pending" }
+  | { state: "succeeded"; content: ContentT }
+  | { state: "failed" };
 
 /** Type intended to be used as a model slice representing a piece of
  * externally-fetched data, which is parsed as JSON and then transformed
@@ -59,15 +59,15 @@ export function externalJsonSlice<ContentT>(
 
     setRequestingContent: action((state) => {
       assertFetchState(state.contentFetchState, "idle");
-      state.contentFetchState = { state: "requesting" };
+      state.contentFetchState = { state: "pending" };
     }),
     setContentFetchError: action((state) => {
-      assertFetchState(state.contentFetchState, "requesting");
-      state.contentFetchState = { state: "error" };
+      assertFetchState(state.contentFetchState, "pending");
+      state.contentFetchState = { state: "failed" };
     }),
     setContent: action((state, content) => {
-      assertFetchState(state.contentFetchState, "requesting");
-      state.contentFetchState = { state: "available", content };
+      assertFetchState(state.contentFetchState, "pending");
+      state.contentFetchState = { state: "succeeded", content };
     }),
 
     maybeLoadContent: thunk(async (actions, _voidPayload, helpers) => {
