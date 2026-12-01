@@ -14,13 +14,13 @@ export type ContentFetchState<ContentT> =
  * only need to refer to the `contentFetchState` slot, and call the
  * `maybeLoadContent()` thunk via an effect, for which
  * `useActionAsEffect()` is helpful. */
-export type ExternalJsonSlice<ContentT> = {
+export type ExternalContentSlice<ContentT> = {
   contentFetchState: Generic<ContentFetchState<ContentT>>;
-  setRequestingContent: Action<ExternalJsonSlice<ContentT>>;
-  setContentFetchError: Action<ExternalJsonSlice<ContentT>>;
-  setContent: Action<ExternalJsonSlice<ContentT>, ContentT>;
-  maybeLoadContent: Thunk<ExternalJsonSlice<ContentT>>;
-  forceReloadContent: Action<ExternalJsonSlice<ContentT>>;
+  setRequestingContent: Action<ExternalContentSlice<ContentT>>;
+  setContentFetchError: Action<ExternalContentSlice<ContentT>>;
+  setContent: Action<ExternalContentSlice<ContentT>, ContentT>;
+  maybeLoadContent: Thunk<ExternalContentSlice<ContentT>>;
+  forceReloadContent: Action<ExternalContentSlice<ContentT>>;
 };
 
 function assertFetchState<
