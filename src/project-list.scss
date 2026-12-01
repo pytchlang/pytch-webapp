@@ -14,19 +14,6 @@ $project-display-side-margin: 3rem;
     text-align: center;
   }
 
-  .loading-placeholder {
-    display: flex;
-    flex-direction: row;
-    justify-content: center;
-
-    p {
-      background-color: $secondary-bg-color;
-      padding: 2rem;
-      border-radius: 8px;
-      font-size: 1.25rem;
-    }
-  }
-
   ol {
     margin: 0px #{$project-display-side-margin};
     padding: 0px;
