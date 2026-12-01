@@ -1,4 +1,4 @@
-import { ITutorialSummary } from "../model/tutorials";
+import { ITutorialSummary } from "./tutorials";
 import {
   TutorialId,
   ITutorialContent,
@@ -6,14 +6,16 @@ import {
   tutorialUrl,
   patchImageSrcURLs,
   tutorialResourceText,
-} from "../model/tutorial";
+} from "./tutorial";
 import { failIfNull } from "../utils";
-import { tutorialMetadataFromElement } from "../model/tutorial-metadata";
+import { tutorialMetadataFromElement } from "./tutorial-metadata";
 
-export const allTutorialSummaries = async () => {
+/** Parse the given `rawHTML`, the content of the tutorials index, into
+ * an array of tutorial summaries. */
+export const tutorialSummariesFromHTML = (
+  rawHTML: string
+): Array<ITutorialSummary> => {
   const indexDiv = document.createElement("div");
-
-  const rawHTML = await tutorialResourceText("tutorial-index.html");
   indexDiv.innerHTML = rawHTML;
 
   const summaryDivs = indexDiv.querySelectorAll("div.tutorial-summary");
@@ -40,6 +42,11 @@ export const allTutorialSummaries = async () => {
   });
 
   return summaries;
+};
+
+export const allTutorialSummaries = async () => {
+  const rawHTML = await tutorialResourceText("tutorial-index.html");
+  return tutorialSummariesFromHTML(rawHTML);
 };
 
 export const tutorialContent = async (
