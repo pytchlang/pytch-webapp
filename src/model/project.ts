@@ -1326,7 +1326,7 @@ export const activeProject: IActiveProject = {
       const buildOutcome = await build(project, appendOutput, recordError);
 
       const programKind = project.program.kind;
-      const outcomeKind = BuildOutcomeKindOps.displayName(buildOutcome.kind);
+      const outcomeKind = buildOutcome.kind;
       const eventData = JSON.stringify(project.program);
       fireAndForgetEvent(`build-${programKind}-${outcomeKind}`, eventData);
 
