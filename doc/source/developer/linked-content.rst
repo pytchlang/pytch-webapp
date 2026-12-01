@@ -18,6 +18,10 @@ content.  Other kinds of linked content are:
 ``"jr-tutorial"``
   The project is following a script-by-script tutorial.
 
+``"demo"``
+  The project is showing a demo.  (A project with attached extra
+  content, typically explaining how the code works.)
+
 ``"flat-tutorial"``
   The project is following a "one flat program" tutorial.
 
