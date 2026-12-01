@@ -5,7 +5,7 @@ import { asyncFlowModal } from "../../async-flow-modals/utils";
 
 export const DeleteHandlerModal = () => {
   const { t } = useTranslation("flows");
-  const { fsmState } = useJrEditState((s) => s.deleteHandlerFlow);
+  const fsmState = useJrEditState((s) => s.deleteHandlerFlow.fsmState);
   return asyncFlowModal(fsmState, (activeFsmState) => {
     return (
       <GenericConfirmActionModal

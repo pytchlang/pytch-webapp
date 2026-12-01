@@ -6,7 +6,7 @@ import { assetOperationContextKey } from "../../model/asset/core";
 
 export const DeleteAssetModal = () => {
   const { t: tAssets } = useTranslation("assets");
-  const { fsmState } = useFlowState((f) => f.deleteAssetFlow);
+  const fsmState = useFlowState((f) => f.deleteAssetFlow.fsmState);
   return asyncFlowModal(fsmState, (activeFsmState) => {
     const { displayName, operationContext } = activeFsmState.runState;
     const keyNub = assetOperationContextKey(operationContext);

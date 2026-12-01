@@ -5,7 +5,7 @@ import { asyncFlowModal } from "./utils";
 
 export const DeleteManyProjectsModal = () => {
   const { t } = useTranslation("projects");
-  const { fsmState } = useFlowState((f) => f.deleteManyProjectsFlow);
+  const fsmState = useFlowState((f) => f.deleteManyProjectsFlow.fsmState);
   return asyncFlowModal(fsmState, (activeFsmState) => {
     const { ids } = activeFsmState.runState;
     const nProjects = ids.length;
