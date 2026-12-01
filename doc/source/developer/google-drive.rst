@@ -103,6 +103,12 @@ diagram:
 
    State-machine for Google Drive flows.
 
+The diagram is simplified in that it omits one state.  While the
+Google file-picker is showing during an import, the task state is
+``pending-already-modal`` rather than ``pending``, and so the app does
+not show its own “working” modal on top of the picker.  Once the user
+has chosen files, the task state goes back to ``pending``.
+
 
 Choice of real vs mock APIs
 ---------------------------
