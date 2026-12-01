@@ -33,9 +33,7 @@ const StandardOutput = () => {
 
 const Errors = () => {
   const { t } = useIdeTranslation();
-  const errorList = useStoreState((state) => state.errorReportList.errors);
-
-  const nErrors = errorList.length;
+  const nErrors = useStoreState((state) => state.errorReportList.errors.length);
 
   const content =
     nErrors === 0 ? (
