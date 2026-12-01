@@ -111,6 +111,17 @@ Information panel
 A collapsible tabbed panel (``InfoPanel``), with tabs for: output
 printed by user programs; errors raised by user programs.
 
+Activity bar
+^^^^^^^^^^^^
+
+A column of tabs at the left, each of which shows its content
+(``ActivityContent``) in a collapsible pane: the help sidebar;
+keyboard-navigation help; a language chooser.  If the project has
+:doc:`linked content <linked-content>`, there is also a tab for that
+content: the self-paced tutorial or lesson the project is following;
+the supporting content for a demo; brief information about the
+specimen.
+
 
 Individual aspects of design
 ----------------------------
