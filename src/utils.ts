@@ -250,8 +250,19 @@ export async function fetchArrayBuffer(...args: Parameters<typeof fetch>) {
   return data;
 }
 
-export async function fetchParsedJsonValue(...args: Parameters<typeof fetch>) {
+/** Fetch the given resource, throwing an error (which describes the
+ * URL and HTTP status) if the response's status is not "ok". */
+export async function fetchOkResponse(...args: Parameters<typeof fetch>) {
   const response = await fetch(...args);
+  if (!response.ok) {
+    const status = `${response.status} ${response.statusText}`.trim();
+    throw new Error(`failed to fetch "${response.url}": HTTP ${status}`);
+  }
+  return response;
+}
+
+export async function fetchParsedJsonValue(...args: Parameters<typeof fetch>) {
+  const response = await fetchOkResponse(...args);
   const value = await response.json();
   return value;
 }
