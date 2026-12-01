@@ -78,8 +78,11 @@ will launch the interactive Cypress UI, and
    CYPRESS_BASE_URL=http://localhost:5888/beta/g112233445566/app/ ./node_modules/.bin/cypress run
 
 will run the Cypress tests in headless mode from the command line.
+The ``CYPRESS_BASE_URL`` setting works in the same way with
+``npm run cy:parallel``.
 
-For copy/paste convenience, these command-lines are written to stdout
-by the ``serve-zipfile.sh`` script, as outlined in the documentation
-for the :ref:`Docker-based mechanism for serving a deployment
+For copy/paste convenience, an example ``cy:parallel`` command-line
+with the correct ``CYPRESS_BASE_URL`` is written to stdout by the
+``serve-zipfile.sh`` script, as outlined in the documentation for the
+:ref:`Docker-based mechanism for serving a deployment
 zipfile<testing_deployment_zipfile>`.
