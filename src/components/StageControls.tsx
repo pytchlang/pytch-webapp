@@ -123,13 +123,13 @@ const ExportToDriveDropdownItem: React.FC<EmptyProps> = () => {
     });
   };
 
-  const googleDriveStatus = useStoreState(
-    (state) => state.googleDriveImportExport.apiBootStatus
+  const googleDriveStatusKind = useStoreState(
+    (state) => state.googleDriveImportExport.apiBootStatus.kind
   );
 
   const itemId = "export-google";
 
-  switch (googleDriveStatus.kind) {
+  switch (googleDriveStatusKind) {
     case "not-yet-started":
     case "pending":
       return (
@@ -195,8 +195,9 @@ export const StageControls: React.FC<EmptyProps> = () => {
   const linkedContentLoadingState = useStoreState(
     (state) => state.activeProject.linkedContentLoadingState
   );
-  const { project, codeStateVsStorage } = useStoreState(
-    (state) => state.activeProject
+  const project = useStoreState((state) => state.activeProject.project);
+  const codeStateVsStorage = useStoreState(
+    (state) => state.activeProject.codeStateVsStorage
   );
   const { requestSyncToStorage } = useStoreActions(
     (actions) => actions.activeProject

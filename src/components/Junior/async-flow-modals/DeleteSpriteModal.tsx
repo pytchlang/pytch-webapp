@@ -4,7 +4,7 @@ import { GenericConfirmActionModal } from "../../async-flow-modals/GenericConfir
 import { asyncFlowModal } from "../../async-flow-modals/utils";
 
 export const DeleteSpriteModal = () => {
-  const { fsmState } = useJrEditState((a) => a.deleteSpriteFlow);
+  const fsmState = useJrEditState((a) => a.deleteSpriteFlow.fsmState);
   return asyncFlowModal(fsmState, (activeFsmState) => {
     const { spriteDisplayName } = activeFsmState.runState;
     return (

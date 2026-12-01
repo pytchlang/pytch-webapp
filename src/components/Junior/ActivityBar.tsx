@@ -67,7 +67,9 @@ const ActivityBarTab: React.FC<ActivityBarTabProps> = ({ tab, isActive }) => {
 
 export const ActivityBar: React.FC<EmptyProps> = () => {
   const focusContext = useFocusContext();
-  const activityContentState = useJrEditState((s) => s.activityContentState);
+  const activityContentIsCollapsed = useJrEditState(
+    (s) => s.activityContentState.kind === "collapsed"
+  );
   const pendingActionsExist = useStoreState(
     (s) => s.activeProject.pendingSyncActionsExist
   );
@@ -89,7 +91,7 @@ export const ActivityBar: React.FC<EmptyProps> = () => {
 
   const focusGroupExtraClass = classNames(
     "gfs__activitytabbar__container",
-    activityContentState.kind === "collapsed" && "gfs__help__container"
+    activityContentIsCollapsed && "gfs__help__container"
   );
 
   const syncClasses = classNames("sync-indicator", { pendingActionsExist });

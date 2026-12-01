@@ -50,7 +50,10 @@ const DemosHeader: React.FC<EmptyProps> = () => {
 
 const DemosSearchField: React.FC<EmptyProps> = () => {
   const { t } = useTranslation("demos");
-  const searchFilters = useDemoListState((s) => s.searchFilters);
+  const searchTerm = useDemoListState((s) => s.searchFilters.searchTerm);
+  const demoKindSelector = useDemoListState(
+    (s) => s.searchFilters.demoKindSelector
+  );
   const setDemoKindSelector = useDemoListActions((a) => a.setDemoKindSelector);
 
   const setSearchTerm = useDemoListActions((a) => a.setSearchTerm);
@@ -59,7 +62,7 @@ const DemosSearchField: React.FC<EmptyProps> = () => {
 
   useEffect(() => {
     searchTermRef.current?.focus();
-  }, [searchFilters.searchTerm]);
+  }, [searchTerm]);
 
   const handleChangeDemoKind: ChangeEventHandler<HTMLSelectElement> = (evt) => {
     setDemoKindSelector(evt.target.value as DemoKindSelector);
@@ -77,7 +80,7 @@ const DemosSearchField: React.FC<EmptyProps> = () => {
         <Form.Select
           key={"ProjectType"}
           aria-label={t("search.demo-kind.label")}
-          value={searchFilters.demoKindSelector}
+          value={demoKindSelector}
           className={"project-type"}
           onInput={handleChangeDemoKind}
         >
@@ -102,7 +105,7 @@ const DemosSearchField: React.FC<EmptyProps> = () => {
             id={"search-field"}
             type={"search"}
             placeholder=""
-            value={searchFilters.searchTerm}
+            value={searchTerm}
             onInput={handleChangeSearchTerm}
             ref={searchTermRef}
           />

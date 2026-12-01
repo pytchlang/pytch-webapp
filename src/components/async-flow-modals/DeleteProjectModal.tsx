@@ -5,7 +5,7 @@ import { asyncFlowModal } from "./utils";
 
 export const DeleteProjectModal = () => {
   const { t } = useTranslation("projects");
-  const { fsmState } = useFlowState((f) => f.deleteProjectFlow);
+  const fsmState = useFlowState((f) => f.deleteProjectFlow.fsmState);
   return asyncFlowModal(fsmState, (activeFsmState) => {
     const { name } = activeFsmState.runState;
     return (

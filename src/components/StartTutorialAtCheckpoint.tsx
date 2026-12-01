@@ -10,7 +10,9 @@ import { InertNavBanner } from "./NavBanner";
 import { ActionOrBusyButton } from "./async-flow-modals/ActionOrBusyButton";
 
 const Content: React.FC<EmptyProps> = () => {
-  const { fsmState } = useFlowState((f) => f.startTutorialAtCheckpointFlow);
+  const fsmState = useFlowState(
+    (f) => f.startTutorialAtCheckpointFlow.fsmState
+  );
   let lastErrorMessageRef = useRef<string>(null);
 
   // In the case of error, remember the message and display it even
