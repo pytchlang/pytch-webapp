@@ -6,7 +6,7 @@ maintenance.  We use *Bootstrap* (v5) for UI primitives such as buttons.
 Routing is done with *react-router*.  Testing is done with *Cypress*.
 
 On-device storage of user projects is done with an *IndexedDB* instance,
-accessed vie *Dexie.js*.
+accessed via *Dexie.js*.
 
 
 Top-level routes
