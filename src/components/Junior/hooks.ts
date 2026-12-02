@@ -32,6 +32,7 @@ import { AssetPresentation } from "../../model/asset";
 import { ProjectId } from "../../model/project-core";
 import { useTranslation } from "react-i18next";
 import { descriptorFromBrowserKeyName } from "../../model/junior/keyboard-layout";
+import { UserInteractionMonitor } from "../../model/user-interaction-count";
 
 type JrEditStateMapper<R> = (state: State<EditState>) => R;
 type JrEditActionsMapper<R> = (actions: Actions<EditState>) => R;
@@ -261,8 +262,12 @@ export const useAssetCardSwapWithAdjacent = (
     targetAssetName == null
       ? null
       : async () => {
+          const guard =
+            UserInteractionMonitor.instance().newFocusRequestGuard();
           await reorderAssets({ projectId, movingAssetName, targetAssetName });
-          focusContext.bookmarkMaybeFocusOffsetItem(groupedFocusKey, offset);
+          focusContext.bookmarkMaybeFocusOffsetItem(groupedFocusKey, offset, {
+            doFocus: guard.stillWanted(),
+          });
         };
 
   const swapWithPrev = reorderFun(prevPathname, -1);
@@ -527,10 +532,12 @@ export const useReorderScriptFuncs = (
 
         // Defer updating bookmark until CodeEditor has re-rendered with
         // new order of scripts.
+        const guard = UserInteractionMonitor.instance().newFocusRequestGuard();
         setTimeout(() => {
           focusContext.bookmarkMaybeFocusOffsetItem(
             groupedFocusKey,
-            bookmarkOffset
+            bookmarkOffset,
+            { doFocus: guard.stillWanted() }
           );
         });
       }
@@ -568,9 +575,12 @@ export const useReorderScriptFromEltFunc = (actorId: Uuid) => {
 
     if (targetHandlerId != null) {
       reorderAction({ actorId, movingHandlerId, targetHandlerId });
+      const guard = UserInteractionMonitor.instance().newFocusRequestGuard();
       setTimeout(() => {
-        const groupedFocusKey = `ActorProperties/${actorId}/code`;
-        focusContext.focusBookmarkedItemOrQueue(groupedFocusKey);
+        if (guard.stillWanted()) {
+          const groupedFocusKey = `ActorProperties/${actorId}/code`;
+          focusContext.focusBookmarkedItemOrQueue(groupedFocusKey);
+        }
       });
     }
   };
