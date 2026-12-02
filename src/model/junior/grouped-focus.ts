@@ -1,6 +1,10 @@
 import { MouseEventHandler } from "react";
 import { ancestorHavingClass, failIfNull } from "../../utils";
 import classNames from "classnames";
+import {
+  FocusRequestGuard,
+  UserInteractionMonitor,
+} from "../user-interaction-count";
 
 /** Mechanism to provide a "focus group", which is a collection of
  * component instances where focus can be sent to any item in that
@@ -212,14 +216,19 @@ function effectiveBookmarkMaybeFocusOptions(
   return Object.assign({}, kBookmarkMaybeFocusOptionsDefaults, options ?? {});
 }
 
+type PendingGuardedKey = {
+  key: string;
+  guard: FocusRequestGuard;
+};
+
 export class GroupedFocusManager {
   bookmarkFromKey_: Map<string, number>;
-  pendingKey: string | null;
+  pendingGuardedKey: PendingGuardedKey | null;
   onItemClick: MouseEventHandler<HTMLElement>;
 
   constructor() {
     this.bookmarkFromKey_ = new Map<string, number>();
-    this.pendingKey = null;
+    this.pendingGuardedKey = null;
     this.onItemClick = (evt) => {
       this.bookmarkItem(evt.currentTarget);
     };
@@ -233,28 +242,36 @@ export class GroupedFocusManager {
    * sounds".  We need to rerender the IDE for the Sounds of that
    * Sprite, and only then can we send focus to the first sound.  The
    * focus request is "pending" until a focus-group with the correct key
-   * is rendered. */
+   * is rendered.  The request is dropped if the user interacts with the
+   * page in the meantime; see `FocusRequestGuard`. */
 
   setPendingKey(targetKey: string) {
-    if (this.pendingKey != null) {
+    if (this.pendingGuardedKey != null) {
       console.warn(
         "GroupedFocusManager.setPendingKey(): Discarding",
-        this.pendingKey,
+        this.pendingGuardedKey.key,
         "to replace with",
         targetKey
       );
     }
-    this.pendingKey = targetKey;
+    this.pendingGuardedKey = {
+      key: targetKey,
+      guard: UserInteractionMonitor.instance().newFocusRequestGuard(),
+    };
   }
 
-  acquirePendingKey(targetKey: string) {
-    const wanted = this.pendingKey === targetKey;
-    if (wanted) {
-      this.pendingKey = null;
-      return true;
-    } else {
-      return false;
+  /** If there is a pending focus request for `targetKey`, acquire it
+   * (so it is no longer pending), and return its guard, for the caller
+   * to check again before actually moving focus.  Return `null` if
+   * there is no such request, or if it is no longer wanted. */
+  acquirePendingKey(targetKey: string): FocusRequestGuard | null {
+    const pending = this.pendingGuardedKey;
+    if (pending == null || pending.key !== targetKey) {
+      return null;
     }
+
+    this.pendingGuardedKey = null;
+    return pending.guard.stillWanted() ? pending.guard : null;
   }
 
   ////////////////////////////////////////////////////////////////////////
@@ -751,16 +768,18 @@ export class GroupedFocusManager {
           eltWithHandler = elt;
           elt.addEventListener("keydown", onKeyDown);
 
-          const focusRequestPending = this.acquirePendingKey(key);
-          if (focusRequestPending) {
+          const mFocusRequestGuard = this.acquirePendingKey(key);
+          if (mFocusRequestGuard != null) {
             // For reasons I haven't got to the bottom of, if we
             // directly call focus() (via the focusBookmarkedItem()
             // method), the focus gets overridden when the focus-group
             // is in a just-rendered <Modal>.
             setTimeout(() => {
-              const focusOutcome = this.focusBookmarkedItem(elt);
-              if (focusOutcome.kind !== "none") {
-                onFocusFromPendingRequest(focusOutcome.elt);
+              if (mFocusRequestGuard.stillWanted()) {
+                const focusOutcome = this.focusBookmarkedItem(elt);
+                if (focusOutcome.kind !== "none") {
+                  onFocusFromPendingRequest(focusOutcome.elt);
+                }
               }
             });
           }
