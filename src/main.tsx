@@ -6,6 +6,7 @@ import store from "./store";
 import { envVarMap } from "./env-utils";
 import { DndProvider } from "react-dnd";
 import { HTML5Backend } from "react-dnd-html5-backend";
+import { UserInteractionMonitor } from "./model/user-interaction-count";
 
 // This is a bit repetitive, but Vite does not support dynamic expansion
 // of env.vars.  Gather all the ones we use in one place, ready for
@@ -27,6 +28,8 @@ envVarMap.populate([
   ["VITE_USE_REAL_GOOGLE_DRIVE", import.meta.env.VITE_USE_REAL_GOOGLE_DRIVE],
   ["VITE_VERSION_TAG", import.meta.env.VITE_VERSION_TAG],
 ]);
+
+UserInteractionMonitor.install(window);
 
 const rootElt = document.getElementById("root")!;
 const root = createRoot(rootElt);
