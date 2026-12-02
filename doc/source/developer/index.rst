@@ -146,3 +146,4 @@ The interaction between the Skulpt Python runtime and the webapp is
    linked-content
    i18n
    error-reporting
+   delayed-focus-moves
