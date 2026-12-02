@@ -718,28 +718,45 @@ export class GroupedFocusManager {
               case "ArrowRight":
               case "ArrowDown": {
                 evt.preventDefault();
+                // Reordering can involve a database write.  If the user
+                // does something else meanwhile, still move the
+                // bookmark with the reordered item, but leave focus be.
+                let doFocus = true;
                 if (evt.altKey) {
+                  const guard =
+                    UserInteractionMonitor.instance().newFocusRequestGuard();
                   await this.callOnReorderFun(elt, onReorder, "later");
+                  doFocus = guard.stillWanted();
                 }
                 const mNewFocusedElt = this.bookmarkMaybeFocusOffsetItem(
                   elt,
-                  1
+                  1,
+                  { doFocus }
                 );
-                onFocusFromKeyboard(mNewFocusedElt);
+                if (doFocus) {
+                  onFocusFromKeyboard(mNewFocusedElt);
+                }
                 break;
               }
 
               case "ArrowLeft":
               case "ArrowUp": {
                 evt.preventDefault();
+                let doFocus = true;
                 if (evt.altKey) {
+                  const guard =
+                    UserInteractionMonitor.instance().newFocusRequestGuard();
                   await this.callOnReorderFun(elt, onReorder, "earlier");
+                  doFocus = guard.stillWanted();
                 }
                 const mNewFocusedElt = this.bookmarkMaybeFocusOffsetItem(
                   elt,
-                  -1
+                  -1,
+                  { doFocus }
                 );
-                onFocusFromKeyboard(mNewFocusedElt);
+                if (doFocus) {
+                  onFocusFromKeyboard(mNewFocusedElt);
+                }
                 break;
               }
 
