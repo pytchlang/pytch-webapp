@@ -15,7 +15,9 @@ type MaybeSeizeFocusProps = { target: FocusTarget } & (
 
 /** If there is a pending request for focus to move to the given
  * `target`, focus the element given by `targetRef`, or call `doFocus`,
- * and clear the request.  See `pendingFocus` in `jrEditState`. */
+ * and clear the request.  If the user has interacted with the page
+ * since the request was made, just clear the request.  See
+ * `pendingFocus` in `jrEditState`. */
 export const MaybeSeizeFocus: React.FC<MaybeSeizeFocusProps> = ({
   target,
   targetRef,
@@ -26,6 +28,10 @@ export const MaybeSeizeFocus: React.FC<MaybeSeizeFocusProps> = ({
 
   useEffect(() => {
     if (pendingFocus?.target === target) {
+      if (!pendingFocus.guard.stillWanted()) {
+        markReqDone(target);
+        return;
+      }
       if (targetRef != null && targetRef.current != null) {
         targetRef.current.focus();
         markReqDone(target);
