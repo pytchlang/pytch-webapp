@@ -694,6 +694,35 @@ export class GroupedFocusManager {
 
         this.setContainerTabFocusability(elt);
         if (eltWithHandler == null) {
+          // Move to the next or previous item; with Alt, first move the
+          // bookmarked item itself in that direction.  Reordering can
+          // involve a database write.  If the user does something else
+          // meanwhile, still move the bookmark with the reordered item,
+          // but leave focus be.  Without Alt, this all happens
+          // synchronously, before the returned promise is awaited.
+          const stepOrReorder = async (
+            evt: KeyboardEvent,
+            dir: ReorderDirection
+          ) => {
+            evt.preventDefault();
+            let doFocus = true;
+            if (evt.altKey) {
+              const guard =
+                UserInteractionMonitor.instance().newFocusRequestGuard();
+              await this.callOnReorderFun(elt, onReorder, dir);
+              doFocus = guard.stillWanted();
+            }
+            const offset = dir === "later" ? 1 : -1;
+            const mNewFocusedElt = this.bookmarkMaybeFocusOffsetItem(
+              elt,
+              offset,
+              { doFocus }
+            );
+            if (doFocus) {
+              onFocusFromKeyboard(mNewFocusedElt);
+            }
+          };
+
           onKeyDown = async (evt) => {
             // Do nothing if the user is navigating a dropdown menu.
             if (containsSuppressingItem(elt)) return;
@@ -717,46 +746,13 @@ export class GroupedFocusManager {
             switch (evt.key) {
               case "ArrowRight":
               case "ArrowDown": {
-                evt.preventDefault();
-                // Reordering can involve a database write.  If the user
-                // does something else meanwhile, still move the
-                // bookmark with the reordered item, but leave focus be.
-                let doFocus = true;
-                if (evt.altKey) {
-                  const guard =
-                    UserInteractionMonitor.instance().newFocusRequestGuard();
-                  await this.callOnReorderFun(elt, onReorder, "later");
-                  doFocus = guard.stillWanted();
-                }
-                const mNewFocusedElt = this.bookmarkMaybeFocusOffsetItem(
-                  elt,
-                  1,
-                  { doFocus }
-                );
-                if (doFocus) {
-                  onFocusFromKeyboard(mNewFocusedElt);
-                }
+                await stepOrReorder(evt, "later");
                 break;
               }
 
               case "ArrowLeft":
               case "ArrowUp": {
-                evt.preventDefault();
-                let doFocus = true;
-                if (evt.altKey) {
-                  const guard =
-                    UserInteractionMonitor.instance().newFocusRequestGuard();
-                  await this.callOnReorderFun(elt, onReorder, "earlier");
-                  doFocus = guard.stillWanted();
-                }
-                const mNewFocusedElt = this.bookmarkMaybeFocusOffsetItem(
-                  elt,
-                  -1,
-                  { doFocus }
-                );
-                if (doFocus) {
-                  onFocusFromKeyboard(mNewFocusedElt);
-                }
+                await stepOrReorder(evt, "earlier");
                 break;
               }
 
