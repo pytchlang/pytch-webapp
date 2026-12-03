@@ -55,6 +55,11 @@ export class UserInteractionMonitor implements UserInteractionCounter {
   };
 }
 
+/** Record of whether a delayed focus move is still wanted.  Create one
+ * when the move is requested, and check `stillWanted()` just before
+ * moving focus.  It is no longer wanted if the given `counter` has
+ * counted any user interactions in between.  In the app, create one via
+ * `UserInteractionMonitor.instance().newFocusRequestGuard()`. */
 export class FocusRequestGuard {
   private readonly startingNInteractions: number;
 
