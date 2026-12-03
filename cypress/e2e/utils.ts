@@ -1,7 +1,7 @@
 import JSZip from "jszip";
 import { PytchProgramKind } from "../../src/model/pytch-program-types";
 import { assertNever, promiseAndResolve } from "../../src/utils";
-import { canvasBorderPx, stageWidth } from "../../src/constants";
+import * as layout from "../../src/layout-constants";
 
 export const kExpNTutorials = 19;
 export const kExpNMediaLibEntries = 56;
@@ -47,29 +47,28 @@ export const kPerMethodLessonUrl = "/lesson/per-method-blue-invaders";
 export const kPerMethodProjectName = "Script-by-script Blue Invaders";
 
 // Widths, in px, in the IDE layout, for working out which viewport
-// width gives a particular stage width.  These follow from variables in
-// pytch-variables.scss (with 1rem = 16px), so must change if those do.
+// width gives a particular stage width.
 
-/** `$activity-bar-width` */
-export const kActivityBarWidth = 44;
-/** `$help-sidebar-content-width`, which is also the width of other
+/** Assumed root font size. */
+const kPxPerRem = 16;
+
+export const kActivityBarWidth = layout.activityBarWidthRem * kPxPerRem;
+/** The width of the help sidebar, which is also the width of other
  * activity content, e.g., key-nav help and the language chooser. */
-export const kHelpSidebarContentWidth = 448;
-/** `$min-actor-properties-width`, the min width of the code editor
- * column. */
-export const kMinCodeEditorWidth = 384;
-/** `$stage-with-controls-padding` */
-export const kStageWithControlsPadding = 6;
-/** `$panel-divider-border-width` */
-export const kPanelDividerBorderWidth = 1;
+export const kHelpSidebarContentWidth =
+  layout.helpSidebarContentWidthRem * kPxPerRem;
+/** The min width of the code editor column. */
+export const kMinCodeEditorWidth =
+  layout.minActorPropertiesWidthRem * kPxPerRem;
+export const kStageWithControlsPadding = layout.stageWithControlsPaddingPx;
 /** Width of the stage column beyond that of the stage itself; follows
- * `stage-column-width()`. */
+ * `stage-column-width()` in pytch-variables.scss. */
 export const kStageColumnExtraWidth =
-  2 * canvasBorderPx + 2 * kStageWithControlsPadding + kPanelDividerBorderWidth;
-/** `$min-ide-stage-display-width` */
-export const kMinIDEStageWidth = 320;
-/** `$max-ide-stage-display-width` */
-export const kMaxIDEStageWidth = stageWidth;
+  2 * layout.canvasBorderPx +
+  2 * layout.stageWithControlsPaddingPx +
+  layout.panelDividerBorderPx;
+export const kMinIDEStageWidth = layout.minIDEStageWidth;
+export const kMaxIDEStageWidth = layout.stageWidth;
 
 /** Activity content, as it affects the width available for the stage.
  * The "sidebar" kind has the width of the help sidebar.  (Lesson and

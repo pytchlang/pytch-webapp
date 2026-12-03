@@ -10,8 +10,6 @@ $scratch-hat-block-text-colour: #222;
 
 $hat-block-TR-radius: 8px;
 
-$help-sidebar-content-width: 28rem;
-
 ////////////////////////////////////////////////////////////////////////
 
 // TODO: "colour" or "color"?
@@ -43,25 +41,15 @@ $text-main-color: #000;
 $text-subdued-color: #444;
 $text-very-subdued-color: #aaa;
 
-$min-lesson-column-width: 27rem;
-$min-actor-properties-width: 24rem;
+// Some layout variables, e.g., $activity-bar-width, come from
+// src/layout-constants.ts, via vite.config.mts.
 
-$activity-bar-width: 2.75rem;
+$min-lesson-column-width: 27rem;
+
 $activity-bar-tab-height: 2.75rem;
 
-$panel-divider-border-width: 1px;
 $panel-divider-border-spec: $panel-divider-border-width solid
   $panel-divider-color;
-
-// If changing this, also change canvasBorderPx in constants.ts.
-$canvas-border-width: 1px;
-
-$stage-with-controls-padding: 6px;
-
-// Bounds on the width of the stage within the IDE layout.  The max is
-// the stage's natural width (stageWidth in constants.ts).
-$min-ide-stage-display-width: 320px;
-$max-ide-stage-display-width: 480px;
 
 // Width of the IDE's stage column needed to display the stage at the
 // given width.  As well as the stage itself, the column holds the
