@@ -93,7 +93,7 @@ context("Discoverable demos — list page loading and fetch states", () => {
   });
 
   // §11.55 — works with an empty project database.
-  it("loads independent of user's projects (empty IndexedDB)", () => {
+  it("loads indpt of user's projects (empty IndexedDB)", () => {
     interceptDemoCatalogue();
     cy.pytchResetDatabase();
     cy.visit("/demos/");

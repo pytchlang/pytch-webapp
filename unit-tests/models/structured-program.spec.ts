@@ -26,6 +26,7 @@ import {
 } from "./fixtures";
 import { hexSHA256 } from "../../src/utils";
 import { HandlerDuplicationDescriptor } from "../../src/model/junior/structured-program/program";
+import { simulateUserInteraction } from "../user-interaction-target";
 
 describe("Structured programs", () => {
   describe("uuids", () => {
@@ -642,6 +643,19 @@ describe("Structured programs", () => {
       const target = pendingWarp.acquireIfForHandler("h1");
       assert.equal(target?.handlerId, "h1");
       assert.equal(pendingWarp.acquireIfForHandler("h1"), null);
+    });
+
+    it("drops warp if user interacts before acquisition", () => {
+      let pendingWarp = new PendingCursorWarp();
+
+      pendingWarp.set({ handlerId: "h1", lineNo: 42, colNo: 8 });
+      simulateUserInteraction();
+      assert.equal(pendingWarp.acquireIfForHandler("h1"), null);
+
+      // And it was acquired (and so discarded), not left pending:
+      pendingWarp.set({ handlerId: "h2", lineNo: 1, colNo: 0 });
+      const target = pendingWarp.acquireIfForHandler("h2");
+      assert.equal(target?.handlerId, "h2");
     });
   });
 });

@@ -36,7 +36,7 @@ context("Stage controls", () => {
   });
 
   it("supports menu movement keys", () => {
-    cy.pytchGreenFlag();
+    cy.pytchBuild();
     realPress(kShiftTab);
     assertFocus("stage-controls-dropdown", "collapsed");
     cy.focused()

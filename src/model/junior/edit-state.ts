@@ -15,6 +15,10 @@ import {
   deleteHandlerFlow,
 } from "./user-flows/delete-handler";
 import { scrollTopFromPageKey } from "./jr-tutorial";
+import {
+  FocusRequestGuard,
+  UserInteractionMonitor,
+} from "../user-interaction-count";
 
 export type ActorPropertiesTabKey = "code" | "appearances" | "sounds";
 export type InfoPanelTabKey = "output" | "errors";
@@ -81,7 +85,10 @@ type SComputed<ReturnT> = Computed<EditState, ReturnT, IPytchAppModel>;
 //
 // There is at most one pending request.  A newer request replaces any
 // older one, so a request whose target never gets rendered cannot
-// later steal focus unexpectedly.
+// later steal focus unexpectedly.  Also, the target might be rendered
+// only after a delay (e.g., once content has been fetched), so a
+// request is dropped if the user interacts with the page before it is
+// acted on; see `FocusRequestGuard`.
 
 export type FocusTarget =
   | "activity-content"
@@ -92,7 +99,10 @@ export type FocusTarget =
 // A request is a fresh object each time, rather than a bare FocusTarget,
 // so that a repeated request for the same target is still a change of
 // state, and so re-renders its <MaybeSeizeFocus>.
-export type PendingFocus = { target: FocusTarget } | null;
+export type PendingFocus = {
+  target: FocusTarget;
+  guard: FocusRequestGuard;
+} | null;
 
 export type EditState = {
   mostRecentFocusedEditor: string;
@@ -198,7 +208,10 @@ export const editState: EditState = {
 
   pendingFocus: null,
   requestFocus: action((state, target) => {
-    state.pendingFocus = { target };
+    state.pendingFocus = {
+      target,
+      guard: UserInteractionMonitor.instance().newFocusRequestGuard(),
+    };
   }),
   markFocusRequestDone: action((state, target) => {
     // A newer request, for a different target, might have arrived since

@@ -39,11 +39,24 @@ type ItShowsToastForDescriptor = {
 function kDismissEffluxionOfTime(gatedDelay: GatedDelay) {
   gatedDelay.release();
 }
+// The modal dialog whose action produced the toast might have
+// scheduled a delayed focus move, e.g., to the asset it acted on.  If
+// that move happened after we focused part of the toast, our key press
+// would go to the wrong element.  A real user would reach the toast by
+// pressing keys, which cancels such a delayed move (see
+// FocusRequestGuard), but Cypress's focus() does not.  So first press
+// a key which has no effect of its own.
+function cancelPendingFocusMoves() {
+  realPress("Shift");
+}
+
 function kDismissEscapeKey(_gatedDelay: GatedDelay) {
+  cancelPendingFocusMoves();
   cy.get(".toast-container > .toast").focus();
   realPress("Escape");
 }
 function kDismissSpaceOnCloseButton(_gatedDelay: GatedDelay) {
+  cancelPendingFocusMoves();
   cy.get(".toast-container .toast-header button").focus();
   realPress("Space");
 }

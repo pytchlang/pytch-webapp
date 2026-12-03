@@ -11,6 +11,7 @@ import {
   RunOutcome,
 } from "../../model/user-interactions/async-user-flow";
 import { assertNever } from "../../utils";
+import { UserInteractionMonitor } from "../../model/user-interaction-count";
 import { useNonNullContext } from "./non-null-context";
 
 export type FocusContextPageKind =
@@ -104,8 +105,14 @@ export const createFocusContext = (
   const focusGlobalFocusTarget =
     globalFocusSteering.focusGlobalFocusTarget.bind(globalFocusSteering);
 
-  const scheduleFocusFun = (stem: GlobalFocusTargetStem) => () =>
-    setTimeout(() => globalFocusSteering.focusBookmarkedItem(stem), 0);
+  const scheduleFocusFun = (stem: GlobalFocusTargetStem) => () => {
+    const guard = UserInteractionMonitor.instance().newFocusRequestGuard();
+    setTimeout(() => {
+      if (guard.stillWanted()) {
+        globalFocusSteering.focusBookmarkedItem(stem);
+      }
+    }, 0);
+  };
 
   type UserSettleFunctions = {
     onCancelled: () => void;

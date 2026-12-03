@@ -97,6 +97,7 @@ import {
   NotableChangesManager,
   NotableChangesManagerOps,
 } from "./notable-changes";
+import { UserInteractionMonitor } from "./user-interaction-count";
 
 const ensureKind = PytchProgramOps.ensureKind;
 
@@ -1278,6 +1279,11 @@ export const activeProject: IActiveProject = {
       const project = helpers.getState().project;
       failIfDummy(project, "build");
 
+      // Building can take a while; don't move focus afterwards if the
+      // user has done something else in the meantime.
+      const focusGuard =
+        UserInteractionMonitor.instance().newFocusRequestGuard();
+
       const storeActions = helpers.getStoreActions();
 
       // TODO: Some flakiness observed in cy:parallel runs, suspected
@@ -1318,7 +1324,7 @@ export const activeProject: IActiveProject = {
 
       console.log("build outcome:", buildOutcome);
 
-      if (buildOutcome.kind === "success") {
+      if (buildOutcome.kind === "success" && focusGuard.stillWanted()) {
         switch (focusDestination) {
           case "running-project":
             document.getElementById("pytch-speech-bubbles")?.focus();
