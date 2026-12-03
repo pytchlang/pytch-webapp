@@ -40,6 +40,13 @@
     min-height: 40rem;
     height: 100%;
 
+    // We are focusable only so that we receive key events.  A focus ring
+    // round the whole viewport tells the user nothing, and shows only
+    // in fragments, where no panel paints over it.
+    &:focus {
+      outline: none;
+    }
+
     .ActivityPane {
       @include grid-hstack-two($activity-bar-width, auto);
     }
