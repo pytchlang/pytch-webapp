@@ -1,3 +1,21 @@
+// Some focus moves happen some time after the user action which asked
+// for them: after a timeout, a database write, a network fetch, or
+// once newly-rendered elements have been laid out.  By then, the user
+// might have moved on, e.g., by clicking somewhere else or opening a
+// modal dialog, and moving focus would take it away from where they
+// now are.  To avoid this, such a delayed focus move is dropped if the
+// user has interacted with the page since the move was requested.
+//
+// "Interacted" means a "pointerdown" or "keydown" event anywhere in the
+// window.  We do not count "pointerup" or "keyup", because the gesture
+// which requests a focus move often finishes after the request is made:
+// pressing Enter on an "OK" button submits on "keydown", with "keyup"
+// following; activating a button with the Space key submits on "keyup".
+// Listening in the capture phase on the window means the count goes up
+// before any of the app's own handlers for the same event run, so a
+// request made by such a handler sees the count already including that
+// event.
+
 /** Anything which can report how many user interactions there have
  * been so far. */
 export interface UserInteractionCounter {
