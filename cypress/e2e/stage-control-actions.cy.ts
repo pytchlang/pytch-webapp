@@ -1,7 +1,11 @@
 /// <reference types="cypress" />
 
 import { stageHalfHeight, stageHalfWidth } from "../../src/constants";
-import { assertCopiedText, withDownloadedZipfile } from "./utils";
+import {
+  assertCopiedText,
+  setStageWidthViaViewport,
+  withDownloadedZipfile,
+} from "./utils";
 
 context("Stage control actions", () => {
   before(() => {
@@ -209,20 +213,15 @@ context("Coordinate chooser bar layout", () => {
     cy.get(".ActivityBarTab.tab-key-i18n").click();
   };
 
-  const setStageWidth = (width: number) =>
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    cy.window().then((window: any) => {
-      const store = window.PYTCH_CYPRESS.easyPeasyStore;
-      store.getActions().ideLayout.setStageDisplayWidth(width);
-    });
-
   // Whether on one line or two, the coordinates and hint must lie
   // within the bar, and (for these languages and widths) the hint must
   // not be truncated.  The bar must be in its "two-line" mode exactly
   // when the hint is below the coordinates.  If `expTwoLine` is given,
   // also check which mode the bar is in.
   const checkLayoutAtStageWidth = (width: number, expTwoLine?: boolean) => {
-    setStageWidth(width);
+    // The chooseLanguage() function leaves the activity content
+    // collapsed.
+    setStageWidthViaViewport(width, "collapsed");
     cy.get(".CoordinateChooserBar").should(($bar) => {
       // Wait for the bar to follow the stage's new width.
       expect($bar[0].getBoundingClientRect().width).to.be.closeTo(width, 4);
@@ -260,11 +259,11 @@ context("Coordinate chooser bar layout", () => {
   }> = [
     {
       languageCode: "en",
-      widthsAndModes: [[480, false], [400], [340], [280, true]],
+      widthsAndModes: [[480, false], [400], [340], [320, true]],
     },
     {
       languageCode: "de",
-      widthsAndModes: [[480], [400, true], [340, true], [280, true]],
+      widthsAndModes: [[480], [400, true], [340, true], [320, true]],
     },
   ];
 
@@ -275,7 +274,6 @@ context("Coordinate chooser bar layout", () => {
         checkLayoutAtStageWidth(width, expTwoLine);
       });
       chooseLanguage("en");
-      setStageWidth(480);
     });
   });
 });

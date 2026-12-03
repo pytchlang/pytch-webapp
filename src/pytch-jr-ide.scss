@@ -47,7 +47,7 @@
     @include grid-hstack-three(
       $activity-bar-width,
       minmax($min-actor-properties-width, 1fr),
-      auto
+      $stage-column-track
     );
   }
 
@@ -59,7 +59,7 @@
     @include grid-hstack-three(
       minmax($activity-bar-width + $min-lesson-column-width, 1fr),
       minmax($min-actor-properties-width, 1fr),
-      auto
+      $stage-column-track
     );
   }
 
@@ -71,7 +71,7 @@
     @include grid-hstack-three(
       $activity-bar-width + $help-sidebar-content-width,
       minmax($min-actor-properties-width, 1fr),
-      auto
+      $stage-column-track
     );
   }
 }
@@ -200,10 +200,27 @@
   border-left: $panel-divider-border-spec;
 
   .StageWithControls {
+    // Let our width come only from the grid column, not from the stage
+    // we contain; the stage is sized by measuring our width.
+    min-width: 0;
     display: flex;
     flex-direction: column;
     background-color: $main-bg-color;
-    padding: 6px;
+    padding: $stage-with-controls-padding;
+
+    .stage-width-probe {
+      height: 0px;
+    }
+
+    // If the stage is momentarily wider than its column (until the
+    // useStageWidthFromLayout() observer shrinks it), it must not make
+    // an ancestor scrollable.  A scrollbar appearing narrows our column,
+    // and its disappearing once the observer shrinks the stage widens it
+    // again, all while the browser delivers resize notifications, which
+    // gives a "ResizeObserver loop" error.
+    #pytch-stage-container {
+      overflow-x: clip;
+    }
   }
 
   > *:nth-child(2) {

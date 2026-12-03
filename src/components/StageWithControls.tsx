@@ -1,5 +1,5 @@
 import React from "react";
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { useStoreActions, useStoreState } from "../store";
 import { StageControls } from "./StageControls";
@@ -11,6 +11,7 @@ import {
 } from "./CoordinateChooserBar";
 import { EmptyProps } from "../utils";
 import { SectionWithHiddenH2 } from "./SectionWithHiddenH2";
+import { useStageWidthFromLayout } from "./hooks/use-stage-width-from-layout";
 
 const ControlsOrCoordsChooser: React.FC<EmptyProps> = () => {
   const isFullScreen = useStoreState(
@@ -45,10 +46,14 @@ export const StageWithControls: React.FC<EmptyProps> = () => {
     return () => window.removeEventListener("resize", handleResize);
   });
 
+  const stageWidthProbeRef = useRef<HTMLDivElement>(null);
+  useStageWidthFromLayout(stageWidthProbeRef, !isFullScreen);
+
   const sectionHeading = t("stage-with-controls.aria-label");
 
   return (
     <div className="StageWithControls">
+      <div className="stage-width-probe" ref={stageWidthProbeRef} />
       <ControlsOrCoordsChooser />
       <CoordsChooserAnnouncer />
       <SectionWithHiddenH2

@@ -2,7 +2,6 @@ import React from "react";
 import { EmptyProps, assertNever } from "../../utils";
 import { useJrEditState, useActivityTabIsActive } from "./hooks";
 import { MaybeContent as MaybeLessonContent } from "./lesson/MaybeContent";
-import { WidthMonitor } from "./WidthMonitor";
 import { HelpSidebar } from "../HelpSidebar";
 import { KeyNavHelpSidebar } from "./KeyNavHelpSidebar";
 import { LanguageChooser } from "./LanguageChooser";
@@ -13,18 +12,13 @@ const ActiveActivityContent: React.FC<React.Attributes> = () => {
   const s = useJrEditState((s) => s.activityContentState);
 
   if (s.kind === "collapsed") {
-    return <WidthMonitor nonStageWd={576} />;
+    return null;
   }
 
   const content = (() => {
     switch (s.tab) {
       case "helpsidebar":
-        return (
-          <>
-            <WidthMonitor nonStageWd={980} />
-            <HelpSidebar />
-          </>
-        );
+        return <HelpSidebar />;
       case "keynavhelp":
         return <KeyNavHelpSidebar />;
       case "i18n":

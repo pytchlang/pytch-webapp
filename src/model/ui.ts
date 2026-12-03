@@ -59,6 +59,7 @@ import {
   stageFullScreenBorderPx,
   stageHalfWidth,
   stageHalfHeight,
+  canvasBorderPx,
 } from "../constants";
 import { coordsChooser, CoordsChooser } from "./coordinates-chooser";
 import {
@@ -267,8 +268,8 @@ export const ideLayout: IIDELayout = {
       }
 
       const rect = canvas.getBoundingClientRect();
-      const stageLeft = rect.left + 1; // Allow for border.
-      const stageTop = rect.top + 1; // Allow for border.
+      const stageLeft = rect.left + canvasBorderPx;
+      const stageTop = rect.top + canvasBorderPx;
 
       const rawStageX =
         (stageWidth * (mousePosition.clientX - stageLeft)) / displaySize.width -
