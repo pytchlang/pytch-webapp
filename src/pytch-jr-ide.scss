@@ -47,7 +47,7 @@
     @include grid-hstack-three(
       $activity-bar-width,
       minmax($min-actor-properties-width, 1fr),
-      auto
+      $stage-column-track
     );
   }
 
@@ -59,7 +59,7 @@
     @include grid-hstack-three(
       minmax($activity-bar-width + $min-lesson-column-width, 1fr),
       minmax($min-actor-properties-width, 1fr),
-      auto
+      $stage-column-track
     );
   }
 
@@ -71,7 +71,7 @@
     @include grid-hstack-three(
       $activity-bar-width + $help-sidebar-content-width,
       minmax($min-actor-properties-width, 1fr),
-      auto
+      $stage-column-track
     );
   }
 }
