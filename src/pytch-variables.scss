@@ -49,9 +49,38 @@ $min-actor-properties-width: 24rem;
 $activity-bar-width: 2.75rem;
 $activity-bar-tab-height: 2.75rem;
 
-$panel-divider-border-spec: 1px solid $panel-divider-color;
+$panel-divider-border-width: 1px;
+$panel-divider-border-spec: $panel-divider-border-width solid
+  $panel-divider-color;
 
+// If changing this, also change canvasBorderPx in constants.ts.
 $canvas-border-width: 1px;
+
+$stage-with-controls-padding: 6px;
+
+// Bounds on the width of the stage within the IDE layout.  The max is
+// the stage's natural width (stageWidth in constants.ts).
+$min-ide-stage-display-width: 320px;
+$max-ide-stage-display-width: 480px;
+
+// Width of the IDE's stage column needed to display the stage at the
+// given width.  As well as the stage itself, the column holds the
+// canvas border, the StageWithControls padding, and the column's own
+// left border (the divider between it and the code editor).
+@function stage-column-width($stage-display-width) {
+  @return $stage-display-width + 2 * $canvas-border-width + 2 *
+    $stage-with-controls-padding + $panel-divider-border-width;
+}
+
+// Grid track for the IDE's stage column.  A track with a fixed max
+// grows to that max before any "fr" track gets free space, so the stage
+// is full size unless the other columns are at their minimum widths.
+// Within the bounds, its width does not depend on the stage's own size,
+// so the stage can be sized by measuring its column.
+$stage-column-track: minmax(
+  stage-column-width($min-ide-stage-display-width),
+  stage-column-width($max-ide-stage-display-width)
+);
 
 ////////////////////////////////////////////////////////////////////////
 
