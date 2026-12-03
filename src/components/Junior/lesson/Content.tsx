@@ -4,7 +4,6 @@ import { ChapterNavigation } from "./ChapterNavigation";
 import { Chapter } from "./Chapter";
 import { ProgressTrail } from "./ProgressTrail";
 import { DivScroller } from "./DivScroller";
-import { WidthMonitor } from "../WidthMonitor";
 import { useMappedLinkedJrTutorial } from "./hooks";
 import { MaybeSeizeFocus } from "../../MaybeSeizeFocus";
 

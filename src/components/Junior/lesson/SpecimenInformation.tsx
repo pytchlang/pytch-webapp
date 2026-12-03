@@ -2,7 +2,6 @@ import React, { useRef } from "react";
 import { Trans, useTranslation } from "react-i18next";
 import { assertNever, EmptyProps } from "../../../utils";
 import { useLinkedSpecimen } from "./hooks";
-import { WidthMonitor } from "../WidthMonitor";
 import { Button } from "react-bootstrap";
 import { LinkedSpecimen } from "../../../model/linked-content";
 import { useStoreState } from "../../../store";

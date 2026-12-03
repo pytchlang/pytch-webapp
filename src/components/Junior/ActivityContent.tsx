@@ -2,7 +2,6 @@ import React from "react";
 import { EmptyProps, assertNever } from "../../utils";
 import { useJrEditState, useActivityTabIsActive } from "./hooks";
 import { MaybeContent as MaybeLessonContent } from "./lesson/MaybeContent";
-import { WidthMonitor } from "./WidthMonitor";
 import { HelpSidebar } from "../HelpSidebar";
 import { KeyNavHelpSidebar } from "./KeyNavHelpSidebar";
 import { LanguageChooser } from "./LanguageChooser";

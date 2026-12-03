@@ -16,7 +16,6 @@ import "../pytch-tutorial.scss";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { useRunFlow } from "../model";
 import { ProgressTrail } from "./Junior/lesson/ProgressTrail";
-import { WidthMonitor } from "./Junior/WidthMonitor";
 import { DivScroller } from "./Junior/lesson/DivScroller";
 import {
   ChapterNavigationButtons,
