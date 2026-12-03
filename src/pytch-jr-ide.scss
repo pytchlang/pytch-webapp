@@ -200,6 +200,9 @@
   border-left: $panel-divider-border-spec;
 
   .StageWithControls {
+    // Let our width come only from the grid column, not from the stage
+    // we contain; the stage is sized by measuring our width.
+    min-width: 0;
     display: flex;
     flex-direction: column;
     background-color: $main-bg-color;
