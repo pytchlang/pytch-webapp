@@ -207,6 +207,10 @@
     flex-direction: column;
     background-color: $main-bg-color;
     padding: $stage-with-controls-padding;
+
+    .stage-width-probe {
+      height: 0px;
+    }
   }
 
   > *:nth-child(2) {
