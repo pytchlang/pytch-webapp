@@ -1,6 +1,7 @@
 import JSZip from "jszip";
 import { PytchProgramKind } from "../../src/model/pytch-program-types";
 import { assertNever, promiseAndResolve } from "../../src/utils";
+import { canvasBorderPx, stageWidth } from "../../src/constants";
 
 export const kExpNTutorials = 19;
 export const kExpNMediaLibEntries = 56;
@@ -44,6 +45,31 @@ export function interceptGetAsNotFound(url: string | RegExp) {
 export const kFlatLessonUrl = "/lesson/hello-world-lesson";
 export const kPerMethodLessonUrl = "/lesson/per-method-blue-invaders";
 export const kPerMethodProjectName = "Script-by-script Blue Invaders";
+
+// Widths, in px, in the IDE layout, for working out which viewport
+// width gives a particular stage width.  These follow from variables in
+// pytch-variables.scss (with 1rem = 16px), so must change if those do.
+
+/** `$activity-bar-width` */
+export const kActivityBarWidth = 44;
+/** `$help-sidebar-content-width`, which is also the width of other
+ * activity content, e.g., key-nav help and the language chooser. */
+export const kHelpSidebarContentWidth = 448;
+/** `$min-actor-properties-width`, the min width of the code editor
+ * column. */
+export const kMinCodeEditorWidth = 384;
+/** `$stage-with-controls-padding` */
+export const kStageWithControlsPadding = 6;
+/** `$panel-divider-border-width` */
+export const kPanelDividerBorderWidth = 1;
+/** Width of the stage column beyond that of the stage itself; follows
+ * `stage-column-width()`. */
+export const kStageColumnExtraWidth =
+  2 * canvasBorderPx + 2 * kStageWithControlsPadding + kPanelDividerBorderWidth;
+/** `$min-ide-stage-display-width` */
+export const kMinIDEStageWidth = 320;
+/** `$max-ide-stage-display-width` */
+export const kMaxIDEStageWidth = stageWidth;
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export function setInstantDelays(window: any) {
