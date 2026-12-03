@@ -63,7 +63,6 @@ export const DemoSidebar = () => {
 
   return (
     <div className="DemoSidebar" tabIndex={-1}>
-      <WidthMonitor nonStageWd={980} />
       <div className="content">
         <div className="inner-content">
           <Container>

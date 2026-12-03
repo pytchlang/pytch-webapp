@@ -13,18 +13,13 @@ const ActiveActivityContent: React.FC<React.Attributes> = () => {
   const s = useJrEditState((s) => s.activityContentState);
 
   if (s.kind === "collapsed") {
-    return <WidthMonitor nonStageWd={576} />;
+    return null;
   }
 
   const content = (() => {
     switch (s.tab) {
       case "helpsidebar":
-        return (
-          <>
-            <WidthMonitor nonStageWd={980} />
-            <HelpSidebar />
-          </>
-        );
+        return <HelpSidebar />;
       case "keynavhelp":
         return <KeyNavHelpSidebar />;
       case "i18n":

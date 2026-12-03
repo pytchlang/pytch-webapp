@@ -397,7 +397,6 @@ export const Tutorial: React.FC<EmptyProps> = () => {
 
   return (
     <div className="Junior-LessonContent-container">
-      <WidthMonitor nonStageWd={1100} />
       <div className="Junior-LessonContent-HeaderBar">
         <ProgressTrail.Flat />
       </div>

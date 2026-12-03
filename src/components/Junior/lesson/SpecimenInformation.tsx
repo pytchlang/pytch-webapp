@@ -42,7 +42,6 @@ export const SpecimenInformation: React.FC<EmptyProps> = () => {
 
   return (
     <div className="Junior-LessonContent-container">
-      <WidthMonitor nonStageWd={980} />
       <div className="Junior-LessonContent-HeaderBar">
         <div className="specimen-name">{specimenName}</div>
       </div>
