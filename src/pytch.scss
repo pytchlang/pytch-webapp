@@ -106,6 +106,12 @@ $tutorial-display-side-margin: 3rem;
   flex-shrink: 1;
   flex-grow: 1;
 
+  // We take focus so that tabbing starts within the list.  A focus ring
+  // round the whole page would tell the user nothing.
+  &:focus {
+    outline: none;
+  }
+
   h1 {
     margin: 1.5rem 0px;
     text-align: center;

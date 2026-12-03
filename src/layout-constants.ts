@@ -23,4 +23,4 @@ export const activityBarWidthRem = 2.75;
 export const helpSidebarContentWidthRem = 28;
 
 /** Min width of the code editor column. */
-export const minActorPropertiesWidthRem = 24;
+export const minActorPropertiesWidthRem = 32;
