@@ -71,6 +71,51 @@ export const kMinIDEStageWidth = 320;
 /** `$max-ide-stage-display-width` */
 export const kMaxIDEStageWidth = stageWidth;
 
+/** Activity content, as it affects the width available for the stage.
+ * The "sidebar" kind has the width of the help sidebar.  (Lesson and
+ * tutorial content share space with the code editor, so are not
+ * covered.) */
+export type ActivityContentWidthKind = "collapsed" | "sidebar";
+
+/** Return the viewport width at which the stage has the given `width`,
+ * if the activity content is of the given kind.  The `width` must be
+ * within the stage's bounds; outside the range of viewport widths so
+ * given, the stage width is clamped to those bounds. */
+export function viewportWidthForStageWidth(
+  width: number,
+  activityContent: ActivityContentWidthKind
+): number {
+  const activityContentWidth = (() => {
+    switch (activityContent) {
+      case "collapsed":
+        return 0;
+      case "sidebar":
+        return kHelpSidebarContentWidth;
+      default:
+        return assertNever(activityContent);
+    }
+  })();
+
+  return (
+    kActivityBarWidth +
+    activityContentWidth +
+    kMinCodeEditorWidth +
+    kStageColumnExtraWidth +
+    width
+  );
+}
+
+/** Set the viewport width so that the stage has the given `width`, if
+ * the activity content is of the given kind, and wait for the stage to
+ * have that width. */
+export function setStageWidthViaViewport(
+  width: number,
+  activityContent: ActivityContentWidthKind
+) {
+  cy.viewport(viewportWidthForStageWidth(width, activityContent), 960);
+  cy.get("#pytch-canvas").should("have.attr", "width", `${width}`);
+}
+
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export function setInstantDelays(window: any) {
   window.PYTCH_CYPRESS.instantDelays = true;
