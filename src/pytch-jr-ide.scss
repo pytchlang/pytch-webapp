@@ -211,6 +211,16 @@
     .stage-width-probe {
       height: 0px;
     }
+
+    // If the stage is momentarily wider than its column (until the
+    // useStageWidthFromLayout() observer shrinks it), it must not make
+    // an ancestor scrollable.  A scrollbar appearing narrows our column,
+    // and its disappearing once the observer shrinks the stage widens it
+    // again, all while the browser delivers resize notifications, which
+    // gives a "ResizeObserver loop" error.
+    #pytch-stage-container {
+      overflow-x: clip;
+    }
   }
 
   > *:nth-child(2) {
