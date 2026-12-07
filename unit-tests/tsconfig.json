@@ -1,8 +1,7 @@
 {
+  "extends": "../tsconfig.json",
   "compilerOptions": {
-    "allowJs": true,
-    "esModuleInterop": true,
-    "module": "commonJS",
-    "types": ["mocha"]
-  }
+    "types": ["vite/client", "mocha"]
+  },
+  "include": [".", "../src/@types", "../src/**/*.d.ts"]
 }

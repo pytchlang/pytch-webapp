@@ -1,9 +1,9 @@
 import { assert } from "chai";
 import {
   AssetPathAffixes,
-  PytchProgram,
   PytchProgramOps,
 } from "../../src/model/pytch-program";
+import { PytchProgram } from "../../src/model/pytch-program-types";
 import { hexSHA256 } from "../../src/utils";
 import {
   StructuredProgramOps,
@@ -162,7 +162,7 @@ describe("PytchProgram operations", () => {
       0x0a, 0x70, 0x72, 0x69, 0x6e, 0x74, 0x28, 0x22, 0x48, 0x65, 0x6c, 0x6c,
       0xc3, 0xb6, 0x20, 0x77, 0xc3, 0xb6, 0x72, 0x6c, 0x64, 0x22, 0x29, 0x0a,
     ];
-    const expHash = await hexSHA256(new Uint8Array(expBytes));
+    const expHash = await hexSHA256(new Uint8Array(expBytes).buffer);
     const expFingerprint = `program=flat/${expHash}`;
 
     assert.equal(gotFingerprint, expFingerprint);

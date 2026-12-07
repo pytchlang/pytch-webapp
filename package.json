@@ -45,9 +45,9 @@
     "dev": "vite",
     "gen:demos-openapi": "tsx scripts/generate-demos-openapi.ts",
     "build": "tsc && vite build",
-    "lint": "eslint src cypress --report-unused-disable-directives --max-warnings 0",
+    "lint": "eslint src cypress unit-tests --report-unused-disable-directives --max-warnings 0",
     "preview": "vite preview -l info -d",
-    "mocha": "ts-mocha -p ./unit-tests/tsconfig.json --watch --watch-files \"unit-tests/**/*.spec.ts\",\"src/**/*.ts\" unit-tests/**/*.spec.ts unit-tests/*.spec.ts"
+    "mocha": "TS_NODE_COMPILER_OPTIONS='{\"module\":\"commonjs\",\"moduleResolution\":\"node10\"}' ts-mocha -p ./unit-tests/tsconfig.json --watch --watch-files \"unit-tests/**/*.spec.ts\",\"src/**/*.ts\" unit-tests/**/*.spec.ts unit-tests/*.spec.ts"
   },
   "devDependencies": {
     "@eslint-react/eslint-plugin": "^4.2.3",

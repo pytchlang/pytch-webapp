@@ -8,6 +8,7 @@ const zClipArtGalleryItem = z.strictObject({
   relativeUrl: z.string(),
   size: z.array(z.number()).check(z.length(2)),
 });
+export type ClipArtGalleryItem = z.infer<typeof zClipArtGalleryItem>;
 
 const zClipArtGalleryEntry = z.strictObject({
   id: zClipArtGalleryEntryId,

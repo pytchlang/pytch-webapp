@@ -2,10 +2,8 @@ import { assert } from "chai";
 import { guessedMimeType } from "../src/storage/guessed-mime-type";
 
 describe("Guessed mime type", () => {
-  const emptyHeaders = new Map<string, string>();
-  const contentTypeHeaders = new Map<string, string>([
-    ["content-type", "image/magic-png"],
-  ]);
+  const emptyHeaders = new Headers();
+  const contentTypeHeaders = new Headers([["content-type", "image/magic-png"]]);
 
   function makeResponse(
     ok: boolean,
