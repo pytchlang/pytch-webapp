@@ -1,7 +1,7 @@
 import { Button, Col, Container, Row } from "react-bootstrap";
 import { useTranslation } from "react-i18next";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import Markdown from "react-markdown";
+import Markdown, { Components } from "react-markdown";
 import React, { KeyboardEventHandler, useRef } from "react";
 import { useStoreActions, useStoreState } from "../../store";
 import { useLinkedDemo, useMappedLinkedDemo } from "../Junior/lesson/hooks";
@@ -112,6 +112,19 @@ const DemoChapterNavigation: React.FC<EmptyProps> = () => {
   );
 };
 
+const kMarkdownHeadingTags = ["h1", "h2", "h3", "h4", "h5", "h6"] as const;
+type MarkdownHeadingProps = React.ComponentProps<"h1"> & { node?: unknown };
+
+/** Components for `<Markdown>` which give each heading a class naming
+ * its level as written in the markdown, e.g., `markdown-h2`. */
+const markdownHeadingComponents: Components = Object.fromEntries(
+  kMarkdownHeadingTags.map((tag) => [
+    tag,
+    ({ node: _node, ...props }: MarkdownHeadingProps) =>
+      React.createElement(tag, { ...props, className: `markdown-${tag}` }),
+  ])
+);
+
 type DemoChapterBodyProps = { markdown: string };
 
 /** Render the given `markdown`, adjusting each `<img>` element in the
@@ -158,7 +171,7 @@ const DemoChapterBody: React.FC<DemoChapterBodyProps> = ({ markdown }) => {
 
   return (
     <div ref={maybePatchAssetUrls} className="DemoChapterBody-wrapper">
-      <Markdown>{markdown}</Markdown>
+      <Markdown components={markdownHeadingComponents}>{markdown}</Markdown>
     </div>
   );
 };
