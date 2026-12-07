@@ -61,7 +61,10 @@ context("Demo sidebar — single-chapter (mono) demo", () => {
 
   // §9.42 — name, summary subheader, "Published on <date>" footer.
   it("shows the demo name, summary and published date", () => {
-    cy.get(".DemoSidebar .demo-header h1").should("have.text", kMonoDemo.name);
+    cy.get(".DemoSidebar .demo-header .demo-name").should(
+      "have.text",
+      kMonoDemo.name
+    );
     cy.get(".DemoSidebar .demo-sub-header").should(
       "contain",
       "Summary of bulk/per-method-snippet-24"
