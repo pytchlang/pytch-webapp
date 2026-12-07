@@ -12,6 +12,8 @@ export const FullScreenLayout: React.FC<EmptyProps> = () => {
   const projectName = useStoreState((s) => s.activeProject.project.name);
   const ensureIDE = useStoreActions((a) => a.ideLayout.ensureNotFullScreen);
 
+  const windowTitle = `Pytch: ${projectName}`;
+
   const enterIDEIfEscape: KeyboardEventHandler = (evt) => {
     if (evt.key === "Escape") {
       ensureIDE("user");
@@ -21,7 +23,7 @@ export const FullScreenLayout: React.FC<EmptyProps> = () => {
   return (
     <DivSettingWindowTitle
       className="FullScreenLayout abs-0000"
-      windowTitle={`Pytch: ${projectName}`}
+      windowTitle={windowTitle}
       data-project-id={projectId}
     >
       <main
@@ -29,6 +31,7 @@ export const FullScreenLayout: React.FC<EmptyProps> = () => {
         className="abs-0000"
         onKeyDown={enterIDEIfEscape}
       >
+        <h1 className="visually-hidden">{windowTitle}</h1>
         <div className="FullScreenStage">
           <NotableChangeToasts />
           <StageWithControls />
