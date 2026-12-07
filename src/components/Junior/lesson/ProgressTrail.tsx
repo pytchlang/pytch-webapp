@@ -380,11 +380,13 @@ const ProgressTrail_PerMethod: React.FC<EmptyProps> = () => {
     switch (title.kind) {
       case "html": {
         let headingElt = title.elt.cloneNode(true) as HTMLElement;
+        headingElt.classList.add("tooltip-title");
         headingElt.lang = tutorialContent.metadata.language;
         return headingElt;
       }
       case "i18nKey": {
         let headingElt = document.createElement("H2");
+        headingElt.classList.add("tooltip-title");
         headingElt.innerText = t(title.key);
         return headingElt;
       }
@@ -427,6 +429,7 @@ const ProgressTrail_Flat: React.FC<EmptyProps> = () => {
   function cloneChapterTitleElt(idx: number) {
     // Hm; bit of a fudge:
     let h2Elt = document.createElement("h2");
+    h2Elt.classList.add("tooltip-title");
     h2Elt.textContent = tutorial.content.chapters[idx].title;
     h2Elt.lang = tutorial.content.metadata.language;
     return h2Elt;
