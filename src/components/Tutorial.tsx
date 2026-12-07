@@ -306,7 +306,7 @@ const TutorialPatchElement = ({ div }: TutorialPatchElementProps) => {
     // the UI language.
     <div className="patch-container" lang={uiLang} onCopy={convertDotsToSpaces}>
       <div className="header">
-        <h1 className="decoration">{t("flat-tutorial.patch.heading")}</h1>
+        <div className="decoration">{t("flat-tutorial.patch.heading")}</div>
         <Button onClick={() => runCodeDiffHelp({ samples })}>
           <FontAwesomeIcon icon="question-circle" />
         </Button>
