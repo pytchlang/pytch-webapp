@@ -20,7 +20,7 @@ import { handleMovementKeys } from "./CaptiveContextMenu-utils";
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 declare let Sk: any;
 
-export const focusStage = () => {
+const focusStage = () => {
   document.getElementById("pytch-speech-bubbles")?.focus();
 };
 

@@ -211,7 +211,7 @@ function enrichedDiff(oldCodeText: string, newCodeText: string) {
 type ScriptCodeDiffProps = {
   richDiff: EnrichedDiff<HTMLElement>;
 };
-export const ScriptCodeDiff: React.FC<ScriptCodeDiffProps> = ({ richDiff }) => {
+const ScriptCodeDiff: React.FC<ScriptCodeDiffProps> = ({ richDiff }) => {
   const [viewKind, setViewKind] = useState<DiffViewKind>("bare-old");
   const tabSetId = useId();
   return (

@@ -520,7 +520,7 @@ export class ScriptOps {
 /** Assuming that we are in the per-method IDE, click one of the "add
  * something" buttons.  The arg `match` should be contained in the label
  * of the button to click. */
-export const clickAddSomething = (match: string) =>
+const clickAddSomething = (match: string) =>
   cy
     .get(".IDELayout div.tab-pane.active .AddSomethingButton")
     .contains(match)
@@ -646,7 +646,7 @@ export const doReorderAssetByIndex = (
 
 /** Assuming that we are in the per-method IDE, launch the context menu
  * for the actor at the given `idx`. */
-export const launchActorDropdown = (idx: number) => {
+const launchActorDropdown = (idx: number) => {
   cy.get("div.tab-pane.active .ActorCard").eq(idx).find(".dropdown").click();
 };
 

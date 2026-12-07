@@ -28,7 +28,7 @@ const kLanguageDisplayNames: Record<LanguageCode, string> = {
 };
 
 /** Whether `code` is the code of one of the supported languages. */
-export function isLanguageCode(code: string): code is LanguageCode {
+function isLanguageCode(code: string): code is LanguageCode {
   return (kLanguagePreferenceOrder as ReadonlyArray<string>).includes(code);
 }
 

@@ -12,7 +12,7 @@ import {
 /** Map the active project's linked content through the given function,
  * throwing an error if the linked content has not been successfully
  * loaded, or is not of the given kind. */
-export function useMappedLinkedContentOfKind<
+function useMappedLinkedContentOfKind<
   KindT extends LinkedContentKind,
   Result,
 >(
@@ -48,7 +48,7 @@ export function useMappedLinkedFlatTutorial<Result>(
 export const useLinkedFlatTutorial = (): LinkedFlatTutorial =>
   useMappedLinkedFlatTutorial((tutorial) => tutorial);
 
-export function useMappedLinkedSpecimen<Result>(
+function useMappedLinkedSpecimen<Result>(
   mapContent: (specimen: LinkedSpecimen) => Result,
   eqResult?: (prev: Result, next: Result) => boolean
 ) {

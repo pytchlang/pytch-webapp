@@ -7,7 +7,7 @@ export const itemOffsetFromKey = new Map<string, number>([
   ["PageUp", -5],
 ]);
 
-export const itemAbsoluteFromKey = (
+const itemAbsoluteFromKey = (
   key: string,
   nItems: number
 ): number | undefined => {

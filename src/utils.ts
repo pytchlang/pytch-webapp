@@ -129,7 +129,7 @@ export function focusOrBlurElementFun(
   return isInteractable ? (elt) => elt?.focus() : (elt) => elt?.blur();
 }
 
-export const readArrayBuffer = (file: File): Promise<ArrayBuffer> => {
+const readArrayBuffer = (file: File): Promise<ArrayBuffer> => {
   return new Promise((resolve, reject) => {
     const fr = new FileReader();
     fr.onerror = reject;
@@ -226,7 +226,7 @@ export async function fetchArrayBuffer(...args: Parameters<typeof fetch>) {
 
 /** Fetch the given resource, throwing an error (which describes the
  * URL and HTTP status) if the response's status is not "ok". */
-export async function fetchOkResponse(...args: Parameters<typeof fetch>) {
+async function fetchOkResponse(...args: Parameters<typeof fetch>) {
   const response = await fetch(...args);
   if (!response.ok) {
     const status = `${response.status} ${response.statusText}`.trim();
@@ -351,7 +351,7 @@ export const range = (
 
 ////////////////////////////////////////////////////////////////////////
 
-export function arraysEq<T>(
+function arraysEq<T>(
   xs: Array<T>,
   ys: Array<T>,
   eltsEq: (x: T, y: T) => boolean
