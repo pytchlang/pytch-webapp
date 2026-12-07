@@ -213,14 +213,14 @@ const BlockElement: React.FC<
     props.python.startsWith("@pytch.when");
 
   const mHeader = (
-    <h2 className="entry-heading has-python" id={headingId}>
+    <h4 className="entry-heading has-python" id={headingId}>
       <AccordionAngleSignifier wrap />
       {!hideDecorator && (
         <code onClick={(ev) => ev.preventDefault()}>
           <RichPythonCode richPython={props.richPython} />
         </code>
       )}
-    </h2>
+    </h4>
   );
 
   // Name the summary explicitly.  When computing a name from content,
@@ -292,10 +292,10 @@ const NonMethodBlockElement: React.FC<
   return (
     <details className="pytch-method">
       <HelpNodeSummary>
-        <h2 className="entry-heading non-method">
+        <h4 className="entry-heading non-method">
           <AccordionAngleSignifier wrap />
           {props.heading}
-        </h2>
+        </h4>
 
         {maybePythonDiv}
 
@@ -315,12 +315,12 @@ const PythonAndButtons: React.FC<{
   richPython: RichPython;
 }> = (props) => (
   <>
-    <h2 className="entry-heading has-python">
+    <h4 className="entry-heading has-python">
       <AccordionAngleSignifier wrap />
       <code>
         <RichPythonCode richPython={props.richPython} />
       </code>
-    </h2>
+    </h4>
     <div className="python-with-buttons">
       <div />
     </div>
@@ -429,10 +429,10 @@ const HelpSidebarSection: React.FC<HelpSidebarSectionProps> = ({
   return (
     <details className={className}>
       <HelpNodeSummary>
-        <h1 className="section-heading">
+        <h3 className="section-heading">
           <AccordionAngleSignifier />
           <span className="content">{sectionHeading}</span>
-        </h1>
+        </h3>
       </HelpNodeSummary>
       {content}
     </details>
