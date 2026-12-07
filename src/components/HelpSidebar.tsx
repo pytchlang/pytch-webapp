@@ -213,7 +213,7 @@ const BlockElement: React.FC<
     props.python.startsWith("@pytch.when");
 
   const mHeader = (
-    <h2 className="has-python" id={headingId}>
+    <h2 className="entry-heading has-python" id={headingId}>
       <AccordionAngleSignifier wrap />
       {!hideDecorator && (
         <code onClick={(ev) => ev.preventDefault()}>
@@ -292,7 +292,7 @@ const NonMethodBlockElement: React.FC<
   return (
     <details className="pytch-method">
       <HelpNodeSummary>
-        <h2 className="non-method">
+        <h2 className="entry-heading non-method">
           <AccordionAngleSignifier wrap />
           {props.heading}
         </h2>
@@ -315,7 +315,7 @@ const PythonAndButtons: React.FC<{
   richPython: RichPython;
 }> = (props) => (
   <>
-    <h2 className="has-python">
+    <h2 className="entry-heading has-python">
       <AccordionAngleSignifier wrap />
       <code>
         <RichPythonCode richPython={props.richPython} />
@@ -429,7 +429,7 @@ const HelpSidebarSection: React.FC<HelpSidebarSectionProps> = ({
   return (
     <details className={className}>
       <HelpNodeSummary>
-        <h1>
+        <h1 className="section-heading">
           <AccordionAngleSignifier />
           <span className="content">{sectionHeading}</span>
         </h1>
