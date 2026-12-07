@@ -42,7 +42,7 @@ export const SpecimenInformation: React.FC<EmptyProps> = () => {
   return (
     <div className="Junior-LessonContent-container">
       <div className="Junior-LessonContent-HeaderBar">
-        <div className="specimen-name">{specimenName}</div>
+        <h3 className="specimen-name">{specimenName}</h3>
       </div>
 
       <div className="Junior-LessonContent-inner-container">
