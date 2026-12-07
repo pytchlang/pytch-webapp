@@ -4,7 +4,7 @@
   .Junior-LessonContent {
     .content {
       .TutorialChapter {
-        h3 {
+        h4 {
           font-size: 1.625rem;
         }
 
@@ -99,12 +99,13 @@ div.patch-container {
     display: flex;
     flex-direction: row;
     align-items: center;
-    h1.decoration {
+    .decoration {
       padding: 1.5ex 1em;
       margin: 0px;
       text-align: left;
       font-weight: bold;
       font-size: 100%;
+      line-height: 1.2;
       color: #000;
     }
     button {

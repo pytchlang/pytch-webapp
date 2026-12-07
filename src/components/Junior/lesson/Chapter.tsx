@@ -5,7 +5,11 @@ import {
   JrTutorialChapterTitle,
   LinkedJrTutorial,
 } from "../../../model/junior/jr-tutorial";
-import { EmptyProps, assertNever } from "../../../utils";
+import {
+  EmptyProps,
+  assertNever,
+  withHeadingLevelsShifted,
+} from "../../../utils";
 import { LearnerTask, TaskInteractivityKind } from "./LearnerTask";
 import { RawOrCodeSnippet } from "./RawOrCodeSnippet";
 import { focusChapterContent, useMappedLinkedJrTutorial } from "./hooks";
@@ -47,9 +51,9 @@ const LessonTableOfContents: React.FC<{ key: React.Key }> = () => {
 
   return (
     <div className="LessonTableOfContents">
-      <h1 className="title" lang={uiLang}>
+      <h4 className="title" lang={uiLang}>
         {t("chapter.toc-title")}
-      </h1>
+      </h4>
       <ol className="toc-contents">
         {realChapters.map((chapter, idx) => (
           // eslint-disable-next-line @eslint-react/no-array-index-key
@@ -149,7 +153,14 @@ export const Chapter: React.FC<EmptyProps> = () => {
     const keyPath = `${chapterIndex}/${chunkIdx}`;
     switch (chunk.kind) {
       case "element":
-        body.push(<RawOrCodeSnippet key={keyPath} element={chunk.element} />);
+        // The tutorial's chapter-body headings start at H3, under its
+        // H2 chapter title.  Here the title is an H3, so move them down.
+        body.push(
+          <RawOrCodeSnippet
+            key={keyPath}
+            element={withHeadingLevelsShifted(chunk.element, 1)}
+          />
+        );
         break;
       case "learner-task": {
         const kind = taskInteractionKind(state, taskIdx);

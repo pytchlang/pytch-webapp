@@ -313,6 +313,60 @@ export function makeLinksOpenInNewTab(
   });
 }
 
+/** Return the tag name, e.g., `"h4"`, of the heading `levelShift`
+ * levels below an H`level` heading, capped at `h6`. */
+export function shiftedHeadingTagName(
+  level: number,
+  levelShift: number
+): string {
+  return `h${Math.min(6, level + levelShift)}`;
+}
+
+/** Return a deep copy of `elt`, with each heading element (`h1`–`h6`),
+ * including `elt` itself, replaced by one `levelShift` levels lower,
+ * keeping its attributes and content.  Levels are capped at `h6`.
+ *
+ * Content such as a tutorial is written as if it were a page of its
+ * own, but the app shows it nested under headings of its own, so its
+ * headings need moving down. */
+export function withHeadingLevelsShifted(
+  elt: HTMLElement,
+  levelShift: number
+): HTMLElement {
+  const shiftedTagName = (tagName: string) => {
+    const match = /^H([1-6])$/i.exec(tagName);
+    if (match == null) {
+      return null;
+    }
+    return shiftedHeadingTagName(parseInt(match[1]), levelShift);
+  };
+
+  const shiftedCopy = (srcElt: Element): Element => {
+    const newTagName = shiftedTagName(srcElt.tagName);
+    let dstElt: Element;
+    if (newTagName == null) {
+      dstElt = srcElt.cloneNode(false) as Element;
+    } else {
+      dstElt = document.createElement(newTagName);
+      for (const attr of Array.from(srcElt.attributes)) {
+        dstElt.setAttribute(attr.name, attr.value);
+      }
+    }
+
+    srcElt.childNodes.forEach((node) => {
+      dstElt.appendChild(
+        node.nodeType === Node.ELEMENT_NODE
+          ? shiftedCopy(node as Element)
+          : node.cloneNode(true)
+      );
+    });
+
+    return dstElt;
+  };
+
+  return shiftedCopy(elt) as HTMLElement;
+}
+
 ////////////////////////////////////////////////////////////////////////
 
 export function isDivOfClass(

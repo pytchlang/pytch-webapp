@@ -35,7 +35,7 @@ export const MaybeContent: React.FC<EmptyProps> = () => {
     case "failed":
       return (
         <div className="m-4">
-          <h2>Problem loading content</h2>
+          <h3>Problem loading content</h3>
           <ErrorMessageDisplay
             errorSpec={mkRawSpec(linkedContentState.message)}
           />

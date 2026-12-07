@@ -427,7 +427,7 @@ context("Tutorial content — languages", () => {
     startTutorialFromSinglePage(kGaSlug);
     assertInIDE("per-method");
     cy.get(".Lesson-Chapter").should("have.attr", "lang", "ga");
-    cy.get(".LessonTableOfContents h1").should("have.attr", "lang", "en");
+    cy.get(".LessonTableOfContents .title").should("have.attr", "lang", "en");
     cy.get(".Junior-ChapterNavigation")
       .should("have.attr", "lang", "en")
       .find("button.next")

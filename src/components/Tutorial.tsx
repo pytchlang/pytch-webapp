@@ -8,6 +8,7 @@ import {
   EmptyProps,
   failIfNull,
   isDivOfClass,
+  withHeadingLevelsShifted,
 } from "../utils";
 import { DiffHelpSamples } from "../model/user-interactions/code-diff-help";
 import { makeScratchSVG } from "../model/scratchblocks-render";
@@ -51,7 +52,10 @@ const TutorialElement = ({ element }: TutorialElementProps) => {
     const sbSvg = makeScratchSVG(element.innerText, 0.8);
     return <RawElement className="scratchblocks" element={sbSvg} />;
   }
-  return <RawElement element={element} />;
+
+  // The tutorial's chapter-body headings start at H3, under its H2
+  // chapter title.  Here the title is an H3, so move them down.
+  return <RawElement element={withHeadingLevelsShifted(element, 1)} />;
 };
 
 interface TutorialPatchElementProps {
@@ -302,7 +306,7 @@ const TutorialPatchElement = ({ div }: TutorialPatchElementProps) => {
     // the UI language.
     <div className="patch-container" lang={uiLang} onCopy={convertDotsToSpaces}>
       <div className="header">
-        <h1 className="decoration">{t("flat-tutorial.patch.heading")}</h1>
+        <div className="decoration">{t("flat-tutorial.patch.heading")}</div>
         <Button onClick={() => runCodeDiffHelp({ samples })}>
           <FontAwesomeIcon icon="question-circle" />
         </Button>
