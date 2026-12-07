@@ -4,7 +4,6 @@ import {
   EventDescriptorKind,
   StructuredProgram,
 } from "../../../src/model/junior/structured-program";
-import { deIndent } from "../../common/utils";
 
 import { IconName } from "@fortawesome/fontawesome-common-types";
 import { AceControllerMap } from "../../../src/skulpt-connection/code-editor";
@@ -172,11 +171,6 @@ export function focusScriptViaMouse(scriptIndex: number) {
   ).click();
 }
 
-/** Type the given `text` into the script editor at (zero-based) index
- * `scriptIndex`. */
-export const typeIntoScriptEditor = (scriptIndex: number, text: string) =>
-  cy.get(".PytchScriptEditor").eq(scriptIndex).find(".ace_editor").type(text);
-
 const assetCardLabelSelector = (
   actorKind: ActorKind,
   assetKind: AssetMimeType
@@ -274,30 +268,6 @@ export function settleModalDialog(
 export function clickHeaderCloseButton() {
   cy.get(".modal-header button.btn-close").click();
 }
-
-/** Compute whether the given `elem` is visible. */
-export const elementIsVisible = (elem: HTMLElement) =>
-  elem.getClientRects().length > 0;
-
-/** Construct a `StructuredProgram` out of the given `protoProgram`.
- * Fudging the types, the given `protoProgram` must already be a
- * standard `StructuredProgram`, with the exception that the
- * `pythonCode` string of each `EventHandler` is allowed to have leading
- * blank lines, with the remaining lines having fixed arbitrary
- * indentation.  That fixed indentation is stripped to construct the
- * returned `StructuredProgram`.  (Any 'true' indentation in a
- * `pythonCode` string is preserved.) */
-export const deIndentStructuredProgram = (
-  protoProgram: StructuredProgram
-): StructuredProgram => ({
-  actors: protoProgram.actors.map((actor) => {
-    const handlers = actor.handlers.map((handler) => {
-      const pythonCode = deIndent(handler.pythonCode);
-      return { ...handler, pythonCode };
-    });
-    return { ...actor, handlers };
-  }),
-});
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export const aceControllerMapFromWindow = (window: any): AceControllerMap =>
