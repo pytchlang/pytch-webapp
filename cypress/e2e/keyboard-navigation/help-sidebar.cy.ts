@@ -55,7 +55,7 @@ context("Kbd-nav of help sidebar", () => {
     assertFocus("help-sidebar", [9]);
 
     cy.get(".HelpSidebarSection.category-variables").click();
-    cy.get("details.pytch-method h2 code")
+    cy.get("details.pytch-method .entry-heading code")
       .contains("self.show_variable")
       .parentsUntil("details")
       .eq(-1)

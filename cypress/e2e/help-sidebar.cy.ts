@@ -30,7 +30,7 @@ const assertSectionHeadings = (
   headings: Array<string>
 ) => {
   cy.get(helpSelector)
-    .find("details > summary > h1 > span.content")
+    .find("details > summary > .section-heading > span.content")
     .then((spans) => {
       const gotHeadings = spans.toArray().map((elt) => elt.innerText);
       cy.wrap(gotHeadings).should("deep.equal", headings);
@@ -44,7 +44,7 @@ const assertAllSectionsCollapsed = (
   assertSectionHeadings(helpSelector, headings);
 
   cy.get(helpSelector)
-    .find("details > summary > h1")
+    .find("details > summary > .section-heading")
     .parent()
     .parent()
     .each((dtls) => {
@@ -83,7 +83,7 @@ sidebarTestSpecs.forEach((spec) =>
     ) => {
       assertSectionHeadings(helpContainerSelector, allHeadings);
       getHelpContainer()
-        .find("details > summary > h1")
+        .find("details > summary > .section-heading")
         .parent()
         .parent()
         .each((dtls, idx) => {
@@ -180,7 +180,7 @@ sidebarTestSpecs.forEach((spec) =>
     it("allows help text to be shown", () => {
       openSidebar();
       getHelpContainer().contains("Looks").click();
-      cy.get("summary > h2")
+      cy.get("summary > .entry-heading")
         .contains("self.backdrop_number")
         .parentsUntil(".pytch-method")
         .eq(0)
