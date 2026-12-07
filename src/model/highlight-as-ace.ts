@@ -57,7 +57,7 @@ export function lineAsElement(tokens: Array<AceToken>) {
   return codeElt;
 }
 
-export function lineAsPreElement(tokens: Array<AceToken>) {
+function lineAsPreElement(tokens: Array<AceToken>) {
   let preElt = document.createElement("pre");
   const codeElt = lineAsElement(tokens);
   preElt.appendChild(codeElt);

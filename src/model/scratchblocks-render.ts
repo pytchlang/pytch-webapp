@@ -103,7 +103,7 @@ const joinWords = (words: Array<string>): string =>
 
 /** Plain-text version of the parsed scratchblocks document `sbDoc`,
  * suitable as the accessible name of its rendering. */
-export const speakableTextFromScratchDoc = (sbDoc: SbDocument): string =>
+const speakableTextFromScratchDoc = (sbDoc: SbDocument): string =>
   sbDoc.scripts
     .map((script) => speakableTextFromNode(script, false))
     .join("; ");

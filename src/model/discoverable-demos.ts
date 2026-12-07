@@ -146,7 +146,7 @@ export type IDiscoverableDemos = {
   setRecommendedIndex: Action<IDiscoverableDemos, number>;
 };
 
-export function allDemosIndexUrl(): string {
+function allDemosIndexUrl(): string {
   return demoUrl("index/all-demos.json");
 }
 

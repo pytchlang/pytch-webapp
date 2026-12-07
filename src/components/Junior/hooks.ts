@@ -67,9 +67,6 @@ export function useMappedProgram<R>(
   }, equalityFn);
 }
 
-export const useStructuredProgram = (label: string) =>
-  useMappedProgram(label, (program) => program);
-
 export const activeActorKindSelector = (state: State<IPytchAppModel>) => {
   const program = state.activeProject.project.program;
   const programKind = program.kind;

@@ -29,7 +29,7 @@ export type LinkedFlatTutorial = {
   interactionState: FlatTutorialInteractionState;
 };
 
-export async function flatTutorialContentFromName(
+async function flatTutorialContentFromName(
   name: string
 ): Promise<ITutorialContent> {
   const rawHTML = await tutorialResourceText(`${name}/tutorial.html`);

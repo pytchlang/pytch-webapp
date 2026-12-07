@@ -78,13 +78,6 @@ export async function copyTextToClipboard(text: string) {
   PYTCH_CYPRESS()["latestTextCopied"] = text;
 }
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-export function discardReturnValue<T extends any[], R>(
-  f: (...args: T) => R
-): (...args: T) => void {
-  return (...args: T) => void f(...args);
-}
-
 export const failIfNull = function <T>(
   maybeX: T | null | undefined,
   errorIfNull: string
@@ -136,7 +129,7 @@ export function focusOrBlurElementFun(
   return isInteractable ? (elt) => elt?.focus() : (elt) => elt?.blur();
 }
 
-export const readArrayBuffer = (file: File): Promise<ArrayBuffer> => {
+const readArrayBuffer = (file: File): Promise<ArrayBuffer> => {
   return new Promise((resolve, reject) => {
     const fr = new FileReader();
     fr.onerror = reject;
@@ -153,25 +146,6 @@ export const simpleReadArrayBuffer = async (file: File) => {
   } catch {
     throw new Error("problem reading file");
   }
-};
-
-export const dateAsLocalISO8601 = (date: Date) => {
-  const y = date.getFullYear();
-  const m = date.getMonth() + 1; // Convert to 1-based
-  const d = date.getDate();
-  const H = date.getHours();
-  const M = date.getMinutes();
-  const S = date.getSeconds();
-
-  const sy = y.toString();
-  const sm = m.toString().padStart(2, "0");
-  const sd = d.toString().padStart(2, "0");
-  const sH = H.toString().padStart(2, "0");
-  const sM = M.toString().padStart(2, "0");
-  const sS = S.toString().padStart(2, "0");
-
-  // Avoid colons (forbidden in some filesystems).
-  return `${sy}${sm}${sd}T${sH}${sM}${sS}`;
 };
 
 ////////////////////////////////////////////////////////////////////////
@@ -252,7 +226,7 @@ export async function fetchArrayBuffer(...args: Parameters<typeof fetch>) {
 
 /** Fetch the given resource, throwing an error (which describes the
  * URL and HTTP status) if the response's status is not "ok". */
-export async function fetchOkResponse(...args: Parameters<typeof fetch>) {
+async function fetchOkResponse(...args: Parameters<typeof fetch>) {
   const response = await fetch(...args);
   if (!response.ok) {
     const status = `${response.status} ${response.statusText}`.trim();
@@ -377,7 +351,7 @@ export const range = (
 
 ////////////////////////////////////////////////////////////////////////
 
-export function arraysEq<T>(
+function arraysEq<T>(
   xs: Array<T>,
   ys: Array<T>,
   eltsEq: (x: T, y: T) => boolean
