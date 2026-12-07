@@ -523,6 +523,48 @@ export function assertAccessibleName(
   });
 }
 
+/** Assert that the page's headings form a valid outline: exactly one
+ * H1, and no heading more than one level below the heading before it
+ * (e.g., no H1 then H3).  Headings are `h1`–`h6` elements and elements
+ * with `role="heading"`, in document order, including visually-hidden
+ * ones but not ones which are not rendered at all (e.g., inside a
+ * `display: none` element). */
+export function assertHeadingOutline() {
+  const headingLevel = (elt: Element) => {
+    const ariaLevel = elt.getAttribute("aria-level");
+    if (ariaLevel != null) {
+      return parseInt(ariaLevel);
+    }
+    const match = /^H([1-6])$/.exec(elt.tagName);
+    // A role="heading" element with no aria-level has level 2.
+    return match == null ? 2 : parseInt(match[1]);
+  };
+
+  cy.get("body").should(($body) => {
+    const elts = Array.from(
+      $body[0].querySelectorAll("h1, h2, h3, h4, h5, h6, [role=heading]")
+    ).filter((elt) => elt.getClientRects().length > 0);
+
+    const headings = elts.map((elt) => ({
+      level: headingLevel(elt),
+      text: (elt.textContent ?? "").trim(),
+    }));
+    const outline = headings
+      .map((h) => `${"  ".repeat(h.level - 1)}H${h.level} ${h.text}`)
+      .join("\n");
+
+    const nH1s = headings.filter((h) => h.level === 1).length;
+    expect(nH1s, `number of H1s in outline\n${outline}\n`).to.equal(1);
+
+    let prevLevel = 0;
+    for (const heading of headings) {
+      const label = `level of "${heading.text}" (after H${prevLevel})`;
+      expect(heading.level, label).to.be.at.most(prevLevel + 1);
+      prevLevel = heading.level;
+    }
+  });
+}
+
 /** Return the code of a Pytch program with one sprite, "Interviewer",
  * which asks questions.  Pressing "a" makes it ask "name?" and then
  * print the answer as `name Ben`.  Pressing "b" makes it ask "name?"
