@@ -7,7 +7,11 @@ import { useStoreActions, useStoreState } from "../../store";
 import { useLinkedDemo, useMappedLinkedDemo } from "../Junior/lesson/hooks";
 import { useOpensInNewTabHint } from "../Junior/hooks";
 import classNames from "classnames";
-import { EmptyProps, makeLinksOpenInNewTab } from "../../utils";
+import {
+  EmptyProps,
+  makeLinksOpenInNewTab,
+  shiftedHeadingTagName,
+} from "../../utils";
 import { demoAssetUrl } from "../../model/discoverable-demos";
 import { MaybeSeizeFocus } from "../MaybeSeizeFocus";
 
@@ -115,14 +119,30 @@ const DemoChapterNavigation: React.FC<EmptyProps> = () => {
 const kMarkdownHeadingTags = ["h1", "h2", "h3", "h4", "h5", "h6"] as const;
 type MarkdownHeadingProps = React.ComponentProps<"h1"> & { node?: unknown };
 
-/** Components for `<Markdown>` which give each heading a class naming
- * its level as written in the markdown, e.g., `markdown-h2`. */
+// A chapter's markdown has headings from H2 down, but it is shown
+// under the chapter's H4 heading.
+const kMarkdownHeadingLevelShift = 3;
+
+/** Components for `<Markdown>` which move each heading down by
+ * `kMarkdownHeadingLevelShift` levels (capped at H6), and give it a
+ * class naming its level as written in the markdown, e.g.,
+ * `markdown-h2`. */
 const markdownHeadingComponents: Components = Object.fromEntries(
-  kMarkdownHeadingTags.map((tag) => [
-    tag,
-    ({ node: _node, ...props }: MarkdownHeadingProps) =>
-      React.createElement(tag, { ...props, className: `markdown-${tag}` }),
-  ])
+  kMarkdownHeadingTags.map((tag, idx) => {
+    const writtenLevel = idx + 1;
+    const shownTag = shiftedHeadingTagName(
+      writtenLevel,
+      kMarkdownHeadingLevelShift
+    );
+    return [
+      tag,
+      ({ node: _node, ...props }: MarkdownHeadingProps) =>
+        React.createElement(shownTag, {
+          ...props,
+          className: `markdown-${tag}`,
+        }),
+    ];
+  })
 );
 
 type DemoChapterBodyProps = { markdown: string };
