@@ -115,7 +115,7 @@ context("Kbd-nav of activity bar", () => {
       setup: () => {
         initSpecimenIntercepts();
         cy.visit(kPerMethodLessonUrl);
-        cy.get("div.specimen-name");
+        cy.get(".specimen-name");
       },
       expInitialBookmark: "specimen",
     },
@@ -139,7 +139,7 @@ context("Kbd-nav of activity bar", () => {
       setup: () => {
         initSpecimenIntercepts();
         cy.visit(kFlatLessonUrl);
-        cy.get("div.specimen-name");
+        cy.get(".specimen-name");
       },
       expInitialBookmark: "specimen",
     },
