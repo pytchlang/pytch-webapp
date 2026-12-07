@@ -441,6 +441,8 @@ $progress-node-backgrounds-strip-x-margin: calc(
   .specimen-name {
     color: $pytch-colour-main-yellow;
     font-size: 1.25rem;
+    font-weight: inherit;
+    line-height: inherit;
     margin-left: 1rem;
     margin-right: 1rem;
     margin-bottom: 0.5rem;
