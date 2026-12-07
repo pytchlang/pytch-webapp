@@ -39,7 +39,7 @@ $block-category-backgrounds: (
 
     details summary {
       padding-bottom: 8px;
-      h2 + * {
+      .entry-heading + * {
         margin-left: 32px;
       }
       .help-item-text-signifier {
@@ -53,7 +53,7 @@ $block-category-backgrounds: (
       margin-bottom: 1rem;
     }
 
-    summary h1 {
+    summary .section-heading {
       display: grid;
       grid-template-columns: auto 1fr;
       align-items: stretch;
@@ -85,8 +85,8 @@ $block-category-backgrounds: (
       }
     }
 
-    details summary h2 .accordion-signifier,
-    summary h1 .accordion-signifier {
+    details summary .entry-heading .accordion-signifier,
+    summary .section-heading .accordion-signifier {
       display: grid;
       place-content: center center;
 
@@ -103,12 +103,12 @@ $block-category-backgrounds: (
       }
     }
 
-    summary h1 .accordion-signifier {
+    summary .section-heading .accordion-signifier {
       width: 1.5rem;
       margin: 6px 0px 6px 0.5rem;
     }
 
-    details summary h2 .accordion-signifier-container {
+    details summary .entry-heading .accordion-signifier-container {
       background-color: var(--pytch-help-category-background);
       &:hover {
         background-color: var(--pytch-help-category-hover-background);
@@ -124,8 +124,8 @@ $block-category-backgrounds: (
       }
     }
 
-    details[open] summary h2 .accordion-signifier,
-    &[open] summary h1 .accordion-signifier {
+    details[open] summary .entry-heading .accordion-signifier,
+    &[open] summary .section-heading .accordion-signifier {
       .for-collapsed {
         display: none;
       }
@@ -151,7 +151,7 @@ $block-category-backgrounds: (
       }
     }
 
-    h2 {
+    .entry-heading {
       font-size: 1rem;
       font-weight: bold;
 
@@ -181,7 +181,7 @@ $block-category-backgrounds: (
       background-color: $hover-secondary-bg-color;
     }
 
-    h2 code {
+    .entry-heading code {
       /* Counteract border */
       margin-left: -4px;
       span.meta-var {
@@ -189,7 +189,7 @@ $block-category-backgrounds: (
       }
     }
 
-    h2 code span.meta-var,
+    .entry-heading code span.meta-var,
     .help-text p code {
       font-style: italic;
       color: $pytch-colour-main-blue-darkened;
