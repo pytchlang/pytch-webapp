@@ -379,16 +379,21 @@ const ProgressTrail_PerMethod: React.FC<EmptyProps> = () => {
     const title = chapters[idx].title;
     switch (title.kind) {
       case "html": {
-        let headingElt = title.elt.cloneNode(true) as HTMLElement;
-        headingElt.classList.add("tooltip-title");
-        headingElt.lang = tutorialContent.metadata.language;
-        return headingElt;
+        // Copy the heading's content but not the heading itself; the
+        // tooltip is not a heading.
+        let titleElt = document.createElement("div");
+        titleElt.classList.add("tooltip-title");
+        title.elt.childNodes.forEach((node) => {
+          titleElt.appendChild(node.cloneNode(true));
+        });
+        titleElt.lang = tutorialContent.metadata.language;
+        return titleElt;
       }
       case "i18nKey": {
-        let headingElt = document.createElement("H2");
-        headingElt.classList.add("tooltip-title");
-        headingElt.innerText = t(title.key);
-        return headingElt;
+        let titleElt = document.createElement("div");
+        titleElt.classList.add("tooltip-title");
+        titleElt.innerText = t(title.key);
+        return titleElt;
       }
       default:
         return assertNever(title);
@@ -428,11 +433,11 @@ const ProgressTrail_Flat: React.FC<EmptyProps> = () => {
 
   function cloneChapterTitleElt(idx: number) {
     // Hm; bit of a fudge:
-    let h2Elt = document.createElement("h2");
-    h2Elt.classList.add("tooltip-title");
-    h2Elt.textContent = tutorial.content.chapters[idx].title;
-    h2Elt.lang = tutorial.content.metadata.language;
-    return h2Elt;
+    let titleElt = document.createElement("div");
+    titleElt.classList.add("tooltip-title");
+    titleElt.textContent = tutorial.content.chapters[idx].title;
+    titleElt.lang = tutorial.content.metadata.language;
+    return titleElt;
   }
 
   function canJumpHereFromIndex(_idx: number) {
