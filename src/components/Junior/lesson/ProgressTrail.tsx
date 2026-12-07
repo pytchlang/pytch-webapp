@@ -336,14 +336,14 @@ const GenericProgressTrail: React.FC<GenericProgressTrailProps> = ({
           }}
         />
       </div>
-      <div className="chapter-title">
+      <h3 className="chapter-title">
         {maybeChapterNumberLabel}
         {/* A title from the tutorial content has its "lang" set; one from
             an i18n key has an empty "lang", i.e., the UI language. */}
         <span lang={chapterTitleElt.lang || undefined}>
           {chapterTitleElt.innerText}
         </span>
-      </div>
+      </h3>
     </>
   );
 };
