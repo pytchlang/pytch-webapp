@@ -125,7 +125,7 @@ const SectionContent: React.FC<{ section: Section }> = ({ section }) => {
   return (
     <div className="SectionContent mb-3">
       <Row className="section-heading">
-        <h2>{section.heading}</h2>
+        <h2 className="section-title">{section.heading}</h2>
       </Row>
       <SectionEntriesContent entries={relevantEntries} />
     </div>
