@@ -19,7 +19,7 @@ describe("Zipfile content fingerprints", () => {
       "project-zipfiles"
     );
     const zipPath = joinPath(fixturesDir, "print-things.zip");
-    const zipContent = await readFile(zipPath);
+    const zipContent = new Uint8Array(await readFile(zipPath)).buffer;
     const projectDesc = await projectDescriptor("SOME ZIPFILE", zipContent);
     const gotFingerprint = await StandaloneProjectDescriptorOps.fingerprint(
       projectDesc
