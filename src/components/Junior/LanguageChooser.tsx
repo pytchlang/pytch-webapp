@@ -20,7 +20,7 @@ export const LanguageChooser: React.FC<EmptyProps> = () => {
     <div className="LanguageChooser gfs__help-content">
       <MaybeSeizeFocus target="activity-content" targetRef={activeButtonRef} />
       <Container className="help-text">
-        <h1 className="title">{t("language-chooser.header")}</h1>
+        <h3 className="title">{t("language-chooser.header")}</h3>
         <ListGroup>
           {kLanguagePreferenceOrder.map((lngCode) => {
             const isActive = lngCode === resolvedLanguage;
