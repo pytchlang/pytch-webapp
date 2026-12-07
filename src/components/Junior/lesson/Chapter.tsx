@@ -51,9 +51,9 @@ const LessonTableOfContents: React.FC<{ key: React.Key }> = () => {
 
   return (
     <div className="LessonTableOfContents">
-      <h1 className="title" lang={uiLang}>
+      <h4 className="title" lang={uiLang}>
         {t("chapter.toc-title")}
-      </h1>
+      </h4>
       <ol className="toc-contents">
         {realChapters.map((chapter, idx) => (
           // eslint-disable-next-line @eslint-react/no-array-index-key
