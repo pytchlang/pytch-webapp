@@ -65,6 +65,8 @@ export const IDELayout: React.FC<EmptyProps> = () => {
     return <FullScreenLayout />;
   }
 
+  const windowTitle = `Pytch: ${projectName}`;
+
   const classes = classNames(
     "IDELayout",
     "abs-0000",
@@ -96,7 +98,7 @@ export const IDELayout: React.FC<EmptyProps> = () => {
   return (
     <DivSettingWindowTitle
       className={classes}
-      windowTitle={`Pytch: ${projectName}`}
+      windowTitle={windowTitle}
       data-project-id={projectId}
     >
       <IDESkipLinks />
@@ -107,6 +109,7 @@ export const IDELayout: React.FC<EmptyProps> = () => {
         tabIndex={-1}
         onKeyDown={mainOnKeyDown}
       >
+        <h1 className="visually-hidden">{windowTitle}</h1>
         <ActivityPane />
         <EditorAndOutErr />
         <StageAndActorsOrAssets />
