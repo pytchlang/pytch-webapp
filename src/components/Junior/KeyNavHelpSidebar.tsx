@@ -125,7 +125,7 @@ const SectionContent: React.FC<{ section: Section }> = ({ section }) => {
   return (
     <div className="SectionContent mb-3">
       <Row className="section-heading">
-        <h2>{section.heading}</h2>
+        <h4 className="section-title">{section.heading}</h4>
       </Row>
       <SectionEntriesContent entries={relevantEntries} />
     </div>
@@ -146,7 +146,7 @@ const KeyNavHelpSidebarContent: React.FC<{ content: Content }> = ({
 
   return (
     <Container className="help-text">
-      <h1>{t("key-nav-help.title")}</h1>
+      <h3 className="title">{t("key-nav-help.title")}</h3>
       <p>{t("key-nav-help.intro")}</p>
       {relevantSections.map((section, idx) => (
         // eslint-disable-next-line @eslint-react/no-array-index-key
