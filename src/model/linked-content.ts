@@ -11,7 +11,6 @@ import { State } from "easy-peasy";
 import { IPytchAppModel } from ".";
 import { useStoreState } from "../store";
 import {
-  LinkedContentRef,
   LinkedNoContentRef,
   LinkedSpecimenRef,
   SpecimenContentHash,
@@ -61,33 +60,6 @@ export type LinkedContentKind = LinkedContent["kind"];
 export type LinkedContentOfKind<KindT extends LinkedContent["kind"]> =
   LinkedContent & { kind: KindT };
 
-export function linkedContentIsReferent(
-  ref: LinkedContentRef,
-  content: LinkedContent
-): boolean {
-  switch (ref.kind) {
-    case "none":
-      return content.kind === "none";
-    case "jr-tutorial":
-      return (
-        content.kind === "jr-tutorial" && content.content.slug === ref.name
-      );
-    case "flat-tutorial":
-      return (
-        content.kind === "flat-tutorial" && content.content.slug === ref.name
-      );
-    case "specimen":
-      return (
-        content.kind === "specimen" &&
-        content.lesson.specimenContentHash === ref.specimenContentHash
-      );
-    case "demo":
-      return false;
-    default:
-      return assertNever(ref);
-  }
-}
-
 export async function dereferenceLinkedNoContent(
   _programKind: PytchProgramKind,
   _ref: LinkedNoContentRef
@@ -115,15 +87,6 @@ export async function lessonDescriptorFromRelativePath(
   );
 
   return { specimenContentHash, project };
-}
-
-export async function fetchDemo(slug: string) {
-  let response = await fetch("/data/demos/demos.json");
-  if (!response.ok) {
-    throw new Error(`Could not find demos.json`);
-  }
-  let demos = await response.json();
-  return demos.find((d: { slug: string }) => d.slug === slug);
 }
 
 async function demoDescriptorFromRef(
