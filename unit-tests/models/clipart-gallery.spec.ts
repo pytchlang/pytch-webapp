@@ -28,7 +28,6 @@ const mkItem = (name: string): ClipArtGalleryItem => ({
   name,
   relativeUrl: `./${name}`,
   size: [100, 80],
-  url: `/some/path/to/${name}`,
 });
 
 const mkSingleton = (
