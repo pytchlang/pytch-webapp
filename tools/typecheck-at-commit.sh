@@ -48,6 +48,7 @@ errfile="$outdir/$prefixed_sha1".err
 
     npx tsc --noEmit || true
     ( cd cypress; npx tsc --noEmit || true )
+    ( cd unit-tests; npx tsc --noEmit || true )
     npm run -s lint || true
 ) \
     > "$outfile".1 2> "$errfile".1
