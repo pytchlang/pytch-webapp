@@ -3,7 +3,6 @@ import {
   UuidOps,
   AssetMetaData,
   AssetMetaDataOps,
-  EventDescriptorKindOps,
   EventDescriptor,
   EventDescriptorOps,
   EventHandlerOps,
@@ -128,7 +127,6 @@ describe("Structured programs", () => {
   });
 
   describe("event handlers", () => {
-    const KindOps = EventDescriptorKindOps;
     const DescrOps = EventDescriptorOps;
     const HandlerOps = EventHandlerOps;
 
