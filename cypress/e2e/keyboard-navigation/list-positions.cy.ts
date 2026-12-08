@@ -12,6 +12,7 @@ import {
   assertInIDE,
   jumpToTutorialChapter,
   kExpNMediaLibEntries,
+  getActivityBarTab,
 } from "../utils";
 import {
   assertFocus,
@@ -193,9 +194,7 @@ context("Kbd-nav between lists-of-things", () => {
       label: "activity tab",
       setup: () => {
         cy.pytchJrLesson();
-        cy.get(
-          '.ActivityBarTab button[data-activity-bar-tab="helpsidebar"]'
-        ).click();
+        getActivityBarTab("helpsidebar").click();
         cy.get(".ActivityContent .HelpSidebar");
       },
       assertFocus: () => assertFocus("help-sidebar", [0]),
