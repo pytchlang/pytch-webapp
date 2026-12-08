@@ -10,7 +10,6 @@ import {
 } from "./utils";
 
 const helpContainerSelector = ".ActivityContent > .HelpSidebar";
-const helpToggleSelector = '.tabkey-icon svg[data-icon="circle-question"]';
 
 const withSectionHeadings = (callback: (headings: Array<string>) => void) => {
   cy.readFile("src/data/help-sidebar/by-lang/en.json").then((data) => {

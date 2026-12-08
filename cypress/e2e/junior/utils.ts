@@ -5,7 +5,6 @@ import {
   StructuredProgram,
 } from "../../../src/model/junior/structured-program";
 
-import { IconName } from "@fortawesome/fontawesome-common-types";
 import { AceControllerMap } from "../../../src/skulpt-connection/code-editor";
 import { assertInIDE, launchProjectInListDropdownAction } from "../utils";
 import { Actions } from "easy-peasy";
@@ -310,11 +309,6 @@ export const eventHandlerCodeShouldEqual = (
     });
   });
 };
-
-/** Get (as Cypress subject) the activity-bar tab with the given `icon`.
- * */
-export const getActivityBarTab = (icon: IconName) =>
-  cy.get(`.ActivityBarTab .tabkey-icon svg[data-icon="${icon}"]`);
 
 export const renameProject = (currentNameMatch: string, newName: string) => {
   launchProjectInListDropdownAction(currentNameMatch, "Rename");

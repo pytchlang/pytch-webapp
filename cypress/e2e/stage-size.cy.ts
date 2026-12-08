@@ -15,9 +15,6 @@ context("Stage size in IDE layout", () => {
   const stageWidthShouldEqual = (expWidth: number) =>
     cy.get("#pytch-canvas").should("have.attr", "width", `${expWidth}`);
 
-  const activityTab = (tab: string) =>
-    cy.get(`button[data-activity-bar-tab="${tab}"]`);
-
   const collapseActivityContent = () => {
     clickActivityTab("helpsidebar");
     cy.get(".ActivityContent").should("not.exist");

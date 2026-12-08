@@ -15,8 +15,6 @@ import {
 } from "./discoverable-demos/utils";
 import { ActivityBarTabKey } from "../../src/model/junior/edit-state";
 
-const activityTabSelector = (tab: ActivityBarTabKey) =>
-  `[id="pytch:activity-bar-tab:tab:${tab}"]`;
 const activityTabPanelSelector = (tab: ActivityBarTabKey) =>
   `.ActivityContent-container[id="pytch:activity-bar-tab:tabpanel:${tab}"]`;
 

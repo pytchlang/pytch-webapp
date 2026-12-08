@@ -10,9 +10,6 @@ import {
 } from "../utils";
 import { assertFocus, KeyOrShortcut, kShiftTab, realPress } from "./utils";
 
-const getTabButton = (tabKey: ActivityBarTabKey) =>
-  cy.get(`button[data-activity-bar-tab="${tabKey}"]`);
-
 context("Kbd-nav of activity bar", () => {
   it("can focus tabs and activate content", () => {
     cy.pytchProjectFollowingTutorial();
