@@ -313,6 +313,15 @@ export function makeLinksOpenInNewTab(
   });
 }
 
+/** Return the tag name, e.g., `"h4"`, of the heading `levelShift`
+ * levels below an H`level` heading, capped at `h6`. */
+export function shiftedHeadingTagName(
+  level: number,
+  levelShift: number
+): string {
+  return `h${Math.min(6, level + levelShift)}`;
+}
+
 ////////////////////////////////////////////////////////////////////////
 
 export function isDivOfClass(
