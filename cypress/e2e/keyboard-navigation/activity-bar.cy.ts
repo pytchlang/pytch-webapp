@@ -6,6 +6,7 @@ import {
   kFlatLessonUrl,
   kPerMethodLessonUrl,
   getActivityBarTab,
+  clickActivityTab,
 } from "../utils";
 import { assertFocus, KeyOrShortcut, kShiftTab, realPress } from "./utils";
 
@@ -16,23 +17,23 @@ context("Kbd-nav of activity bar", () => {
   it("can focus tabs and activate content", () => {
     cy.pytchProjectFollowingTutorial();
 
-    getActivityBarTab("helpsidebar").click();
+    clickActivityTab("helpsidebar");
     cy.get(".ActivityContent .HelpSidebar");
     assertFocus("help-sidebar", [0]);
     realPress(kShiftTab);
     getActivityBarTab("helpsidebar").should("have.focus");
 
-    getActivityBarTab("tutorial").click();
+    clickActivityTab("tutorial");
     cy.get(".ActivityContent .Junior-LessonContent");
     assertFocus("tutorial-content");
     realPress(kShiftTab, 2);
     getActivityBarTab("tutorial").should("have.focus");
 
-    getActivityBarTab("tutorial").click();
+    clickActivityTab("tutorial");
     cy.get(".ActivityContent").should("not.exist");
     getActivityBarTab("tutorial").should("have.focus");
 
-    getActivityBarTab("helpsidebar").click();
+    clickActivityTab("helpsidebar");
     assertFocus("help-sidebar", [0]);
     realPress(kShiftTab);
     getActivityBarTab("helpsidebar").should("have.focus");
@@ -236,9 +237,9 @@ context("Kbd-nav of activity bar", () => {
     focusOnSelectSpecs.forEach((spec) => {
       it(spec.tab, () => {
         spec.setup();
-        getActivityBarTab(spec.tab).click();
+        clickActivityTab(spec.tab);
         if (spec.clickTwice ?? false) {
-          getActivityBarTab(spec.tab).click();
+          clickActivityTab(spec.tab);
         }
         spec.assertFocus();
       });

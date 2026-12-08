@@ -1,5 +1,5 @@
 import { PytchProgramKind } from "../../src/model/pytch-program-types";
-import { assertInIDE, getActivityBarTab } from "./utils";
+import { assertInIDE, clickActivityTab } from "./utils";
 
 context("Internationalisation", () => {
   it("language choice on front page", () => {
@@ -44,7 +44,7 @@ context("Internationalisation", () => {
       cy.pytchTryUploadZipfiles([spec.projectZipfileFixture]);
       assertInIDE(spec.programKind);
 
-      getActivityBarTab("i18n").click();
+      clickActivityTab("i18n");
 
       const langSpecs = [
         { code: "en", textMatch: "Anything your program prints" },

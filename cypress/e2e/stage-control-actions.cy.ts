@@ -5,7 +5,7 @@ import {
   assertCopiedText,
   setStageWidthViaViewport,
   withDownloadedZipfile,
-  getActivityBarTab,
+  clickActivityTab,
 } from "./utils";
 
 context("Stage control actions", () => {
@@ -209,9 +209,9 @@ context("Coordinate chooser bar layout", () => {
   });
 
   const chooseLanguage = (code: string) => {
-    getActivityBarTab("i18n").click();
+    clickActivityTab("i18n");
     cy.get(`.LanguageChooser button[data-language-code="${code}"]`).click();
-    getActivityBarTab("i18n").click();
+    clickActivityTab("i18n");
   };
 
   // Whether on one line or two, the coordinates and hint must lie

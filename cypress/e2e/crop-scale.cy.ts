@@ -19,7 +19,7 @@ import {
   selectSprite,
   settleModalDialog,
 } from "./junior/utils";
-import { getActivityBarTab } from "./utils";
+import { clickActivityTab } from "./utils";
 
 // The bulk of this file is the description of what we expect to see as
 // we work with the test image.
@@ -330,7 +330,7 @@ context("Crop and scale (per-method)", () => {
     cy.pytchTryUploadZipfiles(["per-method-crop-test.zip"]);
 
     // Ensure the stage is its default width:
-    getActivityBarTab("helpsidebar").click();
+    clickActivityTab("helpsidebar");
     cy.get(".ActivityContent-container").should("not.exist");
 
     cy.pytchGreenFlag();

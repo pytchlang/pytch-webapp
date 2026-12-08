@@ -1,10 +1,6 @@
 import { DiffViewKind, PrettyPrintedLine } from "../../../src/model/code-diff";
 import { LinkedJrTutorialRef } from "../../../src/model/junior/jr-tutorial";
-import {
-  assertInIDE,
-  withDownloadedZipfile,
-  getActivityBarTab,
-} from "../utils";
+import { assertInIDE, withDownloadedZipfile, clickActivityTab } from "../utils";
 import {
   assertActorNames,
   assertJrTutChapterNumber,
@@ -318,22 +314,22 @@ context("Navigation of per-method lesson", () => {
     for (let i = 0; i !== 3; ++i) advanceToNextChapter(i);
     assertLessonVisible();
 
-    getActivityBarTab("lesson").click();
+    clickActivityTab("lesson");
     assertNoActivityContent();
 
-    getActivityBarTab("helpsidebar").click();
+    clickActivityTab("helpsidebar");
     assertNoLesson();
     assertHelpVisible();
 
-    getActivityBarTab("lesson").click();
+    clickActivityTab("lesson");
     assertJrTutChapterNumber(3);
     assertNoHelp();
 
-    getActivityBarTab("helpsidebar").click();
+    clickActivityTab("helpsidebar");
     assertNoLesson();
     assertHelpVisible();
 
-    getActivityBarTab("helpsidebar").click();
+    clickActivityTab("helpsidebar");
     assertNoActivityContent();
   });
 });

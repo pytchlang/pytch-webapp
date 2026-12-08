@@ -367,6 +367,13 @@ export function assertInIDE(programKind: PytchProgramKind) {
 export const getActivityBarTab = (tab: ActivityBarTabKey) =>
   cy.get(`button[data-activity-bar-tab="${tab}"]`);
 
+/** Click the activity-bar tab with the given key.  This expands that
+ * tab's activity content if it is collapsed or showing another tab's
+ * content, but collapses it if it is already showing that tab's. */
+export function clickActivityTab(tab: ActivityBarTabKey) {
+  getActivityBarTab(tab).click();
+}
+
 /** Assuming that the webapp is in the IDE for a project which is
  * tracking (or linked to) a tutorial, use the progress trail to jump to
  * the chapter at the given `chapterIndex`. */

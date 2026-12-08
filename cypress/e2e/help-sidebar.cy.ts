@@ -6,6 +6,7 @@ import {
   clearBrowserCache,
   interceptGetAsNotFound,
   getActivityBarTab,
+  clickActivityTab,
 } from "./utils";
 
 const helpContainerSelector = ".ActivityContent > .HelpSidebar";
@@ -100,13 +101,13 @@ sidebarTestSpecs.forEach((spec) =>
 
     const openSidebar = () => {
       getHelpContainer().should("not.exist");
-      getActivityBarTab("helpsidebar").click();
+      clickActivityTab("helpsidebar");
       getHelpContainer().should("be.visible");
     };
 
     const closeSidebar = () => {
       getHelpContainer().should("be.visible");
-      getActivityBarTab("helpsidebar").click();
+      clickActivityTab("helpsidebar");
       getHelpContainer().should("not.exist");
     };
 
@@ -283,7 +284,7 @@ context("Key-nav help sidebar", () => {
   });
 
   it("message for failure", () => {
-    getActivityBarTab("keynavhelp").click();
+    clickActivityTab("keynavhelp");
     cy.get(".KeyNavHelpSidebar").contains("Sorry");
     cy.get(".KeyNavHelpSidebar").contains("keyboard navigation");
     cy.get(".KeyNavHelpSidebar .ErrorFetchingSomething").should("have.focus");
@@ -301,7 +302,7 @@ context("Key-nav help sidebar (slow load)", () => {
     clearBrowserCache();
     cy.intercept("GET", "**/keyboard-shortcuts.json", () => gate);
 
-    getActivityBarTab("keynavhelp").click();
+    clickActivityTab("keynavhelp");
     cy.get(".KeyNavHelpSidebar .spinner-border");
     cy.get(".KeyNavHelpSidebar .help-text").should("not.exist");
     getActivityBarTab("keynavhelp").should("have.focus");
@@ -327,9 +328,9 @@ context("Help sidebar load failure", () => {
 
   it("sends focus to error message", () => {
     cy.get(helpContainerSelector).contains("Sorry");
-    getActivityBarTab("helpsidebar").click();
+    clickActivityTab("helpsidebar");
     cy.get(helpContainerSelector).should("not.exist");
-    getActivityBarTab("helpsidebar").click();
+    clickActivityTab("helpsidebar");
     cy.get(`${helpContainerSelector} .ErrorFetchingSomething`).should(
       "have.focus"
     );

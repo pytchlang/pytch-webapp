@@ -9,7 +9,7 @@ import {
   selectStage,
   toggleInfoPanelVisibility,
 } from "./utils";
-import { getActivityBarTab } from "../utils";
+import { clickActivityTab } from "../utils";
 
 context("Basic use of per-method IDE", () => {
   before(() => {
@@ -64,12 +64,12 @@ context("Basic use of per-method IDE", () => {
 
     cy.get(".HelpSidebarSection.category-sound").should("be.visible");
 
-    getActivityBarTab("helpsidebar").click();
+    clickActivityTab("helpsidebar");
 
     cy.get(".ActivityContent-container").should("not.exist");
     cy.get(".HelpSidebarSection.category-sound").should("not.exist");
 
-    getActivityBarTab("helpsidebar").click();
+    clickActivityTab("helpsidebar");
     cy.get(".ActivityContent-container").should("be.visible");
     cy.get(".HelpSidebarSection.category-sound").should("be.visible");
   });
