@@ -89,7 +89,7 @@ context("Upload project from zipfile", () => {
     //
     // ${GIT_ROOT}/cypress/fixtures/project-zipfiles/make.sh
     //
-    cy.get("span.chapter-number").should("have.text", "3 —");
+    cy.get("span.chapter-number").should("have.text", "3 — ");
     cy.get('.LearnerTask[data-task-index="10"][data-task-kind="current"]');
   });
 

@@ -229,7 +229,7 @@ export const DemoChapter = () => {
               <div className={"d-flex flex-row"}>
                 <div className={"w-100"}>
                   {headings.length > 1 ? (
-                    <span className={"me-1"}>{activeChapter + 1}.</span>
+                    <span>{activeChapter + 1}. </span>
                   ) : undefined}
                   <span>
                     <Markdown

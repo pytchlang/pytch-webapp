@@ -736,5 +736,5 @@ export function assertJrTutChapterNumber(expChapterNumber: number) {
 
   cy.get("@title")
     .find(".chapter-number")
-    .should("have.text", `${expChapterNumber} —`);
+    .should("have.text", `${expChapterNumber} — `);
 }
