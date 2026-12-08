@@ -90,8 +90,16 @@ const AccordionTextSignifier: React.FC<EmptyProps> = () => {
   );
 };
 
+/** The Scratch block of a help entry, draggable into the code if it is
+ * a hat block in the per-method editor.  If `hiddenFromAT`, assistive
+ * technology does not see the block, e.g., because the entry gives its
+ * text another way. */
 const ScratchBlockMaybeDraggable: React.FC<
-  IScratchAndPython & { workContext: DevWorkContext; id?: string }
+  IScratchAndPython & {
+    workContext: DevWorkContext;
+    id?: string;
+    hiddenFromAT?: boolean;
+  }
 > = (props) => {
   const scratchRef = React.useRef<HTMLDivElement>(null);
 
@@ -122,7 +130,11 @@ const ScratchBlockMaybeDraggable: React.FC<
   const mDragRef = draggableHatBlock ? dragRef : undefined;
 
   return (
-    <div className={dragDivClasses} ref={mDragRef}>
+    <div
+      className={dragDivClasses}
+      ref={mDragRef}
+      aria-hidden={props.hiddenFromAT || undefined}
+    >
       <div className="scratch-block-wrapper" id={props.id} ref={scratchRef} />
     </div>
   );
