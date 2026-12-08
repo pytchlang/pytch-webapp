@@ -1,4 +1,4 @@
-import React, { useEffect, useId } from "react";
+import React, { useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import {
@@ -97,7 +97,6 @@ const AccordionTextSignifier: React.FC<EmptyProps> = () => {
 const ScratchBlockMaybeDraggable: React.FC<
   IScratchAndPython & {
     workContext: DevWorkContext;
-    id?: string;
     hiddenFromAT?: boolean;
   }
 > = (props) => {
@@ -135,7 +134,7 @@ const ScratchBlockMaybeDraggable: React.FC<
       ref={mDragRef}
       aria-hidden={props.hiddenFromAT || undefined}
     >
-      <div className="scratch-block-wrapper" id={props.id} ref={scratchRef} />
+      <div className="scratch-block-wrapper" ref={scratchRef} />
     </div>
   );
 };
@@ -173,18 +172,14 @@ const HelpText: React.FC<{ help: ElementArray }> = (props) => {
   );
 };
 
-type HelpNodeSummaryProps = React.PropsWithChildren<{ labelledBy?: string }>;
-const HelpNodeSummary: React.FC<HelpNodeSummaryProps> = ({
-  labelledBy,
-  children,
-}) => {
+type HelpNodeSummaryProps = React.PropsWithChildren;
+const HelpNodeSummary: React.FC<HelpNodeSummaryProps> = ({ children }) => {
   const focusContext = useFocusContext();
   return (
     <summary
       className={kFocusGroupItemClassName}
       tabIndex={-1}
       onClick={focusContext.onGroupItemClick}
-      aria-labelledby={labelledBy}
     >
       {children}
     </summary>
@@ -216,8 +211,6 @@ const BlockElement: React.FC<
   BlockElementDescriptor & { workContext: DevWorkContext }
 > = (props) => {
   const helpElements = helpElementsFromProps(props);
-  const headingId = useId();
-  const scratchId = useId();
 
   // This is a bit of a fudge but does the job.
   const hideDecorator =
@@ -229,7 +222,7 @@ const BlockElement: React.FC<
   // shown just below.  Hide the block itself from assistive technology,
   // so its text is not given twice.
   const mHeader = (
-    <h4 className="entry-heading has-python" id={headingId}>
+    <h4 className="entry-heading has-python">
       <AccordionAngleSignifier wrap />
       {hideDecorator ? (
         <span className="visually-hidden">
@@ -251,7 +244,6 @@ const BlockElement: React.FC<
           workContext={props.workContext}
           eventDescriptor={props.eventDescriptor}
           scratch={props.scratch}
-          id={scratchId}
           hiddenFromAT={hideDecorator}
         />
         <AccordionTextSignifier />
