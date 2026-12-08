@@ -7,6 +7,7 @@ import {
 import { SkipLinkFocusTarget } from "../../../src/model/junior/global-steer-focus";
 import { keyInLayoutLocator } from "../../../src/model/junior/keyboard-layout";
 import { assertNever } from "../../../src/utils";
+import { getActivityBarTab } from "../utils";
 
 export type KeyOrShortcut = Parameters<typeof cy.realPress>[0];
 
@@ -37,7 +38,7 @@ export function activateFlatAsset(assetIdx: number): void {
 ////////////////////////////////////////////////////////////////////////
 
 export function activateActivityViaTab(tab: ActivityBarTabKey) {
-  cy.get(`button[data-activity-bar-tab="${tab}"]`).click();
+  getActivityBarTab(tab).click();
 }
 
 ////////////////////////////////////////////////////////////////////////
