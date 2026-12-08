@@ -1,4 +1,4 @@
-import React, { useEffect, useId } from "react";
+import React, { useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import {
@@ -90,8 +90,15 @@ const AccordionTextSignifier: React.FC<EmptyProps> = () => {
   );
 };
 
+/** The Scratch block of a help entry, draggable into the code if it is
+ * a hat block in the per-method editor.  If `hiddenFromAT`, assistive
+ * technology does not see the block, e.g., because the entry gives its
+ * text another way. */
 const ScratchBlockMaybeDraggable: React.FC<
-  IScratchAndPython & { workContext: DevWorkContext; id?: string }
+  IScratchAndPython & {
+    workContext: DevWorkContext;
+    hiddenFromAT?: boolean;
+  }
 > = (props) => {
   const scratchRef = React.useRef<HTMLDivElement>(null);
 
@@ -122,8 +129,12 @@ const ScratchBlockMaybeDraggable: React.FC<
   const mDragRef = draggableHatBlock ? dragRef : undefined;
 
   return (
-    <div className={dragDivClasses} ref={mDragRef}>
-      <div className="scratch-block-wrapper" id={props.id} ref={scratchRef} />
+    <div
+      className={dragDivClasses}
+      ref={mDragRef}
+      aria-hidden={props.hiddenFromAT || undefined}
+    >
+      <div className="scratch-block-wrapper" ref={scratchRef} />
     </div>
   );
 };
@@ -161,18 +172,14 @@ const HelpText: React.FC<{ help: ElementArray }> = (props) => {
   );
 };
 
-type HelpNodeSummaryProps = React.PropsWithChildren<{ labelledBy?: string }>;
-const HelpNodeSummary: React.FC<HelpNodeSummaryProps> = ({
-  labelledBy,
-  children,
-}) => {
+type HelpNodeSummaryProps = React.PropsWithChildren;
+const HelpNodeSummary: React.FC<HelpNodeSummaryProps> = ({ children }) => {
   const focusContext = useFocusContext();
   return (
     <summary
       className={kFocusGroupItemClassName}
       tabIndex={-1}
       onClick={focusContext.onGroupItemClick}
-      aria-labelledby={labelledBy}
     >
       {children}
     </summary>
@@ -204,18 +211,24 @@ const BlockElement: React.FC<
   BlockElementDescriptor & { workContext: DevWorkContext }
 > = (props) => {
   const helpElements = helpElementsFromProps(props);
-  const headingId = useId();
-  const scratchId = useId();
 
   // This is a bit of a fudge but does the job.
   const hideDecorator =
     props.workContext.programKind === "per-method" &&
     props.python.startsWith("@pytch.when");
 
+  // With no Python shown, the heading would be empty.  Give it the
+  // Scratch block's text instead, hidden visually because the block is
+  // shown just below.  Hide the block itself from assistive technology,
+  // so its text is not given twice.
   const mHeader = (
-    <h4 className="entry-heading has-python" id={headingId}>
+    <h4 className="entry-heading has-python">
       <AccordionAngleSignifier wrap />
-      {!hideDecorator && (
+      {hideDecorator ? (
+        <span className="visually-hidden">
+          {props.scratch.getAttribute("aria-label")}
+        </span>
+      ) : (
         <code onClick={(ev) => ev.preventDefault()}>
           <RichPythonCode richPython={props.richPython} />
         </code>
@@ -223,18 +236,15 @@ const BlockElement: React.FC<
     </h4>
   );
 
-  // Name the summary explicitly.  When computing a name from content,
-  // Chrome skips a draggable element, so a draggable hat block would
-  // otherwise be left out.
   return (
     <details className="pytch-method">
-      <HelpNodeSummary labelledBy={`${headingId} ${scratchId}`}>
+      <HelpNodeSummary>
         {mHeader}
         <ScratchBlockMaybeDraggable
           workContext={props.workContext}
           eventDescriptor={props.eventDescriptor}
           scratch={props.scratch}
-          id={scratchId}
+          hiddenFromAT={hideDecorator}
         />
         <AccordionTextSignifier />
       </HelpNodeSummary>
