@@ -1,5 +1,9 @@
 import { selectActorAspect, selectSprite, selectStage } from "../junior/utils";
-import { assertInIDE, initSpecimenInterceptAndUpload } from "../utils";
+import {
+  assertInIDE,
+  initSpecimenInterceptAndUpload,
+  getActivityBarTab,
+} from "../utils";
 import {
   activateFlatAsset,
   assertFocus,
@@ -22,7 +26,7 @@ context("Global focus steering shortcuts", () => {
       initSpecimenInterceptAndUpload("v4-flat-linked-to-specimen.zip");
       assertInIDE("flat");
 
-      cy.get('button[data-activity-bar-tab="helpsidebar"]').click();
+      getActivityBarTab("helpsidebar").click();
       assertFocus("help-sidebar", [0]);
       realPress(kShiftTab);
       realPress("ArrowDown");
@@ -52,9 +56,7 @@ context("Global focus steering shortcuts", () => {
       invokeFocusShortcut("h");
       assertFocus("tutorial-content");
 
-      cy.get('button[data-activity-bar-tab="helpsidebar"]')
-        .as("helpButton")
-        .click();
+      getActivityBarTab("helpsidebar").click();
 
       invokeFocusShortcut("h");
       assertFocus("help-sidebar", [0]);
@@ -70,7 +72,7 @@ context("Global focus steering shortcuts", () => {
       invokeFocusShortcut("h");
       assertFocus("help-sidebar", [3, 2]);
 
-      cy.get("@helpButton").click();
+      getActivityBarTab("helpsidebar").click();
       invokeFocusShortcut("c");
       assertFocus("flat-code-editor");
       realPress("Escape");
@@ -103,7 +105,7 @@ context("Global focus steering shortcuts", () => {
       selectStage();
       assertFocus("actor-card", 0);
 
-      cy.get('button[data-activity-bar-tab="helpsidebar"]').click();
+      getActivityBarTab("helpsidebar").click();
       assertFocus("help-sidebar", [0]);
       realPress(kShiftTab);
       realPress("ArrowDown");
@@ -167,9 +169,7 @@ context("Global focus steering shortcuts", () => {
       invokeFocusShortcut("s");
       assertFocus("actor-card", 1);
 
-      cy.get('button[data-activity-bar-tab="helpsidebar"]')
-        .as("helpButton")
-        .click();
+      getActivityBarTab("helpsidebar").click();
 
       invokeFocusShortcut("h");
       assertFocus("help-sidebar", [0]);
@@ -185,7 +185,7 @@ context("Global focus steering shortcuts", () => {
       invokeFocusShortcut("h");
       assertFocus("help-sidebar", [3, 2]);
 
-      cy.get("@helpButton").click();
+      getActivityBarTab("helpsidebar").click();
       invokeFocusShortcut("c");
       assertFocus("add-script-button");
       invokeFocusShortcut("h");
