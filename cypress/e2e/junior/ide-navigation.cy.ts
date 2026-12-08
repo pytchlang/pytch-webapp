@@ -3,13 +3,13 @@ import {
   assertActorSelected,
   assertAspectTabLabels,
   assertInfoPanelState,
-  getActivityBarTab,
   selectActorAspect,
   selectInfoPane,
   selectSprite,
   selectStage,
   toggleInfoPanelVisibility,
 } from "./utils";
+import { getActivityBarTab } from "../utils";
 
 context("Basic use of per-method IDE", () => {
   before(() => {
@@ -64,12 +64,12 @@ context("Basic use of per-method IDE", () => {
 
     cy.get(".HelpSidebarSection.category-sound").should("be.visible");
 
-    getActivityBarTab("circle-question").click();
+    getActivityBarTab("helpsidebar").click();
 
     cy.get(".ActivityContent-container").should("not.exist");
     cy.get(".HelpSidebarSection.category-sound").should("not.exist");
 
-    getActivityBarTab("circle-question").click();
+    getActivityBarTab("helpsidebar").click();
     cy.get(".ActivityContent-container").should("be.visible");
     cy.get(".HelpSidebarSection.category-sound").should("be.visible");
   });
