@@ -240,11 +240,9 @@ sidebarTestSpecs.forEach((spec) =>
         "play sound splash until done",
         "self.play_sound_until_done(sound) Scratch: play sound splash until done"
       );
-      // In the per-method editor, the hat block is draggable, and the
-      // Python decorator is not shown.  Recent Chrome (but not the
-      // older Chromium in Cypress's Electron) leaves draggable content
-      // out of a name computed from content, so only in Chrome does
-      // this check that the summary is named explicitly.
+      // In the per-method editor, the Python decorator is not shown.
+      // Instead, the heading holds the Scratch block's text, and the
+      // block itself is hidden from assistive technology.
       const expGreenFlagPython =
         spec.label === "flat" ? "@pytch.when_green_flag_clicked " : "";
       assertEntryNamed(
@@ -252,6 +250,22 @@ sidebarTestSpecs.forEach((spec) =>
         "when green flag clicked",
         `${expGreenFlagPython}Scratch: when green flag clicked`
       );
+      closeSidebar();
+    });
+
+    it("gives every help entry heading text", () => {
+      const sectionSummaries = () =>
+        getHelpContainer().find(".HelpSidebarSection > summary");
+
+      openSidebar();
+      sectionSummaries().click({ multiple: true });
+      getHelpContainer()
+        .find("h4.entry-heading")
+        .should("have.length.greaterThan", 0)
+        .each(($heading) => {
+          expect($heading.text().trim(), "entry heading text").not.to.equal("");
+        });
+      sectionSummaries().click({ multiple: true });
       closeSidebar();
     });
   })
