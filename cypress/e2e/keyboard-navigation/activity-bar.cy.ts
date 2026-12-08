@@ -5,6 +5,7 @@ import {
   initSpecimenIntercepts,
   kFlatLessonUrl,
   kPerMethodLessonUrl,
+  getActivityBarTab,
 } from "../utils";
 import { assertFocus, KeyOrShortcut, kShiftTab, realPress } from "./utils";
 
@@ -15,28 +16,26 @@ context("Kbd-nav of activity bar", () => {
   it("can focus tabs and activate content", () => {
     cy.pytchProjectFollowingTutorial();
 
-    getTabButton("helpsidebar").as("helpButton");
-    getTabButton("tutorial").as("tutorialButton");
-    cy.get("@helpButton").click();
+    getActivityBarTab("helpsidebar").click();
     cy.get(".ActivityContent .HelpSidebar");
     assertFocus("help-sidebar", [0]);
     realPress(kShiftTab);
-    cy.get("@helpButton").should("have.focus");
+    getActivityBarTab("helpsidebar").should("have.focus");
 
-    cy.get("@tutorialButton").click();
+    getActivityBarTab("tutorial").click();
     cy.get(".ActivityContent .Junior-LessonContent");
     assertFocus("tutorial-content");
     realPress(kShiftTab, 2);
-    cy.get("@tutorialButton").should("have.focus");
+    getActivityBarTab("tutorial").should("have.focus");
 
-    cy.get("@tutorialButton").click();
+    getActivityBarTab("tutorial").click();
     cy.get(".ActivityContent").should("not.exist");
-    cy.get("@tutorialButton").should("have.focus");
+    getActivityBarTab("tutorial").should("have.focus");
 
-    cy.get("@helpButton").click();
+    getActivityBarTab("helpsidebar").click();
     assertFocus("help-sidebar", [0]);
     realPress(kShiftTab);
-    cy.get("@helpButton").should("have.focus");
+    getActivityBarTab("helpsidebar").should("have.focus");
 
     function assertFocusAfterKey(key: KeyOrShortcut, tab: ActivityBarTabKey) {
       realPress(key);
@@ -237,9 +236,9 @@ context("Kbd-nav of activity bar", () => {
     focusOnSelectSpecs.forEach((spec) => {
       it(spec.tab, () => {
         spec.setup();
-        getTabButton(spec.tab).click();
+        getActivityBarTab(spec.tab).click();
         if (spec.clickTwice ?? false) {
-          getTabButton(spec.tab).click();
+          getActivityBarTab(spec.tab).click();
         }
         spec.assertFocus();
       });
