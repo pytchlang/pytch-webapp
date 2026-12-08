@@ -6,6 +6,7 @@ import {
   jumpToTutorialChapter,
   kFlatLessonUrl,
   kPerMethodLessonUrl,
+  getActivityBarTab,
 } from "./utils";
 import {
   clickDemoCardTitle,
@@ -24,7 +25,7 @@ const activityTabPanelSelector = (tab: ActivityBarTabKey) =>
 const showActivityTab = (tab: ActivityBarTabKey) => {
   cy.get("body").then(($body) => {
     if ($body.find(activityTabPanelSelector(tab)).length === 0) {
-      cy.get(activityTabSelector(tab)).click();
+      getActivityBarTab(tab).click();
     }
   });
   cy.get(activityTabPanelSelector(tab)).should("be.visible");
@@ -32,7 +33,7 @@ const showActivityTab = (tab: ActivityBarTabKey) => {
 
 const hideActivityTab = (tab: ActivityBarTabKey) => {
   cy.get(activityTabPanelSelector(tab)).should("be.visible");
-  cy.get(activityTabSelector(tab)).click();
+  getActivityBarTab(tab).click();
   cy.get(".ActivityContent-container").should("not.exist");
 };
 
