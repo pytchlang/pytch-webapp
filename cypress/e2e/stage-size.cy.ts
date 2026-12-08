@@ -4,6 +4,7 @@ import {
   kStageWithControlsPadding,
   setStageWidthViaViewport,
   viewportWidthForStageWidth,
+  getActivityBarTab,
 } from "./utils";
 
 context("Stage size in IDE layout", () => {
@@ -18,7 +19,7 @@ context("Stage size in IDE layout", () => {
     cy.get(`button[data-activity-bar-tab="${tab}"]`);
 
   const collapseActivityContent = () => {
-    activityTab("helpsidebar").click();
+    getActivityBarTab("helpsidebar").click();
     cy.get(".ActivityContent").should("not.exist");
   };
 
@@ -54,11 +55,11 @@ context("Stage size in IDE layout", () => {
     collapseActivityContent();
     stageWidthShouldEqual(kMaxIDEStageWidth);
 
-    activityTab("keynavhelp").click();
+    getActivityBarTab("keynavhelp").click();
     cy.get(".KeyNavHelpSidebar");
     stageWidthShouldEqual(midStageWidth);
 
-    activityTab("i18n").click();
+    getActivityBarTab("i18n").click();
     cy.get(".LanguageChooser");
     stageWidthShouldEqual(midStageWidth);
   });
