@@ -4,6 +4,7 @@ import {
   kStageWithControlsPadding,
   setStageWidthViaViewport,
   viewportWidthForStageWidth,
+  clickActivityTab,
 } from "./utils";
 
 context("Stage size in IDE layout", () => {
@@ -14,11 +15,8 @@ context("Stage size in IDE layout", () => {
   const stageWidthShouldEqual = (expWidth: number) =>
     cy.get("#pytch-canvas").should("have.attr", "width", `${expWidth}`);
 
-  const activityTab = (tab: string) =>
-    cy.get(`button[data-activity-bar-tab="${tab}"]`);
-
   const collapseActivityContent = () => {
-    activityTab("helpsidebar").click();
+    clickActivityTab("helpsidebar");
     cy.get(".ActivityContent").should("not.exist");
   };
 
@@ -54,11 +52,11 @@ context("Stage size in IDE layout", () => {
     collapseActivityContent();
     stageWidthShouldEqual(kMaxIDEStageWidth);
 
-    activityTab("keynavhelp").click();
+    clickActivityTab("keynavhelp");
     cy.get(".KeyNavHelpSidebar");
     stageWidthShouldEqual(midStageWidth);
 
-    activityTab("i18n").click();
+    clickActivityTab("i18n");
     cy.get(".LanguageChooser");
     stageWidthShouldEqual(midStageWidth);
   });

@@ -2,6 +2,7 @@ import JSZip from "jszip";
 import { PytchProgramKind } from "../../src/model/pytch-program-types";
 import { assertNever, promiseAndResolve } from "../../src/utils";
 import * as layout from "../../src/layout-constants";
+import { ActivityBarTabKey } from "../../src/model/junior/edit-state";
 
 export const kExpNTutorials = 19;
 export const kExpNMediaLibEntries = 56;
@@ -359,6 +360,18 @@ export function assertInIDE(programKind: PytchProgramKind) {
     default:
       assertNever(programKind);
   }
+}
+
+/** Get (as Cypress subject) the button of the activity-bar tab with
+ * the given key. */
+export const getActivityBarTab = (tab: ActivityBarTabKey) =>
+  cy.get(`button[data-activity-bar-tab="${tab}"]`);
+
+/** Click the activity-bar tab with the given key.  This expands that
+ * tab's activity content if it is collapsed or showing another tab's
+ * content, but collapses it if it is already showing that tab's. */
+export function clickActivityTab(tab: ActivityBarTabKey) {
+  getActivityBarTab(tab).click();
 }
 
 /** Assuming that the webapp is in the IDE for a project which is

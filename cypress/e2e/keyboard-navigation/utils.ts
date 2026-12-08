@@ -36,12 +36,6 @@ export function activateFlatAsset(assetIdx: number): void {
 
 ////////////////////////////////////////////////////////////////////////
 
-export function activateActivityViaTab(tab: ActivityBarTabKey) {
-  cy.get(`button[data-activity-bar-tab="${tab}"]`).click();
-}
-
-////////////////////////////////////////////////////////////////////////
-
 export function activateHatBlockOption(optionIdx: number): void {
   cy.get(".EventKindOption").eq(optionIdx).click();
 }

@@ -6,32 +6,32 @@ import {
   jumpToTutorialChapter,
   kFlatLessonUrl,
   kPerMethodLessonUrl,
+  clickActivityTab,
 } from "./utils";
 import {
   clickDemoCardTitle,
   kStructuredDemo,
   resetAndVisitDemosPage,
 } from "./discoverable-demos/utils";
+import { ActivityBarTabKey } from "../../src/model/junior/edit-state";
 
-const activityTabSelector = (tab: string) =>
-  `[id="pytch:activity-bar-tab:tab:${tab}"]`;
-const activityTabPanelSelector = (tab: string) =>
+const activityTabPanelSelector = (tab: ActivityBarTabKey) =>
   `.ActivityContent-container[id="pytch:activity-bar-tab:tabpanel:${tab}"]`;
 
 /** Make the activity content show the given `tab`, whether or not it is
  * already showing it. */
-const showActivityTab = (tab: string) => {
+const showActivityTab = (tab: ActivityBarTabKey) => {
   cy.get("body").then(($body) => {
     if ($body.find(activityTabPanelSelector(tab)).length === 0) {
-      cy.get(activityTabSelector(tab)).click();
+      clickActivityTab(tab);
     }
   });
   cy.get(activityTabPanelSelector(tab)).should("be.visible");
 };
 
-const hideActivityTab = (tab: string) => {
+const hideActivityTab = (tab: ActivityBarTabKey) => {
   cy.get(activityTabPanelSelector(tab)).should("be.visible");
-  cy.get(activityTabSelector(tab)).click();
+  clickActivityTab(tab);
   cy.get(".ActivityContent-container").should("not.exist");
 };
 

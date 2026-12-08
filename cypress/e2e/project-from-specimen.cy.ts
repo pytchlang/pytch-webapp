@@ -8,6 +8,7 @@ import {
   kPerMethodProjectName,
   saveButton,
   setInstantDelays,
+  clickActivityTab,
 } from "./utils";
 import {
   assertCostumeNames,
@@ -311,14 +312,14 @@ context("Create project from specimen", () => {
 
     // Click around a bit.
 
-    cy.get(".ActivityBarTab.tab-key-specimen").click();
+    clickActivityTab("specimen");
     cy.get(".Junior-LessonContent-HeaderBar").should("not.exist");
 
     cy.get(".HelpSidebar").should("not.exist");
-    cy.get(".ActivityBarTab.tab-key-helpsidebar").click();
+    clickActivityTab("helpsidebar");
     cy.get(".HelpSidebar");
 
-    cy.get(".ActivityBarTab.tab-key-specimen").click();
+    clickActivityTab("specimen");
     cy.get(".Junior-LessonContent-HeaderBar").contains(kPerMethodProjectName);
   });
 

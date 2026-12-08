@@ -12,13 +12,13 @@ import {
   assertInIDE,
   jumpToTutorialChapter,
   kExpNMediaLibEntries,
+  clickActivityTab,
 } from "../utils";
 import {
   assertFocus,
   realPress,
   kShiftTab,
   activateFlatAsset,
-  activateActivityViaTab,
   activateHatBlockOption,
   activateKeyPressedOption,
   toggleAllAssetsVsTutorialOnly,
@@ -193,9 +193,7 @@ context("Kbd-nav between lists-of-things", () => {
       label: "activity tab",
       setup: () => {
         cy.pytchJrLesson();
-        cy.get(
-          '.ActivityBarTab button[data-activity-bar-tab="helpsidebar"]'
-        ).click();
+        clickActivityTab("helpsidebar");
         cy.get(".ActivityContent .HelpSidebar");
       },
       assertFocus: () => assertFocus("help-sidebar", [0]),
@@ -229,7 +227,7 @@ context("Kbd-nav between lists-of-things", () => {
   it("persists list positions", () => {
     cy.pytchProjectFollowingTutorial();
 
-    activateActivityViaTab("helpsidebar");
+    clickActivityTab("helpsidebar");
 
     assertFocus("help-sidebar", [0]);
 

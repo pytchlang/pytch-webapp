@@ -5,10 +5,11 @@ import {
   assertAccessibleName,
   clearBrowserCache,
   interceptGetAsNotFound,
+  getActivityBarTab,
+  clickActivityTab,
 } from "./utils";
 
 const helpContainerSelector = ".ActivityContent > .HelpSidebar";
-const helpToggleSelector = '.tabkey-icon svg[data-icon="circle-question"]';
 
 const withSectionHeadings = (callback: (headings: Array<string>) => void) => {
   cy.readFile("src/data/help-sidebar/by-lang/en.json").then((data) => {
@@ -99,13 +100,13 @@ sidebarTestSpecs.forEach((spec) =>
 
     const openSidebar = () => {
       getHelpContainer().should("not.exist");
-      cy.get(helpToggleSelector).click();
+      clickActivityTab("helpsidebar");
       getHelpContainer().should("be.visible");
     };
 
     const closeSidebar = () => {
       getHelpContainer().should("be.visible");
-      cy.get(helpToggleSelector).click();
+      clickActivityTab("helpsidebar");
       getHelpContainer().should("not.exist");
     };
 
@@ -282,7 +283,7 @@ context("Key-nav help sidebar", () => {
   });
 
   it("message for failure", () => {
-    cy.get('button[data-activity-bar-tab="keynavhelp"]').click();
+    clickActivityTab("keynavhelp");
     cy.get(".KeyNavHelpSidebar").contains("Sorry");
     cy.get(".KeyNavHelpSidebar").contains("keyboard navigation");
     cy.get(".KeyNavHelpSidebar .ErrorFetchingSomething").should("have.focus");
@@ -300,10 +301,10 @@ context("Key-nav help sidebar (slow load)", () => {
     clearBrowserCache();
     cy.intercept("GET", "**/keyboard-shortcuts.json", () => gate);
 
-    cy.get('button[data-activity-bar-tab="keynavhelp"]').as("tab").click();
+    clickActivityTab("keynavhelp");
     cy.get(".KeyNavHelpSidebar .spinner-border");
     cy.get(".KeyNavHelpSidebar .help-text").should("not.exist");
-    cy.get("@tab").should("have.focus");
+    getActivityBarTab("keynavhelp").should("have.focus");
 
     cy.then(releaseResponse);
     cy.get(".KeyNavHelpSidebar .help-text").should("exist");
@@ -326,9 +327,9 @@ context("Help sidebar load failure", () => {
 
   it("sends focus to error message", () => {
     cy.get(helpContainerSelector).contains("Sorry");
-    cy.get(helpToggleSelector).click();
+    clickActivityTab("helpsidebar");
     cy.get(helpContainerSelector).should("not.exist");
-    cy.get(helpToggleSelector).click();
+    clickActivityTab("helpsidebar");
     cy.get(`${helpContainerSelector} .ErrorFetchingSomething`).should(
       "have.focus"
     );
