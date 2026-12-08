@@ -223,12 +223,9 @@ const BlockElement: React.FC<
     </h4>
   );
 
-  // Name the summary explicitly.  When computing a name from content,
-  // Chrome skips a draggable element, so a draggable hat block would
-  // otherwise be left out.
   return (
     <details className="pytch-method">
-      <HelpNodeSummary labelledBy={`${headingId} ${scratchId}`}>
+      <HelpNodeSummary>
         {mHeader}
         <ScratchBlockMaybeDraggable
           workContext={props.workContext}
