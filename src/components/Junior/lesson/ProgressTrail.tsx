@@ -149,13 +149,13 @@ const ProgressCoreNodes: React.FC<ProgressCoreNodesProps> = ({
 type ProgressNodeHoverTargetsProps = ProgressCoreNodesProps &
   Pick<
     GenericProgressTrailProps,
-    "activeChapterIndex" | "setChapterIndex" | "cloneChapterTitleElt"
+    "activeChapterIndex" | "setChapterIndex" | "createChapterTitleElt"
   >;
 const ProgressNodeHoverTargets: React.FC<ProgressNodeHoverTargetsProps> = ({
   nodeDescriptors,
   activeChapterIndex,
   setChapterIndex,
-  cloneChapterTitleElt,
+  createChapterTitleElt,
 }) => {
   const { t } = useTranslation("tutorials");
   const focusContext = useFocusContext();
@@ -175,7 +175,7 @@ const ProgressNodeHoverTargets: React.FC<ProgressNodeHoverTargetsProps> = ({
     }
 
     const canJumpHere = d.jumpable;
-    const contentElt = cloneChapterTitleElt(d.index);
+    const contentElt = createChapterTitleElt(d.index);
 
     const tooltip = (
       <div className="progress-node-tooltip">
@@ -289,7 +289,7 @@ type GenericProgressTrailProps = {
   activeChapterIndex: number;
   setChapterIndex(idx: number): void;
   nodeKindFromIndex(idx: number): LabelledProgressNodeKind;
-  cloneChapterTitleElt(idx: number): HTMLElement;
+  createChapterTitleElt(idx: number): HTMLElement;
   canJumpHereFromIndex(idx: number): boolean;
 };
 const GenericProgressTrail: React.FC<GenericProgressTrailProps> = ({
@@ -297,10 +297,10 @@ const GenericProgressTrail: React.FC<GenericProgressTrailProps> = ({
   activeChapterIndex,
   setChapterIndex,
   nodeKindFromIndex,
-  cloneChapterTitleElt,
+  createChapterTitleElt,
   canJumpHereFromIndex,
 }) => {
-  const chapterTitleElt = cloneChapterTitleElt(activeChapterIndex);
+  const chapterTitleElt = createChapterTitleElt(activeChapterIndex);
 
   const nodeDescriptors = progressNodeDescriptors(
     nProgressStages,
@@ -331,7 +331,7 @@ const GenericProgressTrail: React.FC<GenericProgressTrailProps> = ({
             nodeDescriptors,
             activeChapterIndex,
             setChapterIndex,
-            cloneChapterTitleElt,
+            createChapterTitleElt,
             canJumpHereFromIndex,
           }}
         />
@@ -375,7 +375,7 @@ const ProgressTrail_PerMethod: React.FC<EmptyProps> = () => {
     return nTasksDone >= nTasksInclChapter ? "inverse" : "normal";
   }
 
-  function cloneChapterTitleElt(idx: number) {
+  function createChapterTitleElt(idx: number) {
     const title = chapters[idx].title;
     switch (title.kind) {
       case "html": {
@@ -411,7 +411,7 @@ const ProgressTrail_PerMethod: React.FC<EmptyProps> = () => {
     activeChapterIndex,
     setChapterIndex,
     nodeKindFromIndex,
-    cloneChapterTitleElt,
+    createChapterTitleElt,
     canJumpHereFromIndex,
   };
 
@@ -431,7 +431,7 @@ const ProgressTrail_Flat: React.FC<EmptyProps> = () => {
     return "normal";
   }
 
-  function cloneChapterTitleElt(idx: number) {
+  function createChapterTitleElt(idx: number) {
     // Hm; bit of a fudge:
     let titleElt = document.createElement("div");
     titleElt.classList.add("tooltip-title");
@@ -449,7 +449,7 @@ const ProgressTrail_Flat: React.FC<EmptyProps> = () => {
     activeChapterIndex,
     setChapterIndex,
     nodeKindFromIndex,
-    cloneChapterTitleElt,
+    createChapterTitleElt,
     canJumpHereFromIndex,
   };
 
