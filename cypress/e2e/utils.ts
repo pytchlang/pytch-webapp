@@ -2,6 +2,7 @@ import JSZip from "jszip";
 import { PytchProgramKind } from "../../src/model/pytch-program-types";
 import { assertNever, promiseAndResolve } from "../../src/utils";
 import * as layout from "../../src/layout-constants";
+import { ActivityBarTabKey } from "../../src/model/junior/edit-state";
 
 export const kExpNTutorials = 19;
 export const kExpNMediaLibEntries = 56;
@@ -360,6 +361,11 @@ export function assertInIDE(programKind: PytchProgramKind) {
       assertNever(programKind);
   }
 }
+
+/** Get (as Cypress subject) the button of the activity-bar tab with
+ * the given key. */
+export const getActivityBarTab = (tab: ActivityBarTabKey) =>
+  cy.get(`button[data-activity-bar-tab="${tab}"]`);
 
 /** Assuming that the webapp is in the IDE for a project which is
  * tracking (or linked to) a tutorial, use the progress trail to jump to
