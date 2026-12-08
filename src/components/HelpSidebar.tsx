@@ -224,10 +224,18 @@ const BlockElement: React.FC<
     props.workContext.programKind === "per-method" &&
     props.python.startsWith("@pytch.when");
 
+  // With no Python shown, the heading would be empty.  Give it the
+  // Scratch block's text instead, hidden visually because the block is
+  // shown just below.  Hide the block itself from assistive technology,
+  // so its text is not given twice.
   const mHeader = (
     <h4 className="entry-heading has-python" id={headingId}>
       <AccordionAngleSignifier wrap />
-      {!hideDecorator && (
+      {hideDecorator ? (
+        <span className="visually-hidden">
+          {props.scratch.getAttribute("aria-label")}
+        </span>
+      ) : (
         <code onClick={(ev) => ev.preventDefault()}>
           <RichPythonCode richPython={props.richPython} />
         </code>
@@ -244,6 +252,7 @@ const BlockElement: React.FC<
           eventDescriptor={props.eventDescriptor}
           scratch={props.scratch}
           id={scratchId}
+          hiddenFromAT={hideDecorator}
         />
         <AccordionTextSignifier />
       </HelpNodeSummary>
