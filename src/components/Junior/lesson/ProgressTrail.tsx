@@ -309,8 +309,10 @@ const GenericProgressTrail: React.FC<GenericProgressTrailProps> = ({
     canJumpHereFromIndex
   );
 
+  // The trailing space is real text, not just a margin, so that
+  // assistive technology does not run the number and title together.
   const maybeChapterNumberLabel = activeChapterIndex > 0 && (
-    <span className="chapter-number">{activeChapterIndex} —</span>
+    <span className="chapter-number">{activeChapterIndex} — </span>
   );
 
   const nodeBackgrounds = nodeDescriptors.map((d, idx) => {
