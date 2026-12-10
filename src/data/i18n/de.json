@@ -875,6 +875,7 @@
   "welcome.card-carousel.qbert.title": "Q*bert",
   "welcome.card-carousel.splat.description": "Ein Spiel in dem man Maulwürfe plattmachen muss um Punkte zu sammeln. Wer aber danebenhaut, verliert alle Punkte!",
   "welcome.card-carousel.splat.title": "Fang die Maulwürfe",
+  "welcome.card-carousel.status.showing": "Angezeigt: {{titles}}",
   "welcome.coding-journey.button.label": ">>> Beginne deine<br />Reise in die Programmierung",
   "welcome.coding-journey.modal.button.new-project": "ein neues Projekt anfangen und eigenständig arbeiten",
   "welcome.coding-journey.modal.button.tutorials": "mit den Grundlagen anfangen mithilfe von Anleitungen und Tutorials",

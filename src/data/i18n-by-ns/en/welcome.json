@@ -10,6 +10,7 @@
   "card-carousel.qbert.title": "Q*bert",
   "card-carousel.splat.description": "A game where the player has to splat moles to score points. But if they miss, they lose all their points!",
   "card-carousel.splat.title": "Splat the moles",
+  "card-carousel.status.showing": "Showing {{titles}}",
   "coding-journey.button.label": ">>> Start your<br />coding journey",
   "coding-journey.modal.button.new-project": "Start a new project and work on my own",
   "coding-journey.modal.button.tutorials": "Start learning from basics with guided help and tutorials",

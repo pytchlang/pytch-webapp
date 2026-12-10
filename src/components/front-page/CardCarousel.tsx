@@ -6,6 +6,7 @@ import { NewTabLink } from "../NewTabLink";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import "./CardCarousel.scss";
 import { SectionWithHiddenH2 } from "../SectionWithHiddenH2";
+import { useI18nResolvedLanguage } from "../Junior/hooks";
 import { useMediaQuery } from "../hooks/use-media-query";
 import { widthBreakpointMd, widthBreakpointXl } from "../../layout-constants";
 
@@ -58,7 +59,9 @@ function useNCardsShown(): number {
 
 export const CardCarousel: React.FC<EmptyProps> = () => {
   const { t } = useTranslation("welcome");
+  const uiLanguage = useI18nResolvedLanguage();
   const [indexOffset, setIndexOffset] = useState(0);
+  const [rotationStatus, setRotationStatus] = useState("");
   const nCardsShown = useNCardsShown();
 
   const rotatedCards = rotated(kCardSpecs, indexOffset).map(
@@ -87,7 +90,19 @@ export const CardCarousel: React.FC<EmptyProps> = () => {
 
   const rotateBy = (dIndex: number) => {
     const nCards = kCardSpecs.length;
-    setIndexOffset((indexOffset + dIndex + nCards) % nCards);
+    const newOffset = (indexOffset + dIndex + nCards) % nCards;
+    setIndexOffset(newOffset);
+
+    // Set the status only here, rather than working it out on each
+    // render, so that nothing is announced on load or on resize.
+    const titles = rotated(kCardSpecs, newOffset)
+      .slice(0, nCardsShown)
+      .map(({ key }) => t(`card-carousel.${key}.title`));
+    const listFormat = new Intl.ListFormat(uiLanguage, {
+      type: "conjunction",
+    });
+    const replace = { titles: listFormat.format(titles) };
+    setRotationStatus(t("card-carousel.status.showing", { replace }));
   };
 
   return (
@@ -103,6 +118,9 @@ export const CardCarousel: React.FC<EmptyProps> = () => {
         <FontAwesomeIcon icon="chevron-left" />
       </button>
       <div className="cards-content">{rotatedCards}</div>
+      <p className="rotation-status visually-hidden" role="status">
+        {rotationStatus}
+      </p>
       <button
         className="next-arrow"
         aria-label={t("card-carousel.next-button.aria-label")}
