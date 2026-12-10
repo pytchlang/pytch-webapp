@@ -47,13 +47,20 @@ const TutorialMiniCard: React.FC<TutorialMiniCardProps> = ({
   );
 
   return (
-    <Card body className={cardClass} onClick={maybeLaunchDemo}>
-      <h3>{title}</h3>
+    <Card body className={cardClass}>
+      <h3>
+        <button
+          className="launch-demo stretched-link"
+          onClick={maybeLaunchDemo}
+        >
+          {title}
+        </button>
+      </h3>
       <p className="screenshot-container">
         <img
           className="screenshot"
           src={`${tutorialsDataRoot}/${slug}/tutorial-assets/${screenshotBasename}`}
-          alt={title}
+          alt=""
         />
       </p>
       <div className="description">{children}</div>
