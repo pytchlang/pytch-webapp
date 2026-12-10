@@ -39,6 +39,7 @@ const Welcome: React.FC<EmptyProps> = () => {
     <>
       <NavBanner />
       <div className="welcome-text">
+        <main>
         <Header />
         <CodingJourney />
 
@@ -48,6 +49,7 @@ const Welcome: React.FC<EmptyProps> = () => {
         <CardCarousel />
         <LearnPython />
         <ContactInvitation />
+        </main>
         <Footer />
       </div>
     </>
