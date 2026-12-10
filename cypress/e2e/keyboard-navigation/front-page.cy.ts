@@ -308,4 +308,34 @@ context("Front page keyboard navigation", () => {
       assertAccessibleName(cy.get("nav.NavBarContent"), "Main");
     });
   });
+
+  context("carousel status", () => {
+    const statusRegion = () =>
+      cy.get('.CardCarousel .rotation-status[role="status"]');
+
+    const specs = [
+      { width: 720, arrow: "next", expText: "Showing Boing" },
+      {
+        width: 780,
+        arrow: "prev",
+        expText: "Showing Splat the moles and Catch a star",
+      },
+      {
+        width: 1440,
+        arrow: "next",
+        expText: "Showing Boing, Q*bert, and Splat the moles",
+      },
+    ];
+
+    specs.forEach(({ width, arrow, expText }) =>
+      it(`announces shown cards (width ${width}, ${arrow})`, () => {
+        cy.viewport(width, 960);
+        visitFrontPage();
+        statusRegion().should("have.text", "");
+        tabToElement(`button.${arrow}-arrow`);
+        cy.realPress("Enter");
+        statusRegion().should("have.text", expText);
+      })
+    );
+  });
 });
