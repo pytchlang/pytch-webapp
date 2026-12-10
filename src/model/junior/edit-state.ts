@@ -94,7 +94,8 @@ export type FocusTarget =
   | "activity-content"
   | "stage"
   | "enter-full-screen-button"
-  | "error-report";
+  | "error-report"
+  | "contact-info";
 
 // A request is a fresh object each time, rather than a bare FocusTarget,
 // so that a repeated request for the same target is still a change of
