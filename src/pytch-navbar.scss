@@ -189,3 +189,16 @@
 .NavBar button:focus-visible {
   outline-offset: 5px;
 }
+
+// The logo image is as tall as the navbar, so a ring outside it would
+// be cut off at the top and hidden by the content below.  The image
+// has transparent space round the logo itself, so draw the ring
+// inside the image instead.  As an inline element, the link would be
+// only as tall as a line of text, and Firefox would draw the ring
+// round that, i.e., across the logo.
+.NavBar a:has(> img.home-link) {
+  display: flex;
+}
+.NavBar a:has(> img.home-link):focus-visible {
+  outline-offset: -4px;
+}
