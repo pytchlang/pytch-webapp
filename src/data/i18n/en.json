@@ -555,6 +555,7 @@
   "ide.upsert-handler-modal.title": "Choose hat block",
   "navbanner.burger-menu.label": "Menu",
   "navbanner.contact-link.label": "Contact us",
+  "navbanner.nav.label": "Main",
   "notable-changes.asset-changed.audio.delete.header": "Sound deleted",
   "notable-changes.asset-changed.audio.update.header": "Sound renamed",
   "notable-changes.asset-changed.flat.audio.delete.body": "Sound “{{assetDisplayName}}” deleted from your project.",
@@ -902,5 +903,6 @@
   "welcome.learn-python.one-big-program.heading": "One big program",
   "welcome.learn-python.script-by-script.heading": "Script by script",
   "welcome.learn-python.two-ways.heading": "Two ways of writing code",
-  "welcome.pytch-summary": "Pytch helps people to learn Python by building on skills they have developed in Scratch"
+  "welcome.pytch-summary": "Pytch helps people to learn Python by building on skills they have developed in Scratch",
+  "welcome.skip-link.label": "Skip to main content"
 }

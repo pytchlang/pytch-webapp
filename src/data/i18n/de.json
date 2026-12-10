@@ -555,6 +555,7 @@
   "ide.upsert-handler-modal.title": "Wähle einen Startblock",
   "navbanner.burger-menu.label": "Menü",
   "navbanner.contact-link.label": "Kontakt",
+  "navbanner.nav.label": "Hauptmenü",
   "notable-changes.asset-changed.audio.delete.header": "Klang wurde gelöscht",
   "notable-changes.asset-changed.audio.update.header": "Klang wurde umbenannt",
   "notable-changes.asset-changed.flat.audio.delete.body": "Klang “{{assetDisplayName}}” wurde von deinem Projekt gelöscht.",
@@ -902,5 +903,6 @@
   "welcome.learn-python.one-big-program.heading": "Ein großes Programm",
   "welcome.learn-python.script-by-script.heading": "Skript für Skript",
   "welcome.learn-python.two-ways.heading": "Zwei Wege um Code zu schreiben",
-  "welcome.pytch-summary": "Pytch hilft Menschen dabei, Python zu lernen indem es auf Fähigkeiten aufgebaut, die sie in Scratch entwickelt haben."
+  "welcome.pytch-summary": "Pytch hilft Menschen dabei, Python zu lernen indem es auf Fähigkeiten aufgebaut, die sie in Scratch entwickelt haben.",
+  "welcome.skip-link.label": "Zum Hauptinhalt springen"
 }

@@ -128,7 +128,11 @@ export const NavBanner = () => {
 
   return (
     <div className="NavBar">
-      <div className="NavBarContent" onKeyDown={collapseMenuOnEscape}>
+      <nav
+        className="NavBarContent"
+        aria-label={t("nav.label")}
+        onKeyDown={collapseMenuOnEscape}
+      >
         <ul className="title-and-language">
           <li>
             <Link to="/">
@@ -189,7 +193,7 @@ export const NavBanner = () => {
             </Link>
           </li>
         </ul>
-      </div>
+      </nav>
     </div>
   );
 };
