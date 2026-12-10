@@ -179,6 +179,9 @@ $stage-controls-height: 37.6px;
 #pytch-stage-layers {
   position: relative;
   margin-top: 0.5rem;
+  // Mouse use on the stage is for the Pytch program, so do not let it
+  // select text (or start a native drag of a selection).
+  user-select: none;
 }
 
 #pytch-canvas {
