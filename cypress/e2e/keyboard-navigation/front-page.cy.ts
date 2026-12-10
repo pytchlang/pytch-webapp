@@ -166,4 +166,43 @@ context("Front page keyboard navigation", () => {
       );
     });
   });
+
+  context("control names", () => {
+    beforeEach(() => {
+      cy.viewport(1440, 960);
+      cy.visit("/");
+    });
+
+    const specs = [
+      {
+        selector: ".NavbarLanguageChooser .dropdown-toggle",
+        expName: "Language",
+      },
+      { selector: "a.contact-us-link", expName: "Contact us" },
+      { selector: "button.prev-arrow", expName: "Show previous tutorial" },
+      { selector: "button.next-arrow", expName: "Show next tutorial" },
+      {
+        selector: ".LearnPython .annotated-screenshot:nth-child(1) a",
+        expName: "Script by script",
+      },
+      {
+        selector: ".LearnPython .annotated-screenshot:nth-child(2) a",
+        expName: "One big program",
+      },
+      { selector: ".ContactInvitation .mail-icon a", expName: "Email us" },
+    ];
+
+    specs.forEach(({ selector, expName }) =>
+      it(`names "${expName}"`, () => {
+        assertAccessibleName(cy.get(selector), expName);
+      })
+    );
+
+    it("marks current language", () => {
+      cy.get(".NavbarLanguageChooser .dropdown-toggle").click();
+      cy.get('.NavbarLanguageChooser [aria-current="true"]')
+        .should("have.length", 1)
+        .should("have.attr", "data-language-code", "en");
+    });
+  });
 });
