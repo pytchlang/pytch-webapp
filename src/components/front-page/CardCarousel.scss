@@ -90,6 +90,17 @@ $tutorial-mini-card-border-width: 3px;
         text-align: center;
       }
 
+      // Look like plain heading text.
+      button.launch-demo {
+        background: none;
+        border: none;
+        padding: 0;
+        color: inherit;
+        font: inherit;
+        text-align: inherit;
+        cursor: inherit;
+      }
+
       .screenshot-container {
         text-align: center;
 
