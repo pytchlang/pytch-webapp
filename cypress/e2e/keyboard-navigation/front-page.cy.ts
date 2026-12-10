@@ -1,18 +1,31 @@
 /// <reference types="cypress" />
 
-import { assertAccessibleName, assertInIDE } from "../utils";
+import { assertAccessibleName, assertInIDE, assertOnFrontPage } from "../utils";
+import { kShiftTab } from "./utils";
 
-/** Press Tab until the focused element satisfies `isTarget`, failing if
- * that takes more than 40 presses. */
+/** Visit the front page and wait until it has rendered, so that Tab
+ * presses are not lost while it is still loading. */
+function visitFrontPage() {
+  cy.visit("/");
+  assertOnFrontPage();
+}
+
+type TabDirection = "forwards" | "backwards";
+
+/** Press Tab (or Shift-Tab, if `direction` is `"backwards"`) until the
+ * focused element satisfies `isTarget`, failing if that takes more than
+ * 40 presses. */
 function tabUntilFocused(
   description: string,
-  isTarget: (elt: Element) => boolean
+  isTarget: (elt: Element) => boolean,
+  direction: TabDirection = "forwards"
 ) {
+  const key = direction === "forwards" ? "Tab" : kShiftTab;
   const step = (nTabsLeft: number) => {
     if (nTabsLeft === 0) {
       throw new Error(`did not reach ${description} by pressing Tab`);
     }
-    cy.realPress("Tab");
+    cy.realPress(key);
     cy.document().then((doc) => {
       const focusedElt = doc.activeElement;
       if (focusedElt == null || !isTarget(focusedElt)) {
@@ -30,8 +43,8 @@ function tabToLaunchButton(title: string) {
   );
 }
 
-function tabToElement(selector: string) {
-  tabUntilFocused(selector, (elt) => elt.matches(selector));
+function tabToElement(selector: string, direction?: TabDirection) {
+  tabUntilFocused(selector, (elt) => elt.matches(selector), direction);
 }
 
 const featuredTutorials = [
@@ -44,6 +57,7 @@ context("Front page keyboard navigation", () => {
     beforeEach(() => {
       cy.viewport(1440, 960);
       cy.pytchResetDatabase();
+      assertOnFrontPage();
     });
 
     featuredTutorials.forEach(({ title, projectName }) =>
@@ -87,7 +101,7 @@ context("Front page keyboard navigation", () => {
   context("burger menu", () => {
     beforeEach(() => {
       cy.viewport(720, 960);
-      cy.visit("/");
+      visitFrontPage();
     });
 
     it("opens and closes with keyboard", () => {
@@ -132,7 +146,7 @@ context("Front page keyboard navigation", () => {
   context("launchers", () => {
     beforeEach(() => {
       cy.viewport(1440, 960);
-      cy.visit("/");
+      visitFrontPage();
     });
 
     const specs = [
@@ -170,7 +184,7 @@ context("Front page keyboard navigation", () => {
   context("control names", () => {
     beforeEach(() => {
       cy.viewport(1440, 960);
-      cy.visit("/");
+      visitFrontPage();
     });
 
     const specs = [
@@ -203,6 +217,75 @@ context("Front page keyboard navigation", () => {
       cy.get('.NavbarLanguageChooser [aria-current="true"]')
         .should("have.length", 1)
         .should("have.attr", "data-language-code", "en");
+    });
+  });
+
+  context("contact link", () => {
+    beforeEach(() => {
+      cy.viewport(1440, 960);
+    });
+
+    type ContactLinkSpec = {
+      label: string;
+      visitStartPage: () => void;
+      direction: TabDirection;
+    };
+    const specs: Array<ContactLinkSpec> = [
+      {
+        label: "front page",
+        visitStartPage: visitFrontPage,
+        direction: "forwards",
+      },
+      {
+        label: "project list",
+        visitStartPage: () => {
+          cy.visit("/my-projects/");
+          // This page starts with focus on the list, after the navbar.
+          cy.focused().should("match", ".ProjectList");
+        },
+        direction: "backwards",
+      },
+    ];
+
+    specs.forEach(({ label, visitStartPage, direction }) =>
+      it(`moves focus to contact section from ${label}`, () => {
+        visitStartPage();
+        tabToElement("a.contact-us-link", direction);
+        cy.realPress("Enter");
+        cy.focused().should("match", "#contact-info");
+        cy.realPress("Tab");
+        cy.focused()
+          .should("match", ".ContactInvitation a")
+          .then(($a) => assertAccessibleName(cy.wrap($a), "Email us"));
+      })
+    );
+
+    it("does not move focus if opening in new tab", () => {
+      visitFrontPage();
+      tabToElement("a.contact-us-link");
+      // Stop the browser from really opening a new tab.
+      cy.focused().then(($a) => $a.on("click", (e) => e.preventDefault()));
+      cy.focused().click({ ctrlKey: true });
+      cy.focused().should("match", "a.contact-us-link");
+    });
+
+    it("does not move focus on reload", () => {
+      visitFrontPage();
+      tabToElement("a.contact-us-link");
+      cy.realPress("Enter");
+      cy.focused().should("match", "#contact-info");
+      cy.reload();
+      cy.contains("Please email us").should("be.visible");
+      cy.focused().should("not.exist");
+    });
+
+    it("does not move focus on plain visit", () => {
+      // Visit a different page first, so that the next visit loads the
+      // page afresh rather than just changing the URL's fragment.
+      cy.visit("/tutorials/");
+      cy.visit("/#contact-info");
+      cy.contains("Please email us").should("be.visible");
+      cy.focused().should("not.exist");
     });
   });
 });

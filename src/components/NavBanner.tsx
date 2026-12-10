@@ -11,7 +11,11 @@ import { IconProp } from "@fortawesome/fontawesome-svg-core";
 import pytchLogo from "../images/pytch.png";
 import { ExternalLinkIndicator } from "./decorations";
 import { NavDropdown } from "react-bootstrap";
-import { useI18nResolvedLanguage, useSetLanguageFun } from "./Junior/hooks";
+import {
+  useI18nResolvedLanguage,
+  useJrEditActions,
+  useSetLanguageFun,
+} from "./Junior/hooks";
 import {
   kLanguagePreferenceOrder,
   languageDisplayName,
@@ -61,6 +65,7 @@ export const NavBanner = () => {
   const [menuIsExpanded, setMenuIsExpanded] = useState(false);
   const menuRef = React.useRef<HTMLButtonElement>(null);
   const mainMenuId = useId();
+  const requestFocus = useJrEditActions((a) => a.requestFocus);
 
   useEffect(() => {
     const menuDiv = menuRef.current;
@@ -102,6 +107,17 @@ export const NavBanner = () => {
     }
     setMenuIsExpanded(false);
     menuRef.current?.focus();
+  };
+
+  const onContactClick = (event: React.MouseEvent) => {
+    setMenuIsExpanded(false);
+
+    // Leave focus alone if the link is opening in a new tab or window.
+    const isModified =
+      event.ctrlKey || event.metaKey || event.shiftKey || event.altKey;
+    if (!isModified) {
+      requestFocus("contact-info");
+    }
   };
 
   const burgerIcon: IconProp = menuIsExpanded ? "xmark" : "bars";
@@ -166,7 +182,7 @@ export const NavBanner = () => {
             <Link
               className="contact-us-link"
               to="/#contact-info"
-              onClick={() => setMenuIsExpanded(false)}
+              onClick={onContactClick}
             >
               <FontAwesomeIcon icon={["far", "envelope"]} aria-hidden="true" />
               <span className="visually-hidden">{t("contact-link.label")}</span>
