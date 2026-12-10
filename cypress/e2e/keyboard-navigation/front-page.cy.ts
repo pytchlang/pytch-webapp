@@ -288,4 +288,24 @@ context("Front page keyboard navigation", () => {
       cy.focused().should("not.exist");
     });
   });
+
+  context("skip link and landmarks", () => {
+    beforeEach(() => {
+      cy.viewport(1440, 960);
+      visitFrontPage();
+    });
+
+    it("skips to main content", () => {
+      cy.realPress("Tab");
+      assertAccessibleName(cy.focused(), "Skip to main content");
+      cy.realPress("Enter");
+      cy.focused().should("match", "main h1");
+      cy.realPress("Tab");
+      cy.focused().should("match", "button.video-container");
+    });
+
+    it("names navbar landmark", () => {
+      assertAccessibleName(cy.get("nav.NavBarContent"), "Main");
+    });
+  });
 });
