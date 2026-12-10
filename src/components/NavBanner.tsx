@@ -82,6 +82,21 @@ export const NavBanner = () => {
     setMenuIsExpanded(!menuIsExpanded);
   };
 
+  const collapseMenuOnEscape = (event: React.KeyboardEvent) => {
+    if (!menuIsExpanded || event.key !== "Escape") {
+      return;
+    }
+    // Leave Escape within an open dropdown to the dropdown, which closes
+    // just itself.  It listens on the document, so only sees the event
+    // after us, which is why we can't check event.defaultPrevented.
+    const target = event.target as Element;
+    if (target.closest(".dropdown.show") != null) {
+      return;
+    }
+    setMenuIsExpanded(false);
+    menuRef.current?.focus();
+  };
+
   const burgerIcon: IconProp = menuIsExpanded ? "xmark" : "bars";
   const burgerClass = classNames(
     "burger-menu",
@@ -90,7 +105,7 @@ export const NavBanner = () => {
 
   return (
     <div className="NavBar">
-      <div className="NavBarContent">
+      <div className="NavBarContent" onKeyDown={collapseMenuOnEscape}>
         <ul className="title-and-language">
           <li>
             <Link to="/">
