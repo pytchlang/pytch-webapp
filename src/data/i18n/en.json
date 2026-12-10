@@ -903,5 +903,6 @@
   "welcome.learn-python.one-big-program.heading": "One big program",
   "welcome.learn-python.script-by-script.heading": "Script by script",
   "welcome.learn-python.two-ways.heading": "Two ways of writing code",
-  "welcome.pytch-summary": "Pytch helps people to learn Python by building on skills they have developed in Scratch"
+  "welcome.pytch-summary": "Pytch helps people to learn Python by building on skills they have developed in Scratch",
+  "welcome.skip-link.label": "Skip to main content"
 }

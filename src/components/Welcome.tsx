@@ -1,4 +1,4 @@
-import React, { useEffect } from "react";
+import React, { useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { NavBanner } from "./NavBanner";
 import { EmptyProps } from "../utils";
@@ -20,8 +20,32 @@ const NewsLink: React.FC<EmptyProps> = () => {
   // return <div className="Welcome-NewsLink"></div>;
 };
 
+// Styled, and in a nav landmark, like the IDE's skip links.  The target
+// should be the heading at the start of <main>, not <main> itself,
+// because NVDA reads out the entire contents of a newly-focused
+// container.
+type SkipLinkProps = { targetRef: React.RefObject<HTMLElement | null> };
+const SkipToMainLink: React.FC<SkipLinkProps> = ({ targetRef }) => {
+  const { t: tWelcome } = useTranslation("welcome");
+  const { t: tIde } = useTranslation("ide");
+  return (
+    <nav
+      className="pytch-skip-links"
+      aria-label={tIde("skip-links.aria-label")}
+    >
+      <button
+        className="visually-hidden-focusable"
+        onClick={() => targetRef.current?.focus()}
+      >
+        <span>{tWelcome("skip-link.label")}</span>
+      </button>
+    </nav>
+  );
+};
+
 const Welcome: React.FC<EmptyProps> = () => {
   const { t } = useTranslation("welcome");
+  const headingRef = useRef<HTMLHeadingElement>(null);
   // I have NO IDEA why the following is needed.  I suspect a bug in
   // Vite or the bundler.  Without the following line, the value
   // "pytchAppModel" exported from model/index.ts is not defined before
@@ -37,10 +61,11 @@ const Welcome: React.FC<EmptyProps> = () => {
 
   return (
     <>
+      <SkipToMainLink targetRef={headingRef} />
       <NavBanner />
       <div className="welcome-text">
         <main>
-          <Header />
+          <Header headingRef={headingRef} />
           <CodingJourney />
 
           <p className="pytch-summary h3">{t("pytch-summary")}</p>

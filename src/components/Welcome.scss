@@ -6,6 +6,11 @@
 .welcome-text {
   font-size: 17px;
 
+  // Focused only by the skip link, and not interactive, so needs no ring.
+  h1:focus {
+    outline: none;
+  }
+
   h1,
   h2,
   h3,

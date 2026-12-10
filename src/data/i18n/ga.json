@@ -1017,5 +1017,6 @@
   "welcome.learn-python.one-big-program.heading": "Clár mór amháin",
   "welcome.learn-python.script-by-script.heading": "Script ar script",
   "welcome.learn-python.two-ways.heading": "Dhá bhealach chun cód a scríobh",
-  "welcome.pytch-summary": "Cabhraíonn Pytch le daoine Python a fhoghlaim trí thógáil ar scileanna a d'fhorbair siad i Scratch"
+  "welcome.pytch-summary": "Cabhraíonn Pytch le daoine Python a fhoghlaim trí thógáil ar scileanna a d'fhorbair siad i Scratch",
+  "welcome.skip-link.label": "Léim go dtí an príomhábhar"
 }

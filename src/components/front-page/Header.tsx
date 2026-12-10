@@ -1,6 +1,5 @@
 import React, { CSSProperties, useId, useState } from "react";
 import { Trans, useTranslation } from "react-i18next";
-import { EmptyProps } from "../../utils";
 import Modal from "react-bootstrap/Modal";
 import Button from "react-bootstrap/Button";
 import { envVarOrFail } from "../../env-utils";
@@ -43,7 +42,8 @@ const OverviewVideoModal: React.FC<OverviewVideoModalProps> = ({
   );
 };
 
-export const Header: React.FC<EmptyProps> = () => {
+type HeaderProps = { headingRef: React.RefObject<HTMLHeadingElement | null> };
+export const Header: React.FC<HeaderProps> = ({ headingRef }) => {
   const { t } = useTranslation("welcome");
   const bannerHeadingId = useId();
   const [modalShown, setModalShown] = useState(false);
@@ -59,7 +59,12 @@ export const Header: React.FC<EmptyProps> = () => {
       <div className="background-darken abs-0000" />
       <div className="content">
         <section aria-labelledby={bannerHeadingId} className="content-text">
-          <h1 id={bannerHeadingId} className="header">
+          <h1
+            id={bannerHeadingId}
+            className="header"
+            tabIndex={-1}
+            ref={headingRef}
+          >
             Pytch
           </h1>
           <p className="header h3">
