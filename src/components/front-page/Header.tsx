@@ -71,8 +71,13 @@ export const Header: React.FC<EmptyProps> = () => {
           className="subgrid-video"
           headingContent={t("header.video.aria-label")}
         >
-          <div className="video-container" onClick={() => setModalShown(true)}>
+          <button
+            className="video-container"
+            aria-label={t("header.video.aria-label")}
+            onClick={() => setModalShown(true)}
+          >
             <svg
+              aria-hidden="true"
               fill="#fff"
               version="1.1"
               id="play_button"
@@ -81,7 +86,6 @@ export const Header: React.FC<EmptyProps> = () => {
               viewBox="0 0 60 60"
             >
               <g>
-                <title>{t("header.video.play-help")}</title>
                 <path
                   d="M45.563,29.174l-22-15c-0.307-0.208-0.703-0.231-1.031-0.058C22.205,14.289,22,14.629,22,15v30
               c0,0.371,0.205,0.711,0.533,0.884C22.679,45.962,22.84,46,23,46c0.197,0,0.394-0.059,0.563-0.174l22-15
@@ -93,7 +97,7 @@ export const Header: React.FC<EmptyProps> = () => {
                 />
               </g>
             </svg>
-          </div>
+          </button>
         </SectionWithHiddenH2>
 
         <OverviewVideoModal

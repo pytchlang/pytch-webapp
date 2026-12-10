@@ -128,4 +128,42 @@ context("Front page keyboard navigation", () => {
         .should("have.attr", "aria-expanded", "false");
     });
   });
+
+  context("launchers", () => {
+    beforeEach(() => {
+      cy.viewport(1440, 960);
+      cy.visit("/");
+    });
+
+    const specs = [
+      {
+        label: "coding journey",
+        launcherSelector: ".CodingJourney button",
+        modalSelector: ".CodingJourneysModal",
+      },
+      {
+        label: "overview video",
+        launcherSelector: "button.video-container",
+        modalSelector: ".OverviewVideoModal",
+      },
+    ];
+
+    specs.forEach(({ label, launcherSelector, modalSelector }) =>
+      it(`opens and closes ${label} modal with keyboard`, () => {
+        tabToElement(launcherSelector);
+        cy.realPress("Enter");
+        cy.get(modalSelector).should("be.visible");
+        cy.realPress("Escape");
+        cy.get(modalSelector).should("not.exist");
+        cy.focused().should("match", launcherSelector);
+      })
+    );
+
+    it("names video launcher", () => {
+      assertAccessibleName(
+        cy.get("button.video-container"),
+        "Video overview of Pytch"
+      );
+    });
+  });
 });

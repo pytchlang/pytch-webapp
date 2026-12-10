@@ -87,20 +87,20 @@ export const CodingJourney: React.FC<EmptyProps> = () => {
     <>
       <div className="CodingJourney">
         <div className="separator" />
-        <div
+        <button
           className="button"
           style={contentStyle}
           onClick={() => setModalShown(true)}
         >
-          <div className="hover-darken" />
-          <p className="label-text">
+          <span className="hover-darken" />
+          <span className="label-text">
             <Trans
               ns="welcome"
               i18nKey="coding-journey.button.label"
               components={{ br: <br /> }}
             />
-          </p>
-        </div>
+          </span>
+        </button>
       </div>
       <CodingJourneysModal
         isShown={modalShown}
