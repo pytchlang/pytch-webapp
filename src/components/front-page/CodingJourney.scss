@@ -21,6 +21,12 @@
       grid-area: 1 / 1 / 2 / 2;
     }
 
+    // Undo browser and Bootstrap button styles.
+    padding: 0px;
+    background-color: transparent;
+    color: inherit;
+    text-align: start;
+
     width: calc(100vw * 7 / 8);
     @media screen and (min-width: 240px) {
       width: 210px;
@@ -49,7 +55,7 @@
 
     cursor: pointer;
 
-    p {
+    .label-text {
       user-select: none;
       z-index: 1;
       font-size: 18px;
@@ -59,8 +65,9 @@
       margin: 0px 1rem 0px 0.5rem;
     }
 
-    &:hover {
-      p {
+    &:hover,
+    &:focus-visible {
+      .label-text {
         color: white;
       }
     }
