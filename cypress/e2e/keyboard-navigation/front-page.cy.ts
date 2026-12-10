@@ -1,6 +1,13 @@
 /// <reference types="cypress" />
 
-import { assertAccessibleName, assertInIDE } from "../utils";
+import { assertAccessibleName, assertInIDE, assertOnFrontPage } from "../utils";
+
+/** Visit the front page and wait until it has rendered, so that Tab
+ * presses are not lost while it is still loading. */
+function visitFrontPage() {
+  cy.visit("/");
+  assertOnFrontPage();
+}
 
 /** Press Tab until the focused element satisfies `isTarget`, failing if
  * that takes more than 40 presses. */
@@ -44,6 +51,7 @@ context("Front page keyboard navigation", () => {
     beforeEach(() => {
       cy.viewport(1440, 960);
       cy.pytchResetDatabase();
+      assertOnFrontPage();
     });
 
     featuredTutorials.forEach(({ title, projectName }) =>
@@ -87,7 +95,7 @@ context("Front page keyboard navigation", () => {
   context("burger menu", () => {
     beforeEach(() => {
       cy.viewport(720, 960);
-      cy.visit("/");
+      visitFrontPage();
     });
 
     it("opens and closes with keyboard", () => {
@@ -132,7 +140,7 @@ context("Front page keyboard navigation", () => {
   context("launchers", () => {
     beforeEach(() => {
       cy.viewport(1440, 960);
-      cy.visit("/");
+      visitFrontPage();
     });
 
     const specs = [
@@ -170,7 +178,7 @@ context("Front page keyboard navigation", () => {
   context("control names", () => {
     beforeEach(() => {
       cy.viewport(1440, 960);
-      cy.visit("/");
+      visitFrontPage();
     });
 
     const specs = [
