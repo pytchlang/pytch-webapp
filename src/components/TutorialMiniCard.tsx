@@ -60,7 +60,7 @@ const TutorialMiniCard: React.FC<TutorialMiniCardProps> = ({
         <img
           className="screenshot"
           src={`${tutorialsDataRoot}/${slug}/tutorial-assets/${screenshotBasename}`}
-          alt={title}
+          alt=""
         />
       </p>
       <div className="description">{children}</div>
