@@ -21,10 +21,7 @@
       grid-area: 1 / 1 / 2 / 2;
     }
 
-    // Undo browser and Bootstrap button styles.
-    padding: 0px;
-    background-color: transparent;
-    color: inherit;
+    @include plain-button();
     text-align: start;
 
     width: calc(100vw * 7 / 8);

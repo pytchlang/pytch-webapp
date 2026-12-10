@@ -95,12 +95,7 @@ $tutorial-mini-card-border-width: 3px;
 
       // Look like plain heading text.
       button.launch-demo {
-        background: none;
-        border: none;
-        padding: 0;
-        color: inherit;
-        font: inherit;
-        text-align: inherit;
+        @include plain-button();
         cursor: inherit;
 
         // The ring goes round the whole card instead; see below.
