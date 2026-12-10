@@ -19,7 +19,7 @@ export const Footer = () => {
       <div className="section-content">
         <div className="sitemap">
           <div className="list-container">
-            <h2 id="contact-info">
+            <h2>
               {t("footer.contact-us.heading")}
               <DecorativeUnderscore />
             </h2>
