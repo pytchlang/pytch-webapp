@@ -49,7 +49,10 @@ const TutorialMiniCard: React.FC<TutorialMiniCardProps> = ({
   return (
     <Card body className={cardClass}>
       <h3>
-        <button className="launch-demo" onClick={maybeLaunchDemo}>
+        <button
+          className="launch-demo stretched-link"
+          onClick={maybeLaunchDemo}
+        >
           {title}
         </button>
       </h3>
