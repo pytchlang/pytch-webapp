@@ -340,7 +340,7 @@ export function assertCopiedText(match: string | ((text: string) => boolean)) {
 
 /** Assert that the webapp is on the front (welcome) page. */
 export function assertOnFrontPage() {
-  cy.get(".welcome-text header .content-text h2").should("have.text", "Pytch");
+  cy.get(".welcome-text header .content-text h1").should("have.text", "Pytch");
 }
 
 /** Assert that the webapp is on the IDE for a program of the given
