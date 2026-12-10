@@ -40,15 +40,15 @@ const Welcome: React.FC<EmptyProps> = () => {
       <NavBanner />
       <div className="welcome-text">
         <main>
-        <Header />
-        <CodingJourney />
+          <Header />
+          <CodingJourney />
 
-        <p className="pytch-summary h3">{t("pytch-summary")}</p>
+          <p className="pytch-summary h3">{t("pytch-summary")}</p>
 
-        <NewsLink />
-        <CardCarousel />
-        <LearnPython />
-        <ContactInvitation />
+          <NewsLink />
+          <CardCarousel />
+          <LearnPython />
+          <ContactInvitation />
         </main>
         <Footer />
       </div>
