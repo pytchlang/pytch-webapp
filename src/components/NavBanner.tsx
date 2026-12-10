@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useId, useState } from "react";
 import { envVarOrDefault, withinSite } from "../env-utils";
 import { Link } from "./LinkWithinApp";
 import { pytchResearchSiteUrl } from "../constants";
@@ -50,8 +50,10 @@ const NavbarLanguageChooser: React.FC<EmptyProps> = () => {
 };
 
 export const NavBanner = () => {
+  const { t } = useTranslation("navbanner");
   const [menuIsExpanded, setMenuIsExpanded] = useState(false);
-  const menuRef = React.useRef<HTMLDivElement>(null);
+  const menuRef = React.useRef<HTMLButtonElement>(null);
+  const mainMenuId = useId();
 
   useEffect(() => {
     const menuDiv = menuRef.current;
@@ -80,6 +82,21 @@ export const NavBanner = () => {
     setMenuIsExpanded(!menuIsExpanded);
   };
 
+  const collapseMenuOnEscape = (event: React.KeyboardEvent) => {
+    if (!menuIsExpanded || event.key !== "Escape") {
+      return;
+    }
+    // Leave Escape within an open dropdown to the dropdown, which closes
+    // just itself.  It listens on the document, so only sees the event
+    // after us, which is why we can't check event.defaultPrevented.
+    const target = event.target as Element;
+    if (target.closest(".dropdown.show") != null) {
+      return;
+    }
+    setMenuIsExpanded(false);
+    menuRef.current?.focus();
+  };
+
   const burgerIcon: IconProp = menuIsExpanded ? "xmark" : "bars";
   const burgerClass = classNames(
     "burger-menu",
@@ -88,7 +105,7 @@ export const NavBanner = () => {
 
   return (
     <div className="NavBar">
-      <div className="NavBarContent">
+      <div className="NavBarContent" onKeyDown={collapseMenuOnEscape}>
         <ul className="title-and-language">
           <li>
             <Link to="/">
@@ -99,10 +116,17 @@ export const NavBanner = () => {
             <NavbarLanguageChooser />
           </li>
         </ul>
-        <div className={burgerClass} onClick={toggleMenu} ref={menuRef}>
+        <button
+          className={burgerClass}
+          onClick={toggleMenu}
+          ref={menuRef}
+          aria-label={t("burger-menu.label")}
+          aria-expanded={menuIsExpanded}
+          aria-controls={mainMenuId}
+        >
           <FontAwesomeIcon icon={burgerIcon} />
-        </div>
-        <ul className={ulClass}>
+        </button>
+        <ul id={mainMenuId} className={ulClass}>
           <li>
             <a href={pytchResearchSiteUrl}>
               About
@@ -119,7 +143,7 @@ export const NavBanner = () => {
             <a href={withinSite("/doc/index.html")}>Help</a>
           </li>
           <li>
-            <NavDropdown title="Explore" id="basic-nav-dropdown">
+            <NavDropdown title="Explore" id="nav-explore-dropdown">
               <NavDropdown.Item as={Link} to={"/tutorials/"}>
                 Tutorials
               </NavDropdown.Item>

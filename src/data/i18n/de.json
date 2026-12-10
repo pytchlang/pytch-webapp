@@ -553,6 +553,7 @@
   "ide.upsert-handler-modal.empty-message-hint": "Bitte gib eine Nachricht ein.",
   "ide.upsert-handler-modal.message-placeholder": "Nachricht",
   "ide.upsert-handler-modal.title": "Wähle einen Startblock",
+  "navbanner.burger-menu.label": "Menü",
   "notable-changes.asset-changed.audio.delete.header": "Klang wurde gelöscht",
   "notable-changes.asset-changed.audio.update.header": "Klang wurde umbenannt",
   "notable-changes.asset-changed.flat.audio.delete.body": "Klang “{{assetDisplayName}}” wurde von deinem Projekt gelöscht.",

@@ -30,6 +30,10 @@ function tabToLaunchButton(title: string) {
   );
 }
 
+function tabToElement(selector: string) {
+  tabUntilFocused(selector, (elt) => elt.matches(selector));
+}
+
 const featuredTutorials = [
   { title: "Catch a star", projectName: 'Demo of "Chase game"' },
   { title: "Boing", projectName: 'Demo of "Boing — a Pong-like game"' },
@@ -77,6 +81,51 @@ context("Front page keyboard navigation", () => {
       cy.get("button.launch-demo").contains("Catch a star").click();
       assertInIDE("flat");
       cy.title().should("eq", 'Pytch: Demo of "Chase game"');
+    });
+  });
+
+  context("burger menu", () => {
+    beforeEach(() => {
+      cy.viewport(720, 960);
+      cy.visit("/");
+    });
+
+    it("opens and closes with keyboard", () => {
+      tabToElement("button.burger-menu");
+      cy.focused().should("have.attr", "aria-expanded", "false");
+      assertAccessibleName(cy.focused(), "Menu");
+      cy.realPress("Enter");
+      cy.get("button.burger-menu").should("have.attr", "aria-expanded", "true");
+      cy.get("li").contains("My projects").should("be.visible");
+
+      tabUntilFocused(
+        '"My projects" link',
+        (elt) => elt.textContent === "My projects"
+      );
+
+      cy.realPress("Escape");
+      cy.get("li").contains("My projects").should("not.be.visible");
+      cy.focused()
+        .should("match", "button.burger-menu")
+        .should("have.attr", "aria-expanded", "false");
+    });
+
+    it("leaves Escape in dropdown to dropdown", () => {
+      tabToElement("button.burger-menu");
+      cy.realPress("Enter");
+      tabToElement("#nav-explore-dropdown");
+      cy.realPress("Enter");
+      cy.get(".dropdown-item").contains("Demos").should("be.visible");
+
+      cy.realPress("Escape");
+      cy.get(".dropdown-menu.show").should("not.exist");
+      cy.focused().should("match", "#nav-explore-dropdown");
+      cy.get("button.burger-menu").should("have.attr", "aria-expanded", "true");
+
+      cy.realPress("Escape");
+      cy.focused()
+        .should("match", "button.burger-menu")
+        .should("have.attr", "aria-expanded", "false");
     });
   });
 });

@@ -72,6 +72,7 @@ export let i18nContextState: I18nContextState = {
           "errors",
           "flows",
           "ide",
+          "navbanner",
           "notable-changes",
           "projects",
           "tutorials",

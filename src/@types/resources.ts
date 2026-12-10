@@ -4,6 +4,7 @@ import demos from "../data/i18n-by-ns/en/demos.json";
 import errors from "../data/i18n-by-ns/en/errors.json";
 import flows from "../data/i18n-by-ns/en/flows.json";
 import ide from "../data/i18n-by-ns/en/ide.json";
+import navbanner from "../data/i18n-by-ns/en/navbanner.json";
 import notableChanges from "../data/i18n-by-ns/en/notable-changes.json";
 import projects from "../data/i18n-by-ns/en/projects.json";
 import tutorials from "../data/i18n-by-ns/en/tutorials.json";
@@ -17,6 +18,7 @@ export const resources = {
   errors,
   flows,
   ide,
+  navbanner,
   "notable-changes": notableChanges,
   projects,
   tutorials,
