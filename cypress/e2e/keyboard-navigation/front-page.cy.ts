@@ -51,5 +51,32 @@ context("Front page keyboard navigation", () => {
         cy.title().should("eq", `Pytch: ${projectName}`);
       })
     );
+
+    ["Code the Classics", "Wireframe magazine"].forEach((linkText) =>
+      it(`opens attribution link in new tab ("${linkText}")`, () => {
+        cy.get(".TutorialMiniCard a")
+          .contains(linkText)
+          .should("have.attr", "target", "_blank")
+          .find(".opens-in-new-tab-hint.visually-hidden")
+          .should("have.text", " (opens in new tab)");
+      })
+    );
+
+    it("does not launch from attribution link", () => {
+      cy.get(".TutorialMiniCard a")
+        .contains("Code the Classics")
+        .then(($a) => {
+          // Stop the link opening a new tab, but let the click bubble,
+          // to check that nothing else reacts to it.
+          $a[0].addEventListener("click", (e) => e.preventDefault());
+        })
+        .click();
+
+      // If that had launched the "Boing" demo, the app would now either
+      // be busy, and so ignore this click, or have moved to the IDE.
+      cy.get("button.launch-demo").contains("Catch a star").click();
+      assertInIDE("flat");
+      cy.title().should("eq", 'Pytch: Demo of "Chase game"');
+    });
   });
 });
