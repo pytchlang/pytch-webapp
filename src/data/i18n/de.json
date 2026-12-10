@@ -555,6 +555,7 @@
   "ide.upsert-handler-modal.title": "Wähle einen Startblock",
   "navbanner.burger-menu.label": "Menü",
   "navbanner.contact-link.label": "Kontakt",
+  "navbanner.nav.label": "Hauptmenü",
   "notable-changes.asset-changed.audio.delete.header": "Klang wurde gelöscht",
   "notable-changes.asset-changed.audio.update.header": "Klang wurde umbenannt",
   "notable-changes.asset-changed.flat.audio.delete.body": "Klang “{{assetDisplayName}}” wurde von deinem Projekt gelöscht.",

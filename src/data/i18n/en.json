@@ -555,6 +555,7 @@
   "ide.upsert-handler-modal.title": "Choose hat block",
   "navbanner.burger-menu.label": "Menu",
   "navbanner.contact-link.label": "Contact us",
+  "navbanner.nav.label": "Main",
   "notable-changes.asset-changed.audio.delete.header": "Sound deleted",
   "notable-changes.asset-changed.audio.update.header": "Sound renamed",
   "notable-changes.asset-changed.flat.audio.delete.body": "Sound “{{assetDisplayName}}” deleted from your project.",

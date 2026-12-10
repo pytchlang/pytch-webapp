@@ -585,6 +585,7 @@
   "ide.upsert-handler-modal.title": "Roghnaigh bloc hata",
   "navbanner.burger-menu.label": "Roghchlár",
   "navbanner.contact-link.label": "Déan teagmháil linn",
+  "navbanner.nav.label": "Príomhroghchlár",
   "notable-changes.asset-changed.audio.delete.header": "Fuaim scriosta",
   "notable-changes.asset-changed.audio.update.header": "Fuaim athainmnithe",
   "notable-changes.asset-changed.flat.audio.delete.body": "Fuaim “{{assetDisplayName}}” scriosta ó do thionscadal.",
