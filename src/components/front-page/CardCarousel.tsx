@@ -4,6 +4,7 @@ import { EmptyProps } from "../../utils";
 import TutorialMiniCard from "../TutorialMiniCard";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import "./CardCarousel.scss";
+import { SectionWithHiddenH2 } from "../SectionWithHiddenH2";
 
 export const CardCarousel: React.FC<EmptyProps> = () => {
   const { t } = useTranslation("welcome");
@@ -85,7 +86,10 @@ export const CardCarousel: React.FC<EmptyProps> = () => {
     setIndexOffset((indexOffset + dIndex) % allCards.length);
 
   return (
-    <div className="CardCarousel">
+    <SectionWithHiddenH2
+      className="CardCarousel"
+      headingContent={t("card-carousel.heading")}
+    >
       <button className="prev-arrow" onClick={increaseOffsetFun(-1)}>
         <FontAwesomeIcon icon="chevron-left" />
       </button>
@@ -93,6 +97,6 @@ export const CardCarousel: React.FC<EmptyProps> = () => {
       <button className="next-arrow" onClick={increaseOffsetFun(1)}>
         <FontAwesomeIcon icon="chevron-right" />
       </button>
-    </div>
+    </SectionWithHiddenH2>
   );
 };
