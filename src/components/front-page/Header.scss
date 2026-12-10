@@ -48,6 +48,13 @@
     }
 
     .subgrid-video {
+      .video-container {
+        background: none;
+        border: none;
+        padding: 0;
+        display: block;
+      }
+
       svg {
         width: 50vw;
         @media screen and (min-width: 320px) {
@@ -64,6 +71,10 @@
         }
 
         filter: drop-shadow(0 0 12px black);
+      }
+
+      .video-container:focus-visible svg path {
+        fill: white;
       }
     }
 
