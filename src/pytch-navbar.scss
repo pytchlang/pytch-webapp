@@ -95,6 +95,9 @@
   }
 
   .burger-menu {
+    background: none;
+    border: none;
+    padding: 0;
     margin-right: 1rem;
     font-size: 32px;
     @include white-hover-yellow();

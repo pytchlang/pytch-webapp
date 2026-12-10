@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useId, useState } from "react";
 import { envVarOrDefault, withinSite } from "../env-utils";
 import { Link } from "./LinkWithinApp";
 import { pytchResearchSiteUrl } from "../constants";
@@ -50,8 +50,10 @@ const NavbarLanguageChooser: React.FC<EmptyProps> = () => {
 };
 
 export const NavBanner = () => {
+  const { t } = useTranslation("navbanner");
   const [menuIsExpanded, setMenuIsExpanded] = useState(false);
-  const menuRef = React.useRef<HTMLDivElement>(null);
+  const menuRef = React.useRef<HTMLButtonElement>(null);
+  const mainMenuId = useId();
 
   useEffect(() => {
     const menuDiv = menuRef.current;
@@ -99,10 +101,17 @@ export const NavBanner = () => {
             <NavbarLanguageChooser />
           </li>
         </ul>
-        <div className={burgerClass} onClick={toggleMenu} ref={menuRef}>
+        <button
+          className={burgerClass}
+          onClick={toggleMenu}
+          ref={menuRef}
+          aria-label={t("burger-menu.label")}
+          aria-expanded={menuIsExpanded}
+          aria-controls={mainMenuId}
+        >
           <FontAwesomeIcon icon={burgerIcon} />
-        </div>
-        <ul className={ulClass}>
+        </button>
+        <ul id={mainMenuId} className={ulClass}>
           <li>
             <a href={pytchResearchSiteUrl}>
               About

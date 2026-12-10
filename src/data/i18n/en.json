@@ -553,6 +553,7 @@
   "ide.upsert-handler-modal.empty-message-hint": "Please provide a message.",
   "ide.upsert-handler-modal.message-placeholder": "message",
   "ide.upsert-handler-modal.title": "Choose hat block",
+  "navbanner.burger-menu.label": "Menu",
   "notable-changes.asset-changed.audio.delete.header": "Sound deleted",
   "notable-changes.asset-changed.audio.update.header": "Sound renamed",
   "notable-changes.asset-changed.flat.audio.delete.body": "Sound “{{assetDisplayName}}” deleted from your project.",

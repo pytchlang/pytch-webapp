@@ -583,6 +583,7 @@
   "ide.upsert-handler-modal.empty-message-hint": "Cuir teachtaireacht ar fáil le do thoil.",
   "ide.upsert-handler-modal.message-placeholder": "teachtaireacht",
   "ide.upsert-handler-modal.title": "Roghnaigh bloc hata",
+  "navbanner.burger-menu.label": "Roghchlár",
   "notable-changes.asset-changed.audio.delete.header": "Fuaim scriosta",
   "notable-changes.asset-changed.audio.update.header": "Fuaim athainmnithe",
   "notable-changes.asset-changed.flat.audio.delete.body": "Fuaim “{{assetDisplayName}}” scriosta ó do thionscadal.",
