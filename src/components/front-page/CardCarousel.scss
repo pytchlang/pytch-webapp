@@ -102,6 +102,11 @@ $tutorial-mini-card-border-width: 3px;
         font: inherit;
         text-align: inherit;
         cursor: inherit;
+
+        // The ring goes round the whole card instead; see below.
+        &:focus-visible {
+          outline: none;
+        }
       }
 
       .screenshot-container {
@@ -115,8 +120,20 @@ $tutorial-mini-card-border-width: 3px;
         }
       }
 
-      &:hover .screenshot {
+      &:hover .screenshot,
+      &:has(.launch-demo:focus-visible) .screenshot {
         transform: scale(1.0625);
+      }
+
+      // A plain "outline: auto" would take the card's (white) text
+      // colour, invisible against the page.  So use the colour the
+      // browser uses for its own focus ring, where it supports naming
+      // it, with a solid dark ring as a fallback: browsers which don't
+      // know the colour name ignore the whole second declaration.
+      &:has(.launch-demo:focus-visible) {
+        outline: 2px solid $pytch-colour-main-blue;
+        outline: auto 1px -webkit-focus-ring-color;
+        outline-offset: 2px;
       }
 
       width: fit-content;
