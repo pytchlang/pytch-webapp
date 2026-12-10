@@ -38,12 +38,14 @@ const NavbarLanguageChooser: React.FC<EmptyProps> = () => {
     <NavDropdown className="NavbarLanguageChooser" title={toggleContent}>
       {kLanguagePreferenceOrder.map((lngCode) => {
         const lngName = languageDisplayName(lngCode);
+        const isCurrent = lngCode === resolvedLanguage;
         return (
           <NavDropdown.Item
             data-language-code={lngCode}
             key={lngCode}
             aria-label={lngName}
-            active={lngCode === resolvedLanguage}
+            active={isCurrent}
+            aria-current={isCurrent ? "true" : undefined}
             onClick={setLanguageFun(lngCode)}
           >
             {lngName}
