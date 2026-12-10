@@ -123,3 +123,43 @@ context("Interaction with the stage", () => {
     })
   );
 });
+
+context("Selection of stage content", () => {
+  beforeEach(() => {
+    cy.pytchExactlyOneProject();
+  });
+
+  // Use real (CDP) double-clicks, since Cypress's synthetic dblclick()
+  // does not make the browser select anything.
+  const doubleClickShouldNotSelect = (selector: string) => {
+    cy.window().then((win) => win.getSelection()?.removeAllRanges());
+    cy.get(selector).realClick({ clickCount: 2 });
+    cy.window().should((win) => {
+      const selection = win.getSelection();
+      expect(selection?.toString()).equal("");
+      expect(selection?.isCollapsed ?? true).equal(true);
+    });
+  };
+
+  it("does not select anything on double-click of stage", () => {
+    cy.pytchBuildCode(`
+      import pytch
+    `);
+    doubleClickShouldNotSelect("#pytch-speech-bubbles");
+  });
+
+  it("does not let user select speech-bubble text", () => {
+    cy.pytchBuildCode(`
+      import pytch
+
+      class Banana(pytch.Sprite):
+        Costumes = ["red-rectangle-80-60.png"]
+
+        @pytch.when_green_flag_clicked
+        def start(self):
+          self.say("Hello world")
+    `);
+    cy.pytchGreenFlag();
+    doubleClickShouldNotSelect("div.speech-bubble");
+  });
+});
