@@ -893,7 +893,6 @@
   "welcome.footer.logo-alt.tud": "Technological University Dublin",
   "welcome.header.subheading": "A bridge from <b>Scratch</b> to <b>Python</b>",
   "welcome.header.video.aria-label": "Video overview of Pytch",
-  "welcome.header.video.play-help": "Click here for an overview of Pytch!",
   "welcome.learn-python.description": "The online Pytch system provides an integrated development environment where students can write their code, run their programs, and choose resources from our media library.",
   "welcome.learn-python.heading": "Learn Python<br />with Pytch",
   "welcome.learn-python.one-big-program.heading": "One big program",
