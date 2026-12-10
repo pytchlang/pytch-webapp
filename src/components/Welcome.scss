@@ -6,8 +6,10 @@
 .welcome-text {
   font-size: 17px;
 
+  h1,
   h2,
   h3,
+  .h3,
   h4 {
     font-family: $pytch-title-font;
   }
@@ -23,7 +25,8 @@
       font-size: 32px;
     }
   }
-  h3 {
+  h3,
+  .h3 {
     font-size: 24px;
     @media screen and (min-width: 180px) {
       font-size: calc(100vw * 24 / 180);

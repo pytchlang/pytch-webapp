@@ -17,7 +17,7 @@ context("Internationalisation", () => {
 
     langSpecs.forEach(({ code, textMatch }) => {
       chooseLanguage(code);
-      cy.get("header h3").should("have.length", 1).contains(textMatch);
+      cy.get("header p.header").should("have.length", 1).contains(textMatch);
       chooseLanguage("en");
     });
   });

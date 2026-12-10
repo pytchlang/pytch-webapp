@@ -865,6 +865,7 @@
   "welcome.card-carousel.boing.title": "Boing",
   "welcome.card-carousel.catch.description": "In this introduction to coding in Pytch, you control a bird using the keyboard, and your job is to catch the star.",
   "welcome.card-carousel.catch.title": "Catch a star",
+  "welcome.card-carousel.heading": "Example Pytch projects",
   "welcome.card-carousel.qbert.description": "Jump around a pyramid of blocks, trying to change the whole stack yellow without falling off! Our version is adapted from one in <srcLink>Wireframe magazine</srcLink>, inspired by the 1982 arcade classic.",
   "welcome.card-carousel.qbert.title": "Q*bert",
   "welcome.card-carousel.splat.description": "A game where the player has to splat moles to score points. But if they miss, they lose all their points!",

@@ -59,12 +59,12 @@ export const Header: React.FC<EmptyProps> = () => {
       <div className="background-darken abs-0000" />
       <div className="content">
         <section aria-labelledby={bannerHeadingId} className="content-text">
-          <h2 id={bannerHeadingId} className="header">
+          <h1 id={bannerHeadingId} className="header">
             Pytch
-          </h2>
-          <h3 className="header">
+          </h1>
+          <p className="header h3">
             <Trans ns="welcome" i18nKey="header.subheading" />
-          </h3>
+          </p>
         </section>
 
         <SectionWithHiddenH2

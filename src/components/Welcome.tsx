@@ -42,7 +42,7 @@ const Welcome: React.FC<EmptyProps> = () => {
         <Header />
         <CodingJourney />
 
-        <h3 className="pytch-summary">{t("pytch-summary")}</h3>
+        <p className="pytch-summary h3">{t("pytch-summary")}</p>
 
         <NewsLink />
         <CardCarousel />

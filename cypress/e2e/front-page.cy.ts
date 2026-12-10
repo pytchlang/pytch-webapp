@@ -1,6 +1,6 @@
 /// <reference types="cypress" />
 
-import { assertModalWithTitle } from "./utils";
+import { assertHeadingOutline, assertModalWithTitle } from "./utils";
 
 context("Front page", () => {
   const urlWithinBase = (path: string) => {
@@ -175,6 +175,17 @@ context("Front page", () => {
       cy.go("back");
       assertVisibleCardNames(allNames.slice(0, 3));
     });
+  });
+
+  context("headings", () => {
+    [720, 1440].forEach((width) =>
+      it(`has valid outline at width ${width}`, () => {
+        cy.viewport(width, 960);
+        cy.visit("/");
+        cy.get(".TutorialMiniCard");
+        assertHeadingOutline();
+      })
+    );
   });
 
   context("video player", () => {

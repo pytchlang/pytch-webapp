@@ -15,7 +15,7 @@
     opacity: 0.8;
   }
 
-  h2.header {
+  h1.header {
     font-size: 40px;
     @media screen and (min-width: 200px) {
       font-size: 20vw;
@@ -27,7 +27,7 @@
     margin: 3.5rem 0rem 1.5rem;
   }
 
-  h3.header {
+  p.header {
     font-family: $pytch-body-font;
   }
 
@@ -78,7 +78,7 @@
       max-width: $width-breakpoint-md;
 
       .content-text {
-        h2 {
+        h1 {
           margin-top: 1rem;
         }
         margin: 0px 1rem 1rem;
