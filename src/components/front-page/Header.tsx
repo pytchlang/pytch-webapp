@@ -62,9 +62,9 @@ export const Header: React.FC<EmptyProps> = () => {
           <h1 id={bannerHeadingId} className="header">
             Pytch
           </h1>
-          <h3 className="header">
+          <p className="header h3">
             <Trans ns="welcome" i18nKey="header.subheading" />
-          </h3>
+          </p>
         </section>
 
         <SectionWithHiddenH2
