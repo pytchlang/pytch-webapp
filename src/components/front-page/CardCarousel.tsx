@@ -93,11 +93,19 @@ export const CardCarousel: React.FC<EmptyProps> = () => {
       className="CardCarousel"
       headingContent={t("card-carousel.heading")}
     >
-      <button className="prev-arrow" onClick={increaseOffsetFun(-1)}>
+      <button
+        className="prev-arrow"
+        aria-label={t("card-carousel.prev-button.aria-label")}
+        onClick={increaseOffsetFun(-1)}
+      >
         <FontAwesomeIcon icon="chevron-left" />
       </button>
       <div className="cards-content">{shownCards}</div>
-      <button className="next-arrow" onClick={increaseOffsetFun(1)}>
+      <button
+        className="next-arrow"
+        aria-label={t("card-carousel.next-button.aria-label")}
+        onClick={increaseOffsetFun(1)}
+      >
         <FontAwesomeIcon icon="chevron-right" />
       </button>
     </SectionWithHiddenH2>

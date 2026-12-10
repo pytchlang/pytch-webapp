@@ -140,9 +140,8 @@ context("Discoverable demos — languages", () => {
   // back to "en" rather than being empty.
   it("shows untranslated page strings in English (ga)", () => {
     chooseUiLanguage("ga");
-    cy.get(".NavbarLanguageChooser").should(
-      "have.attr",
-      "aria-label",
+    cy.get(".NavbarLanguageChooser .dropdown-toggle .visually-hidden").should(
+      "have.text",
       "Teanga"
     );
 

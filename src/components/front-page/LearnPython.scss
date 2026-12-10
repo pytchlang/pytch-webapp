@@ -77,6 +77,11 @@
     $screenshot-image-width: 270px;
     $laptop-image-height: 180px;
 
+    // Leave a gap between the laptop and the link's focus ring.
+    .annotated-screenshot a:focus-visible {
+      outline-offset: 6px;
+    }
+
     .LaptopScreenshot {
       width: fit-content;
 

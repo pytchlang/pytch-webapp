@@ -167,3 +167,38 @@
 .NavBarContent ul li .contact-us-link svg {
   margin: 0;
 }
+
+// Bootstrap replaces the browser's focus ring on .nav-link (the
+// dropdown toggles) with a faint box-shadow, almost invisible against
+// the navbar.  Go back to the browser's own ring, as the other links
+// have.  (A plain "outline: auto" would use the link's text colour.)
+.NavBar .nav-link:focus-visible {
+  outline: revert;
+  box-shadow: none;
+}
+
+// Bootstrap makes .nav-link a block, so in the burger menu its focus
+// ring would stretch to the right-hand edge of the page.
+.NavBar .nav-link {
+  width: fit-content;
+}
+
+// Give the focus ring some space from the link text, so that it is
+// easier to see against the dark navbar.
+.NavBar a:not(.dropdown-item):focus-visible,
+.NavBar button:focus-visible {
+  outline-offset: 5px;
+}
+
+// The logo image is as tall as the navbar, so a ring outside it would
+// be cut off at the top and hidden by the content below.  The image
+// has transparent space round the logo itself, so draw the ring
+// inside the image instead.  As an inline element, the link would be
+// only as tall as a line of text, and Firefox would draw the ring
+// round that, i.e., across the logo.
+.NavBar a:has(> img.home-link) {
+  display: flex;
+}
+.NavBar a:has(> img.home-link):focus-visible {
+  outline-offset: -4px;
+}

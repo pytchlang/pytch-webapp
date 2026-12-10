@@ -24,21 +24,28 @@ const NavbarLanguageChooser: React.FC<EmptyProps> = () => {
   const resolvedLanguage = useI18nResolvedLanguage();
   const setLanguageFun = useSetLanguageFun();
 
-  // Re-use translation for the IDE's language-chooser header.
+  // NavDropdown gives no way to pass props (e.g., aria-label) to its
+  // toggle, so name the toggle by visually-hidden content.  Re-use
+  // translation for the IDE's language-chooser header.
+  const toggleContent = (
+    <>
+      <FontAwesomeIcon icon="language" aria-hidden="true" />
+      <span className="visually-hidden">{t("language-chooser.header")}</span>
+    </>
+  );
+
   return (
-    <NavDropdown
-      aria-label={t("language-chooser.header")}
-      className="NavbarLanguageChooser"
-      title={<FontAwesomeIcon icon="language" />}
-    >
+    <NavDropdown className="NavbarLanguageChooser" title={toggleContent}>
       {kLanguagePreferenceOrder.map((lngCode) => {
         const lngName = languageDisplayName(lngCode);
+        const isCurrent = lngCode === resolvedLanguage;
         return (
           <NavDropdown.Item
             data-language-code={lngCode}
             key={lngCode}
             aria-label={lngName}
-            active={lngCode === resolvedLanguage}
+            active={isCurrent}
+            aria-current={isCurrent ? "true" : undefined}
             onClick={setLanguageFun(lngCode)}
           >
             {lngName}
@@ -161,7 +168,8 @@ export const NavBanner = () => {
               to="/#contact-info"
               onClick={() => setMenuIsExpanded(false)}
             >
-              <FontAwesomeIcon icon={["far", "envelope"]} />
+              <FontAwesomeIcon icon={["far", "envelope"]} aria-hidden="true" />
+              <span className="visually-hidden">{t("contact-link.label")}</span>
             </Link>
           </li>
         </ul>
