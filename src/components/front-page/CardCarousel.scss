@@ -81,6 +81,9 @@ $tutorial-mini-card-border-width: 3px;
           a {
             color: $pytch-colour-main-yellow;
             font-style: italic;
+            // Above the launch button's stretched hit area.
+            position: relative;
+            z-index: 2;
           }
         }
       }
