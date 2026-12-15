@@ -346,20 +346,22 @@ export function assertOnFrontPage() {
 /** Assert that the webapp is on the IDE for a program of the given
  * `programKind`, and that the program has finished loading. */
 export function assertInIDE(programKind: PytchProgramKind) {
-  cy.get(".ReadOnlyOverlay").should("not.exist");
-
   switch (programKind) {
     case "flat":
       cy.get(".EditorAndOutErr > .CodeEditor");
       cy.get(".StageAndActorsOrAssets").contains("Images and sounds");
-      return;
+      break;
     case "per-method":
       cy.get(".EditorAndOutErr > .Junior-ActorProperties-container");
       cy.get(".StageAndActorsOrAssets").contains("Stage and sprites");
-      return;
+      break;
     default:
       assertNever(programKind);
   }
+
+  // Check this last: before the IDE has rendered, there is no overlay,
+  // so the assertion would pass at once.
+  cy.get(".ReadOnlyOverlay").should("not.exist");
 }
 
 /** Get (as Cypress subject) the button of the activity-bar tab with
