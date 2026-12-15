@@ -43,6 +43,24 @@ export function interceptGetAsNotFound(url: string | RegExp) {
   return cy.intercept("GET", url, { statusCode: 404, body: "404 Not Found!" });
 }
 
+/** Hold back GET requests matching `url` until the returned function is
+ * called, then let them proceed: to an earlier matching intercept if
+ * there is one, otherwise to the server.  Clear the browser cache
+ * first, so a cached copy can't bypass the intercept.
+ *
+ * The caller should release the requests at the right point in the
+ * Cypress command queue, i.e., with `cy.then(release)`. */
+export function interceptGetWithGate(url: string | RegExp) {
+  const { promise: gate, resolve: release } = promiseAndResolve();
+  clearBrowserCache();
+
+  // Cypress waits for a Promise returned by the request handler before
+  // passing the request on.
+  cy.intercept("GET", url, () => gate);
+
+  return release;
+}
+
 export const kFlatLessonUrl = "/lesson/hello-world-lesson";
 export const kPerMethodLessonUrl = "/lesson/per-method-blue-invaders";
 export const kPerMethodProjectName = "Script-by-script Blue Invaders";
