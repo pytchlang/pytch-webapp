@@ -7,7 +7,6 @@ import {
 } from "./tutorials-data";
 import {
   createNewProject,
-  addRemoteAssetToProject,
   CreateProjectOptions,
   AddAssetDescriptor,
 } from "../database/indexed-db";
@@ -131,30 +130,13 @@ const createProjectFromTutorial = async (
 
   actions.setSlugCreating(tutorialSlug);
 
+  // These args include the project's assets, so that if fetching anything
+  // fails, we do not leave the user with an incomplete project.
   const createProjectArgs = await methods.projectCreationArgs();
   const project = await createNewProject(
     createProjectArgs.name,
     createProjectArgs.options
   );
-
-  // This is clunky.  For "flat" tutorials, we can load the assets here,
-  // but for "per-method" tutorials, the caller provides the actual
-  // assets in `options.assets`.  See the `createProjectFromTutorial()`
-  // thunk below.
-  const isPerMethod = createProjectArgs.options.program?.kind === "per-method";
-  const assetURLs = isPerMethod ? [] : await tutorialAssetURLs(tutorialSlug);
-
-  // It's enough to make the back-end database know about the assets
-  // belonging to the newly-created project, because when we navigate to
-  // the new project the front-end will fetch that information afresh.
-  // TODO: Some kind of cache layer so we don't push then fetch the
-  // exact same information.
-  //
-  // Use loop not Promise.all() to ensure assets are added in correct
-  // order:
-  for (const url of assetURLs) {
-    await addRemoteAssetToProject(project.id, url);
-  }
 
   actions.clearSlugCreating();
   methods.completionAction();
@@ -286,6 +268,7 @@ export const tutorialCollection: ITutorialCollection = {
                   interactionState: { chapterIndex: 0 },
                 },
                 program: PytchProgramOps.fromPythonCode(content.initialCode),
+                assets: await flatTutorialAssets(tutorialSlug),
               };
             }
             case "per-method": {
@@ -324,7 +307,8 @@ export const tutorialCollection: ITutorialCollection = {
               const program = PytchProgramOps.fromPythonCode(
                 content.completeCode
               );
-              return { summary, program };
+              const assets = await flatTutorialAssets(tutorialSlug);
+              return { summary, program, assets };
             }
             case "per-method": {
               return jrTutorialCheckpointCreateOptions(
