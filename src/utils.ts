@@ -280,7 +280,7 @@ export function parsedHtmlBody(
  * screen-reader user that a link opens in a new tab. */
 export type OpensInNewTabHint = { text: string; lang: string | undefined };
 
-const kOpensInNewTabHintClass = "opens-in-new-tab-hint";
+export const kOpensInNewTabHintClass = "opens-in-new-tab-hint";
 
 /** Set every `<a>` element within `root` to open in a new tab, so
  * that following a link in rendered content (a demo, or a tutorial)
