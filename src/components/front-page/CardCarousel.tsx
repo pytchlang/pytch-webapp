@@ -6,87 +6,89 @@ import { NewTabLink } from "../NewTabLink";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import "./CardCarousel.scss";
 import { SectionWithHiddenH2 } from "../SectionWithHiddenH2";
+import { useMediaQuery } from "../hooks/use-media-query";
+import { widthBreakpointMd, widthBreakpointXl } from "../../layout-constants";
+
+type CardSpec = {
+  key: "catch" | "boing" | "qbert" | "splat"; // Used within i18n keys
+  slug: string;
+  screenshotBasename: string;
+  sourceUrl?: string; // For the description's "srcLink", if it has one
+};
+
+// TODO: Replace the hard-coded list of tutorial mini-cards with something
+// driven by the pytch-tutorials repo?
+const kCardSpecs: Array<CardSpec> = [
+  {
+    key: "catch",
+    slug: "chase",
+    screenshotBasename: "screenshot.png",
+  },
+  {
+    key: "boing",
+    slug: "boing",
+    screenshotBasename: "summary-screenshot.png",
+    sourceUrl: "https://wireframe.raspberrypi.org/books/code-the-classics1",
+  },
+  {
+    key: "qbert",
+    slug: "qbert",
+    screenshotBasename: "screenshot.png",
+    sourceUrl: "https://wireframe.raspberrypi.org/issues/42",
+  },
+  {
+    key: "splat",
+    slug: "splat-the-moles",
+    screenshotBasename: "screenshot-w240.jpg",
+  },
+];
+
+/** Return a copy of `items` rotated so that it starts with the item at
+ * index `offset`. */
+function rotated<T>(items: Array<T>, offset: number): Array<T> {
+  return [...items.slice(offset), ...items.slice(0, offset)];
+}
+
+/** Return how many cards there is room to show side by side. */
+function useNCardsShown(): number {
+  const fitsTwo = useMediaQuery(`(min-width: ${widthBreakpointMd}px)`);
+  const fitsThree = useMediaQuery(`(min-width: ${widthBreakpointXl}px)`);
+  return fitsThree ? 3 : fitsTwo ? 2 : 1;
+}
 
 export const CardCarousel: React.FC<EmptyProps> = () => {
   const { t } = useTranslation("welcome");
   const [indexOffset, setIndexOffset] = useState(0);
+  const nCardsShown = useNCardsShown();
 
-  // TODO: Replace the hard-coded list of tutorial mini-cards with something
-  // driven by the pytch-tutorials repo?
-
-  const allCards: React.ReactNode[] = [];
-
-  allCards.push(
-    <TutorialMiniCard
-      key="catch"
-      title={t("card-carousel.catch.title")}
-      slug="chase"
-      screenshotBasename="screenshot.png"
-    >
-      <p>{t("card-carousel.catch.description")}</p>
-    </TutorialMiniCard>
+  const rotatedCards = rotated(kCardSpecs, indexOffset).map(
+    ({ key, slug, screenshotBasename, sourceUrl }, idx) => (
+      <TutorialMiniCard
+        key={key}
+        title={t(`card-carousel.${key}.title`)}
+        slug={slug}
+        screenshotBasename={screenshotBasename}
+        hidden={idx >= nCardsShown}
+      >
+        <p>
+          <Trans
+            ns="welcome"
+            i18nKey={`card-carousel.${key}.description`}
+            components={
+              sourceUrl != null
+                ? { srcLink: <NewTabLink href={sourceUrl} /> }
+                : {}
+            }
+          />
+        </p>
+      </TutorialMiniCard>
+    )
   );
 
-  allCards.push(
-    <TutorialMiniCard
-      key="boing"
-      title={t("card-carousel.boing.title")}
-      slug="boing"
-      screenshotBasename="summary-screenshot.png"
-    >
-      <p>
-        <Trans
-          ns="welcome"
-          i18nKey="card-carousel.boing.description"
-          components={{
-            srcLink: (
-              <NewTabLink href="https://wireframe.raspberrypi.org/books/code-the-classics1" />
-            ),
-          }}
-        />
-      </p>
-    </TutorialMiniCard>
-  );
-
-  allCards.push(
-    <TutorialMiniCard
-      key="qbert"
-      title={t("card-carousel.qbert.title")}
-      slug="qbert"
-      screenshotBasename="screenshot.png"
-    >
-      <p>
-        <Trans
-          ns="welcome"
-          i18nKey="card-carousel.qbert.description"
-          components={{
-            srcLink: (
-              <NewTabLink href="https://wireframe.raspberrypi.org/issues/42" />
-            ),
-          }}
-        />
-      </p>
-    </TutorialMiniCard>
-  );
-
-  allCards.push(
-    <TutorialMiniCard
-      key="splat"
-      title={t("card-carousel.splat.title")}
-      slug="splat-the-moles"
-      screenshotBasename="screenshot-w240.jpg"
-    >
-      <p>{t("card-carousel.splat.description")}</p>
-    </TutorialMiniCard>
-  );
-
-  const shownCards = [
-    ...allCards.slice(indexOffset),
-    ...allCards.slice(0, indexOffset),
-  ];
-
-  const increaseOffsetFun = (dIndex: number) => () =>
-    setIndexOffset((indexOffset + dIndex) % allCards.length);
+  const rotateBy = (dIndex: number) => {
+    const nCards = kCardSpecs.length;
+    setIndexOffset((indexOffset + dIndex + nCards) % nCards);
+  };
 
   return (
     <SectionWithHiddenH2
@@ -96,15 +98,15 @@ export const CardCarousel: React.FC<EmptyProps> = () => {
       <button
         className="prev-arrow"
         aria-label={t("card-carousel.prev-button.aria-label")}
-        onClick={increaseOffsetFun(-1)}
+        onClick={() => rotateBy(-1)}
       >
         <FontAwesomeIcon icon="chevron-left" />
       </button>
-      <div className="cards-content">{shownCards}</div>
+      <div className="cards-content">{rotatedCards}</div>
       <button
         className="next-arrow"
         aria-label={t("card-carousel.next-button.aria-label")}
-        onClick={increaseOffsetFun(1)}
+        onClick={() => rotateBy(1)}
       >
         <FontAwesomeIcon icon="chevron-right" />
       </button>

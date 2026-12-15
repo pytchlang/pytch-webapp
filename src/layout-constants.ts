@@ -5,6 +5,13 @@
 // This file must not import anything, so that vite.config.mts can
 // import it.
 
+// Breakpoints for viewport width, as used by Tailwind.
+export const widthBreakpointSm = 640;
+export const widthBreakpointMd = 768;
+export const widthBreakpointLg = 1024;
+export const widthBreakpointXl = 1280;
+export const widthBreakpoint2xl = 1536;
+
 /** Natural width of the stage, which is also the max width of the
  * stage in the IDE layout. */
 export const stageWidth = 480;

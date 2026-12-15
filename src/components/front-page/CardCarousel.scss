@@ -137,25 +137,11 @@ $tutorial-mini-card-border-width: 3px;
       }
 
       width: fit-content;
-      display: none;
-
-      &:first-child {
-        display: block;
-      }
+      display: block;
 
       @media screen and (min-width: $width-breakpoint-md) {
         margin-left: 1rem;
         margin-right: 1rem;
-
-        &:nth-child(2) {
-          display: block;
-        }
-      }
-
-      @media screen and (min-width: $width-breakpoint-xl) {
-        &:nth-child(3) {
-          display: block;
-        }
       }
     }
   }
