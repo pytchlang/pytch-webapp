@@ -17,12 +17,14 @@ type TutorialMiniCardProps = PropsWithChildren<{
   title: string;
   slug: string;
   screenshotBasename: string;
+  hidden: boolean;
 }>;
 
 const TutorialMiniCard: React.FC<TutorialMiniCardProps> = ({
   title,
   slug,
   screenshotBasename,
+  hidden,
   children,
 }) => {
   const tutorialsDataRoot = envVarOrFail("VITE_TUTORIALS_BASE");
@@ -47,7 +49,7 @@ const TutorialMiniCard: React.FC<TutorialMiniCardProps> = ({
   );
 
   return (
-    <Card body className={cardClass}>
+    <Card body className={cardClass} hidden={hidden}>
       <h3>
         <button
           className="launch-demo stretched-link"
