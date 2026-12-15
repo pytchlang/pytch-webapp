@@ -5,6 +5,11 @@ import * as layout from "./src/layout-constants";
 // use "@import", so variables declared at the top of each one are
 // visible in the files it imports.
 const layoutScssVariables = [
+  `$width-breakpoint-sm: ${layout.widthBreakpointSm}px;`,
+  `$width-breakpoint-md: ${layout.widthBreakpointMd}px;`,
+  `$width-breakpoint-lg: ${layout.widthBreakpointLg}px;`,
+  `$width-breakpoint-xl: ${layout.widthBreakpointXl}px;`,
+  `$width-breakpoint-2xl: ${layout.widthBreakpoint2xl}px;`,
   `$max-ide-stage-display-width: ${layout.stageWidth}px;`,
   `$min-ide-stage-display-width: ${layout.minIDEStageWidth}px;`,
   `$canvas-border-width: ${layout.canvasBorderPx}px;`,
