@@ -68,7 +68,7 @@ export const CardCarousel: React.FC<EmptyProps> = () => {
     )
   );
 
-  const shownCards = [
+  const rotatedCards = [
     ...allCards.slice(indexOffset),
     ...allCards.slice(0, indexOffset),
   ];
@@ -88,7 +88,7 @@ export const CardCarousel: React.FC<EmptyProps> = () => {
       >
         <FontAwesomeIcon icon="chevron-left" />
       </button>
-      <div className="cards-content">{shownCards}</div>
+      <div className="cards-content">{rotatedCards}</div>
       <button
         className="next-arrow"
         aria-label={t("card-carousel.next-button.aria-label")}
