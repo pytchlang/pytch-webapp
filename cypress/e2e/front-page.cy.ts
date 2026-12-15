@@ -131,11 +131,11 @@ context("Front page", () => {
     const assertVisibleCardNames = (expNames: Array<string>) => {
       cy.get(".card.TutorialMiniCard")
         .should("have.length", kTotalNCards)
-        .then(($alerts) => {
+        .should(($alerts) => {
           const gotNames = visibleCards($alerts).map(
             (elt) => elt.querySelector("h3")?.innerText
           );
-          cy.wrap(gotNames).should("deep.equal", expNames);
+          expect(gotNames).deep.equal(expNames);
         });
     };
 
