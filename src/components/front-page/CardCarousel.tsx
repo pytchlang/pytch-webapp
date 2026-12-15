@@ -41,11 +41,17 @@ const kCardSpecs: Array<CardSpec> = [
   },
 ];
 
+/** Return a copy of `items` rotated so that it starts with the item at
+ * index `offset`. */
+function rotated<T>(items: Array<T>, offset: number): Array<T> {
+  return [...items.slice(offset), ...items.slice(0, offset)];
+}
+
 export const CardCarousel: React.FC<EmptyProps> = () => {
   const { t } = useTranslation("welcome");
   const [indexOffset, setIndexOffset] = useState(0);
 
-  const allCards = kCardSpecs.map(
+  const rotatedCards = rotated(kCardSpecs, indexOffset).map(
     ({ key, slug, screenshotBasename, sourceUrl }) => (
       <TutorialMiniCard
         key={key}
@@ -68,13 +74,10 @@ export const CardCarousel: React.FC<EmptyProps> = () => {
     )
   );
 
-  const rotatedCards = [
-    ...allCards.slice(indexOffset),
-    ...allCards.slice(0, indexOffset),
-  ];
-
-  const increaseOffsetFun = (dIndex: number) => () =>
-    setIndexOffset((indexOffset + dIndex) % allCards.length);
+  const rotateBy = (dIndex: number) => {
+    const nCards = kCardSpecs.length;
+    setIndexOffset((indexOffset + dIndex + nCards) % nCards);
+  };
 
   return (
     <SectionWithHiddenH2
@@ -84,7 +87,7 @@ export const CardCarousel: React.FC<EmptyProps> = () => {
       <button
         className="prev-arrow"
         aria-label={t("card-carousel.prev-button.aria-label")}
-        onClick={increaseOffsetFun(-1)}
+        onClick={() => rotateBy(-1)}
       >
         <FontAwesomeIcon icon="chevron-left" />
       </button>
@@ -92,7 +95,7 @@ export const CardCarousel: React.FC<EmptyProps> = () => {
       <button
         className="next-arrow"
         aria-label={t("card-carousel.next-button.aria-label")}
-        onClick={increaseOffsetFun(1)}
+        onClick={() => rotateBy(1)}
       >
         <FontAwesomeIcon icon="chevron-right" />
       </button>
