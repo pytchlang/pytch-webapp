@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { Trans, useTranslation } from "react-i18next";
 import { EmptyProps } from "../../utils";
 import TutorialMiniCard from "../TutorialMiniCard";
+import { NewTabLink } from "../NewTabLink";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import "./CardCarousel.scss";
 import { SectionWithHiddenH2 } from "../SectionWithHiddenH2";
@@ -39,7 +40,7 @@ export const CardCarousel: React.FC<EmptyProps> = () => {
           i18nKey="card-carousel.boing.description"
           components={{
             srcLink: (
-              <a href="https://wireframe.raspberrypi.org/books/code-the-classics1" />
+              <NewTabLink href="https://wireframe.raspberrypi.org/books/code-the-classics1" />
             ),
           }}
         />
@@ -59,7 +60,9 @@ export const CardCarousel: React.FC<EmptyProps> = () => {
           ns="welcome"
           i18nKey="card-carousel.qbert.description"
           components={{
-            srcLink: <a href="https://wireframe.raspberrypi.org/issues/42" />,
+            srcLink: (
+              <NewTabLink href="https://wireframe.raspberrypi.org/issues/42" />
+            ),
           }}
         />
       </p>
