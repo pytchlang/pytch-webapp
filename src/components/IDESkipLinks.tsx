@@ -16,7 +16,6 @@ const SkipLink: React.FC<SkipLinkProps> = ({ focusTarget }) => {
   const label = t(key);
   return (
     <button
-      type="button"
       className="visually-hidden-focusable"
       aria-label={label}
       onClick={() => {
