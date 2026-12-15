@@ -1,14 +1,12 @@
 /// <reference types="cypress" />
 
-import { assertAccessibleName, assertInIDE, assertOnFrontPage } from "../utils";
+import {
+  assertAccessibleName,
+  assertInIDE,
+  assertOnFrontPage,
+  visitFrontPage,
+} from "../utils";
 import { kShiftTab } from "./utils";
-
-/** Visit the front page and wait until it has rendered, so that Tab
- * presses are not lost while it is still loading. */
-function visitFrontPage() {
-  cy.visit("/");
-  assertOnFrontPage();
-}
 
 type TabDirection = "forwards" | "backwards";
 

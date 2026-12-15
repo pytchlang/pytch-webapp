@@ -361,6 +361,13 @@ export function assertOnFrontPage() {
   cy.get(".welcome-text header .content-text h1").should("have.text", "Pytch");
 }
 
+/** Visit the front page and wait until it has rendered, so that, e.g.,
+ * Tab presses are not lost while it is still loading. */
+export function visitFrontPage() {
+  cy.visit("/");
+  assertOnFrontPage();
+}
+
 /** Assert that the webapp is on the IDE for a program of the given
  * `programKind`, and that the program has finished loading. */
 export function assertInIDE(programKind: PytchProgramKind) {
