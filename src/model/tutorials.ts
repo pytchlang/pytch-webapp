@@ -15,6 +15,7 @@ import { IPytchAppModel, PytchAppModelActions } from ".";
 import { PytchProgramOps } from "./pytch-program";
 import {
   assertNever,
+  basenameOfUrl,
   fetchMimeTypedArrayBuffer,
   fetchTextValue,
   propSetterAction,
@@ -162,6 +163,19 @@ const createProjectFromTutorial = async (
     path: `/ide/${project.id}`,
     opts: methods.navigateOptions?.(),
   });
+};
+
+/** Fetch the assets of the "flat" tutorial with the given slug. */
+const flatTutorialAssets = async (
+  tutorialSlug: string
+): Promise<Array<AddAssetDescriptor>> => {
+  const urls = await tutorialAssetURLs(tutorialSlug);
+  return Promise.all(
+    urls.map(async (url) => {
+      const { mimeType, data } = await fetchMimeTypedArrayBuffer(url);
+      return { name: basenameOfUrl(url), mimeType, data };
+    })
+  );
 };
 
 /** Return a new `CreateProjectOptions` instance specifying that the
