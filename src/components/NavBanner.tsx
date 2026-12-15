@@ -143,7 +143,7 @@ export const NavBanner = () => {
             <a href={withinSite("/doc/index.html")}>Help</a>
           </li>
           <li>
-            <NavDropdown title="Explore" id="basic-nav-dropdown">
+            <NavDropdown title="Explore" id="nav-explore-dropdown">
               <NavDropdown.Item as={Link} to={"/tutorials/"}>
                 Tutorials
               </NavDropdown.Item>
