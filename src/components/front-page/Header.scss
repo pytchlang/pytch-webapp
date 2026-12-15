@@ -49,9 +49,7 @@
 
     .subgrid-video {
       .video-container {
-        background: none;
-        border: none;
-        padding: 0;
+        @include plain-button();
         display: block;
       }
 

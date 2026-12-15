@@ -5,8 +5,12 @@
 // §8.41 Keyboard activation of a card creates the project
 // §11.56 Re-entering /demos after creating a project still works
 
-import { promiseAndResolve } from "../../../src/utils";
-import { assertInIDE, interceptGetAsNotFound } from "../utils";
+import {
+  assertInIDE,
+  interceptGetAsNotFound,
+  interceptGetWithGate,
+  visitFrontPage,
+} from "../utils";
 import {
   interceptDemoCatalogue,
   resetAndVisitDemosPage,
@@ -117,21 +121,17 @@ context("Discoverable demos — create project from demo", () => {
     // nav banner rather than by cy.visit().
     interceptDemoCatalogue();
     cy.pytchResetDatabase();
-    cy.visit("/");
+    visitFrontPage();
     cy.contains("Explore").click();
     cy.get(".dropdown-menu").contains("Demos").click();
     cy.wait("@demosIndex");
     cy.get(".demos-header");
 
     // Hold the zip fetch until the test releases it, so the flow is
-    // still in flight when we leave.
-    const { promise: gate, resolve: releaseZip } = promiseAndResolve();
-    cy.intercept("GET", `**/${kUniqueDemo.uuid}/en/project.zip`, (req) =>
-      gate.then(() =>
-        req.reply({
-          fixture: `demo-catalogue/${kUniqueDemo.uuid}/en/project.zip`,
-        })
-      )
+    // still in flight when we leave.  Once released, the request goes to
+    // the intercept set up by interceptDemoCatalogue().
+    const releaseZip = interceptGetWithGate(
+      `**/${kUniqueDemo.uuid}/en/project.zip`
     );
 
     typeSearch(kUniqueDemo.name);

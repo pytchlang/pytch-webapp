@@ -1,5 +1,7 @@
 /// <reference types="cypress" />
 
+import { visitFrontPage } from "./utils";
+
 const initIntercept = () => {
   cy.intercept({ pathname: "ok.txt" }, { body: "OK\n" }).as("ok-endpoint");
 };
@@ -14,7 +16,7 @@ const awaitInstrumentationEvent = () =>
 context("Send anonymous instrumentation events", () => {
   it("sends start-up event", () => {
     initIntercept();
-    cy.visit("/");
+    visitFrontPage();
     awaitInstrumentationEvent().should("equal", "render");
   });
 

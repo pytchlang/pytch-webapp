@@ -117,11 +117,13 @@ context("Interact with code editor", () => {
         .as("focusBeforeKbdCommand", { type: "static" })
         .type(spec.keyChord);
 
-      cy.pytchStdoutShouldEqual("");
-
       switch (spec.expectedFocus) {
         case "stage":
+          // Wait for the build to move focus before checking the output,
+          // because that check clicks on the "Output" tab, and the app
+          // does not move focus if the user does something meanwhile.
           cy.get("@focusBeforeKbdCommand").should("not.be.focused");
+          cy.pytchStdoutShouldEqual("");
           cy.focused().type("x");
           cy.pytchStdoutShouldEqual("hello\n");
           break;

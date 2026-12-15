@@ -43,6 +43,24 @@ export function interceptGetAsNotFound(url: string | RegExp) {
   return cy.intercept("GET", url, { statusCode: 404, body: "404 Not Found!" });
 }
 
+/** Hold back GET requests matching `url` until the returned function is
+ * called, then let them proceed: to an earlier matching intercept if
+ * there is one, otherwise to the server.  Clear the browser cache
+ * first, so a cached copy can't bypass the intercept.
+ *
+ * The caller should release the requests at the right point in the
+ * Cypress command queue, i.e., with `cy.then(release)`. */
+export function interceptGetWithGate(url: string | RegExp) {
+  const { promise: gate, resolve: release } = promiseAndResolve();
+  clearBrowserCache();
+
+  // Cypress waits for a Promise returned by the request handler before
+  // passing the request on.
+  cy.intercept("GET", url, () => gate);
+
+  return release;
+}
+
 export const kFlatLessonUrl = "/lesson/hello-world-lesson";
 export const kPerMethodLessonUrl = "/lesson/per-method-blue-invaders";
 export const kPerMethodProjectName = "Script-by-script Blue Invaders";
@@ -343,23 +361,32 @@ export function assertOnFrontPage() {
   cy.get(".welcome-text header .content-text h1").should("have.text", "Pytch");
 }
 
+/** Visit the front page and wait until it has rendered, so that, e.g.,
+ * Tab presses are not lost while it is still loading. */
+export function visitFrontPage() {
+  cy.visit("/");
+  assertOnFrontPage();
+}
+
 /** Assert that the webapp is on the IDE for a program of the given
  * `programKind`, and that the program has finished loading. */
 export function assertInIDE(programKind: PytchProgramKind) {
-  cy.get(".ReadOnlyOverlay").should("not.exist");
-
   switch (programKind) {
     case "flat":
       cy.get(".EditorAndOutErr > .CodeEditor");
       cy.get(".StageAndActorsOrAssets").contains("Images and sounds");
-      return;
+      break;
     case "per-method":
       cy.get(".EditorAndOutErr > .Junior-ActorProperties-container");
       cy.get(".StageAndActorsOrAssets").contains("Stage and sprites");
-      return;
+      break;
     default:
       assertNever(programKind);
   }
+
+  // Check this last: before the IDE has rendered, there is no overlay,
+  // so the assertion would pass at once.
+  cy.get(".ReadOnlyOverlay").should("not.exist");
 }
 
 /** Get (as Cypress subject) the button of the activity-bar tab with

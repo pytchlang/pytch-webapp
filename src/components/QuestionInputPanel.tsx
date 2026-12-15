@@ -67,7 +67,6 @@ const QuestionInputPanel = () => {
         ></Form.Control>
         <div className="icon-container">
           <button
-            type="button"
             className="check-button"
             onClick={submitAndYieldFocus}
             aria-label={t("question-input.submit")}

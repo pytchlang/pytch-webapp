@@ -4,8 +4,11 @@
 // §2 Recommended carousel
 // §11.55 Catalogue load is independent of the user's projects
 
-import { promiseAndResolve } from "../../../src/utils";
-import { interceptGetAsNotFound } from "../utils";
+import {
+  interceptGetAsNotFound,
+  interceptGetWithGate,
+  visitFrontPage,
+} from "../utils";
 import {
   interceptDemoCatalogue,
   visitDemosPage,
@@ -31,17 +34,11 @@ function activeRecommendedTitleShouldBe(name: string) {
 context("Discoverable demos — list page loading and fetch states", () => {
   // §1.1 / §1.2 — spinner while requesting, then content once available.
   it("shows a spinner while loading, then the content", () => {
-    // Register the standard intercepts first, then override the index
-    // with a reply held until the test releases it (the
-    // most-recently-registered intercept wins).  Cypress waits for a
-    // Promise returned by the request handler.
-    const { promise: gate, resolve: releaseIndex } = promiseAndResolve();
+    // Register the standard intercepts first: the most recently
+    // registered intercept sees a request first, so the index is held
+    // until the test releases it, then served by the standard one.
     interceptDemoCatalogue();
-    cy.intercept("GET", "**/index/all-demos.json", (req) =>
-      gate.then(() =>
-        req.reply({ fixture: "demo-catalogue/index/all-demos.json" })
-      )
-    );
+    const releaseIndex = interceptGetWithGate("**/index/all-demos.json");
 
     cy.visit("/demos/");
 
@@ -84,7 +81,7 @@ context("Discoverable demos — list page loading and fetch states", () => {
   // §1.6 — reachable from the nav banner's Explore dropdown.
   it("is reachable from the nav banner", () => {
     interceptDemoCatalogue();
-    cy.visit("/");
+    visitFrontPage();
     cy.contains("Explore").click();
     cy.get(".dropdown-menu").contains("Demos").click();
     cy.wait("@demosIndex");

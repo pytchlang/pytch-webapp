@@ -1,10 +1,9 @@
 /// <reference types="cypress" />
 
-import { promiseAndResolve } from "../../src/utils";
 import {
   assertAccessibleName,
-  clearBrowserCache,
   interceptGetAsNotFound,
+  interceptGetWithGate,
   getActivityBarTab,
   clickActivityTab,
 } from "./utils";
@@ -308,12 +307,7 @@ context("Key-nav help sidebar (slow load)", () => {
   it("takes focus only once content loaded", () => {
     cy.pytchExactlyOneProject();
 
-    // Hold the response until the test releases it.  Cypress waits for
-    // a Promise returned by the request handler before passing the
-    // request on.
-    const { promise: gate, resolve: releaseResponse } = promiseAndResolve();
-    clearBrowserCache();
-    cy.intercept("GET", "**/keyboard-shortcuts.json", () => gate);
+    const releaseResponse = interceptGetWithGate("**/keyboard-shortcuts.json");
 
     clickActivityTab("keynavhelp");
     cy.get(".KeyNavHelpSidebar .spinner-border");

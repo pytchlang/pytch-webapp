@@ -35,6 +35,17 @@
   transition: color 0.15s ease-in-out;
 }
 
+// Remove the browser's and Bootstrap's button look, keeping the
+// browser's focus ring.  Set colours etc. after including this.
+@mixin plain-button {
+  background: none;
+  border: none;
+  padding: 0;
+  color: inherit;
+  font: inherit;
+  text-align: inherit;
+}
+
 @mixin full-height-grid-center-center {
   height: 100%;
   display: grid;

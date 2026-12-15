@@ -1,4 +1,5 @@
 @import "./pytch-variables.scss";
+@import "./pytch-mixins.scss";
 
 @mixin white-hover-yellow() {
   color: white;
@@ -95,9 +96,7 @@
   }
 
   .burger-menu {
-    background: none;
-    border: none;
-    padding: 0;
+    @include plain-button();
     margin-right: 1rem;
     font-size: 32px;
     @include white-hover-yellow();
