@@ -4,7 +4,11 @@
 // §2 Recommended carousel
 // §11.55 Catalogue load is independent of the user's projects
 
-import { interceptGetAsNotFound, interceptGetWithGate } from "../utils";
+import {
+  interceptGetAsNotFound,
+  interceptGetWithGate,
+  visitFrontPage,
+} from "../utils";
 import {
   interceptDemoCatalogue,
   visitDemosPage,
@@ -77,7 +81,7 @@ context("Discoverable demos — list page loading and fetch states", () => {
   // §1.6 — reachable from the nav banner's Explore dropdown.
   it("is reachable from the nav banner", () => {
     interceptDemoCatalogue();
-    cy.visit("/");
+    visitFrontPage();
     cy.contains("Explore").click();
     cy.get(".dropdown-menu").contains("Demos").click();
     cy.wait("@demosIndex");

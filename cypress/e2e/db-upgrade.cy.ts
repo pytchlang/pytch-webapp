@@ -1,6 +1,7 @@
 /// <reference types="cypress" />
 
 import Dexie from "dexie";
+import { visitFrontPage } from "./utils";
 
 // Contents of the projectSummaries and projectPytchPrograms tables, as
 // captured from a v7 database created by the app.
@@ -43,11 +44,11 @@ context("Upgrade of database", () => {
   };
 
   it("converts tracked tutorial to linked content (v8)", () => {
-    cy.visit("/");
+    visitFrontPage();
     cy.fixture("db-upgrade/captured-v7-data.json").then(seedV7Database);
 
     // Re-load the app, which will upgrade the database.
-    cy.visit("/");
+    visitFrontPage();
 
     cy.fixture("db-upgrade/captured-v7-data.json").then(
       (dump: V7DatabaseDump) => {

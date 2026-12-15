@@ -9,7 +9,7 @@
 // strict metadata parsing are covered by unit tests.
 
 import { chooseUiLanguage } from "./discoverable-demos/utils";
-import { assertInIDE, clearBrowserCache } from "./utils";
+import { assertInIDE, clearBrowserCache, visitFrontPage } from "./utils";
 
 const kEnSlug = "script-by-script-shoot-the-fruit";
 const kGaSlug = "script-by-script-shoot-the-fruit--ga";
@@ -486,7 +486,7 @@ context("Names of projects created from tutorials", () => {
 
   // Likewise from the checkpoint route and the front-page carousel.
   it("names checkpoint project by display name", () => {
-    cy.visit("/");
+    visitFrontPage();
     chooseUiLanguage("en");
     cy.visit("/tutorial-checkpoint/script-by-script-boing/6");
     cy.get(".TutorialCard.start-at-chapter button").click();
@@ -495,7 +495,7 @@ context("Names of projects created from tutorials", () => {
   });
 
   it("names carousel demo by display name", () => {
-    cy.visit("/");
+    visitFrontPage();
     chooseUiLanguage("en");
     cy.viewport(1440, 960);
     cy.get(".card.TutorialMiniCard").contains("Boing").click();

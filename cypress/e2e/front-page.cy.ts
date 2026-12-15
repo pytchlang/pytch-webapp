@@ -1,6 +1,10 @@
 /// <reference types="cypress" />
 
-import { assertHeadingOutline, assertModalWithTitle } from "./utils";
+import {
+  assertHeadingOutline,
+  assertModalWithTitle,
+  visitFrontPage,
+} from "./utils";
 
 context("Front page", () => {
   const urlWithinBase = (path: string) => {
@@ -70,7 +74,7 @@ context("Front page", () => {
 
     beforeEach(() => {
       cy.viewport(720, 960);
-      cy.visit("/");
+      visitFrontPage();
     });
 
     it("looks OK", () => {
@@ -105,7 +109,7 @@ context("Front page", () => {
   context("wide viewport", () => {
     beforeEach(() => {
       cy.viewport(1024, 960);
-      cy.visit("/");
+      visitFrontPage();
     });
 
     it("looks OK", () => {
@@ -141,7 +145,7 @@ context("Front page", () => {
 
     const allNames = ["Catch a star", "Boing", "Q*bert", "Splat the moles"];
 
-    beforeEach(() => cy.visit("/"));
+    beforeEach(visitFrontPage);
 
     it("shows correct number", () => {
       cy.viewport(720, 960);
@@ -181,7 +185,7 @@ context("Front page", () => {
     [720, 1440].forEach((width) =>
       it(`has valid outline at width ${width}`, () => {
         cy.viewport(width, 960);
-        cy.visit("/");
+        visitFrontPage();
         cy.get(".TutorialMiniCard");
         assertHeadingOutline();
       })
@@ -190,7 +194,7 @@ context("Front page", () => {
 
   context("video player", () => {
     beforeEach(() => {
-      cy.visit("/");
+      visitFrontPage();
     });
 
     it("opens and closes", () => {

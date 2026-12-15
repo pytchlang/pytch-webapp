@@ -6,6 +6,7 @@ import {
   interceptGetAsNotFound,
   jumpToTutorialChapter,
   launchShareTutorialModal,
+  visitFrontPage,
   withDownloadedZipfile,
 } from "./utils";
 import { assertTwoStateSwitchState, settleModalDialog } from "./junior/utils";
@@ -13,7 +14,7 @@ import { LinkedFlatTutorialRef } from "../../src/model/flat-tutorial";
 
 context("Work with tutorials list", () => {
   it("shows list of tutorials", () => {
-    cy.visit("/");
+    visitFrontPage();
     cy.pytchTutorialsFromHome();
     cy.contains("Boing");
     // Expect some "beginner" and some "advanced":

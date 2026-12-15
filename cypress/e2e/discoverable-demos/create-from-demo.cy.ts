@@ -9,6 +9,7 @@ import {
   assertInIDE,
   interceptGetAsNotFound,
   interceptGetWithGate,
+  visitFrontPage,
 } from "../utils";
 import {
   interceptDemoCatalogue,
@@ -120,7 +121,7 @@ context("Discoverable demos — create project from demo", () => {
     // nav banner rather than by cy.visit().
     interceptDemoCatalogue();
     cy.pytchResetDatabase();
-    cy.visit("/");
+    visitFrontPage();
     cy.contains("Explore").click();
     cy.get(".dropdown-menu").contains("Demos").click();
     cy.wait("@demosIndex");
