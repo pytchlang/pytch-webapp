@@ -5,7 +5,7 @@ import {
 } from "./user-interactions/create-project";
 import { AddAssetsFlow, addAssetsFlow } from "./user-interactions/add-assets";
 import { FocusTarget } from "./junior/edit-state";
-import { assertNever } from "../utils";
+import { assertNever, propSetterAction } from "../utils";
 import {
   AddClipArtFlow,
   addClipArtFlow,
@@ -155,6 +155,12 @@ export interface IIDELayout {
   helpSidebar: IHelpSidebar;
   demoSidebar: IDemoSidebar;
   keyboardShortcutsHelpContent: KeyboardShortcutsHelpContent;
+
+  /** Text telling screen-reader users that the IDE has opened, or the
+   * empty string if the user is not in the IDE. */
+  arrivalStatus: string;
+  setArrivalStatus: SAction<string>;
+
   _setIsFullScreen: SAction<boolean>;
   setIsFullScreen: SThunk<boolean>;
   ensureNotFullScreen: SThunk<EnterIDEReason>;
@@ -198,6 +204,10 @@ export const fullScreenStageDisplaySize = (controlsHeight = 36) => {
 export const ideLayout: IIDELayout = {
   fullScreenState: { isFullScreen: false },
   coordsChooser,
+
+  arrivalStatus: "",
+  setArrivalStatus: propSetterAction("arrivalStatus"),
+
   _setIsFullScreen: action((state, isFullScreen) => {
     if (isFullScreen === state.fullScreenState.isFullScreen) {
       console.warn(`trying to set isFullScreen ${isFullScreen} but is already`);

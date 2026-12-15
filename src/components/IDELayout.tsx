@@ -1,6 +1,6 @@
-import React, { KeyboardEventHandler, useEffect } from "react";
+import React, { KeyboardEventHandler, useEffect, useEffectEvent } from "react";
 import classNames from "classnames";
-import { useStoreState } from "../store";
+import { useStoreActions, useStoreState } from "../store";
 import { useJrEditState } from "./Junior/hooks";
 import { assertNever, EmptyProps } from "../utils";
 import { DivSettingWindowTitle } from "./DivSettingWindowTitle";
@@ -44,6 +44,10 @@ export const IDELayout: React.FC<EmptyProps> = () => {
     (state) => state.ideLayout.fullScreenState.isFullScreen
   );
 
+  const setArrivalStatus = useStoreActions(
+    (actions) => actions.ideLayout.setArrivalStatus
+  );
+
   useActionAsEffect((actions) => actions.reloadServer.maybeConnect);
 
   useEffect(
@@ -60,6 +64,17 @@ export const IDELayout: React.FC<EmptyProps> = () => {
     // Only force focus on first render:
     []
   );
+
+  // Use useEffectEvent() to announce arrival just once, when first
+  // rendered, and not again if, e.g., projectName changes.
+  const announceArrival = useEffectEvent(() => {
+    const replace = { name: projectName };
+    setArrivalStatus(t("project-ready.status", { replace }));
+  });
+  useEffect(() => {
+    announceArrival();
+    return () => setArrivalStatus("");
+  }, [setArrivalStatus]);
 
   if (isFullScreen) {
     return <FullScreenLayout />;

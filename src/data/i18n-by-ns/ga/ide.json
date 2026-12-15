@@ -69,6 +69,7 @@
   "project-action.screenshot": "Gabháil scáileáin",
   "project-action.show-coords": "Taispeáin comhordanáidí",
   "project-action.show-tooltips": "Taispeáin leideanna uirlise",
+  "project-ready.status": "Tionscadal réidh: {{name}}",
   "question-input.answer": "D'fhreagra",
   "question-input.submit": "Seol an freagra",
   "script.accessible-name": "script {{position}} as {{total}}: {{hatBlock}}",
