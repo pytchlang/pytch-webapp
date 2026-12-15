@@ -7,77 +7,65 @@ import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import "./CardCarousel.scss";
 import { SectionWithHiddenH2 } from "../SectionWithHiddenH2";
 
+type CardSpec = {
+  key: "catch" | "boing" | "qbert" | "splat"; // Used within i18n keys
+  slug: string;
+  screenshotBasename: string;
+  sourceUrl?: string; // For the description's "srcLink", if it has one
+};
+
+// TODO: Replace the hard-coded list of tutorial mini-cards with something
+// driven by the pytch-tutorials repo?
+const kCardSpecs: Array<CardSpec> = [
+  {
+    key: "catch",
+    slug: "chase",
+    screenshotBasename: "screenshot.png",
+  },
+  {
+    key: "boing",
+    slug: "boing",
+    screenshotBasename: "summary-screenshot.png",
+    sourceUrl: "https://wireframe.raspberrypi.org/books/code-the-classics1",
+  },
+  {
+    key: "qbert",
+    slug: "qbert",
+    screenshotBasename: "screenshot.png",
+    sourceUrl: "https://wireframe.raspberrypi.org/issues/42",
+  },
+  {
+    key: "splat",
+    slug: "splat-the-moles",
+    screenshotBasename: "screenshot-w240.jpg",
+  },
+];
+
 export const CardCarousel: React.FC<EmptyProps> = () => {
   const { t } = useTranslation("welcome");
   const [indexOffset, setIndexOffset] = useState(0);
 
-  // TODO: Replace the hard-coded list of tutorial mini-cards with something
-  // driven by the pytch-tutorials repo?
-
-  const allCards: React.ReactNode[] = [];
-
-  allCards.push(
-    <TutorialMiniCard
-      key="catch"
-      title={t("card-carousel.catch.title")}
-      slug="chase"
-      screenshotBasename="screenshot.png"
-    >
-      <p>{t("card-carousel.catch.description")}</p>
-    </TutorialMiniCard>
-  );
-
-  allCards.push(
-    <TutorialMiniCard
-      key="boing"
-      title={t("card-carousel.boing.title")}
-      slug="boing"
-      screenshotBasename="summary-screenshot.png"
-    >
-      <p>
-        <Trans
-          ns="welcome"
-          i18nKey="card-carousel.boing.description"
-          components={{
-            srcLink: (
-              <NewTabLink href="https://wireframe.raspberrypi.org/books/code-the-classics1" />
-            ),
-          }}
-        />
-      </p>
-    </TutorialMiniCard>
-  );
-
-  allCards.push(
-    <TutorialMiniCard
-      key="qbert"
-      title={t("card-carousel.qbert.title")}
-      slug="qbert"
-      screenshotBasename="screenshot.png"
-    >
-      <p>
-        <Trans
-          ns="welcome"
-          i18nKey="card-carousel.qbert.description"
-          components={{
-            srcLink: (
-              <NewTabLink href="https://wireframe.raspberrypi.org/issues/42" />
-            ),
-          }}
-        />
-      </p>
-    </TutorialMiniCard>
-  );
-
-  allCards.push(
-    <TutorialMiniCard
-      key="splat"
-      title={t("card-carousel.splat.title")}
-      slug="splat-the-moles"
-      screenshotBasename="screenshot-w240.jpg"
-    >
-      <p>{t("card-carousel.splat.description")}</p>
-    </TutorialMiniCard>
+  const allCards = kCardSpecs.map(
+    ({ key, slug, screenshotBasename, sourceUrl }) => (
+      <TutorialMiniCard
+        key={key}
+        title={t(`card-carousel.${key}.title`)}
+        slug={slug}
+        screenshotBasename={screenshotBasename}
+      >
+        <p>
+          <Trans
+            ns="welcome"
+            i18nKey={`card-carousel.${key}.description`}
+            components={
+              sourceUrl != null
+                ? { srcLink: <NewTabLink href={sourceUrl} /> }
+                : {}
+            }
+          />
+        </p>
+      </TutorialMiniCard>
+    )
   );
 
   const shownCards = [
