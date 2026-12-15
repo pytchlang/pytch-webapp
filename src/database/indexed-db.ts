@@ -10,7 +10,13 @@ import {
   AssetTransform,
   AssetTransformOps,
 } from "../model/asset";
-import { delaySeconds, failIfNull, hexSHA256, PYTCH_CYPRESS } from "../utils";
+import {
+  basenameOfUrl,
+  delaySeconds,
+  failIfNull,
+  hexSHA256,
+  PYTCH_CYPRESS,
+} from "../utils";
 import { PytchProgram } from "../model/pytch-program-types";
 import { PytchProgramOps } from "../model/pytch-program";
 import {
@@ -44,11 +50,6 @@ class PytchDuplicateAssetNameError extends Error {
     });
   }
 }
-
-const _basenameOfUrl = (url: string): string => {
-  const parts = url.split("/");
-  return parts[parts.length - 1];
-};
 
 // Quite a lot of overlap between this and the ProjectSummaryRecord
 // type.  Can this be fixed?
@@ -679,7 +680,7 @@ export class DexieStorage extends Dexie {
 
     const data = await rawResp.arrayBuffer();
 
-    const localName = customLocalName ?? _basenameOfUrl(url);
+    const localName = customLocalName ?? basenameOfUrl(url);
 
     return this.addAssetToProject(projectId, localName, mimeType, data);
   }
