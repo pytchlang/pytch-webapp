@@ -269,10 +269,8 @@ async function fetchOkResponse(...args: Parameters<typeof fetch>) {
   return response;
 }
 
-export async function fetchTextValue(...args: Parameters<typeof fetch>) {
-  const response = await fetchOkResponse(...args);
-  const value = await response.text();
-  return value;
+export function fetchTextValue(url: string): Promise<string> {
+  return fetchResource(url, (response) => response.text());
 }
 
 export async function fetchParsedJsonValue(...args: Parameters<typeof fetch>) {
