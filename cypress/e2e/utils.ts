@@ -563,6 +563,21 @@ export function assertAccessibleName(
   });
 }
 
+/** Assert that the one element yielded by `chain` has an accessible
+ * description, via a single `aria-describedby` id, containing the given
+ * text. */
+export function assertDescriptionContains(
+  chain: Cypress.Chainable<JQuery<HTMLElement>>,
+  expText: string
+) {
+  chain
+    .should("have.length", 1)
+    .invoke("attr", "aria-describedby")
+    .then((descrId) => {
+      cy.get(`[id="${descrId}"]`).should("contain.text", expText);
+    });
+}
+
 /** Assert that the page's headings form a valid outline: exactly one
  * H1, and no heading more than one level below the heading before it
  * (e.g., no H1 then H3).  Headings are `h1`–`h6` elements and elements
