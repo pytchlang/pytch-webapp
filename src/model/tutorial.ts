@@ -1,4 +1,9 @@
-import { failIfNull, isDivOfClass } from "../utils";
+import {
+  failIfNull,
+  fetchParsedJsonValue,
+  fetchTextValue,
+  isDivOfClass,
+} from "../utils";
 import { envVarOrFail } from "../env-utils";
 import {
   TutorialSlugAndMetadata,
@@ -27,34 +32,11 @@ export const tutorialUrl = (relativeUrl: string) => {
   return [tutorialsDataRoot, relativeUrl].join("/");
 };
 
-const fetchTutorialResourceOrThrow = async (relativeUrl: string) => {
-  const url = tutorialUrl(relativeUrl);
+export const tutorialResourceText = (relativeUrl: string): Promise<string> =>
+  fetchTextValue(tutorialUrl(relativeUrl));
 
-  const response = await fetch(url);
-  if (!response.ok)
-    throw new Error(
-      `failed to fetch tutorial resource "${relativeUrl}":` +
-        ` "${response.statusText}"`
-    );
-
-  return response;
-};
-
-export const tutorialResourceText = async (
-  relativeUrl: string
-): Promise<string> => {
-  const response = await fetchTutorialResourceOrThrow(relativeUrl);
-  return await response.text();
-};
-
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-type PromiseOfAny = Promise<any>;
-export const tutorialResourceParsedJson = async (
-  relativeUrl: string
-): PromiseOfAny => {
-  const response = await fetchTutorialResourceOrThrow(relativeUrl);
-  return await response.json();
-};
+export const tutorialResourceParsedJson = (relativeUrl: string) =>
+  fetchParsedJsonValue(tutorialUrl(relativeUrl));
 
 export const patchImageSrcURLs = (slug: string, node: Node) => {
   if (!(node instanceof HTMLElement)) {
