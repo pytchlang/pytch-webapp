@@ -233,6 +233,31 @@ export class ResourceFetchError extends Error {
   }
 }
 
+/** Fetch the resource at `url` and return its content as extracted by
+ * `contentFromResponse()`.  Throw a `ResourceFetchError` if the request
+ * fails, the response's status is not "ok", or
+ * `contentFromResponse()` fails.
+ *
+ * To keep that error meaning "could not get the content",
+ * `contentFromResponse()` should do no more than read the response's
+ * body.  Callers should do any interpretation of it separately. */
+async function fetchResource<ContentT>(
+  url: string,
+  contentFromResponse: (response: Response) => Promise<ContentT>
+): Promise<ContentT> {
+  try {
+    const response = await fetch(url);
+    if (!response.ok) {
+      throw new Error(`HTTP ${response.status} ${response.statusText}`.trim());
+    }
+    return await contentFromResponse(response);
+  } catch (err) {
+    throw new ResourceFetchError(
+      `failed to fetch "${url}": ${(err as Error).message}`
+    );
+  }
+}
+
 /** Fetch the given resource, throwing an error (which describes the
  * URL and HTTP status) if the response's status is not "ok". */
 async function fetchOkResponse(...args: Parameters<typeof fetch>) {
