@@ -258,17 +258,6 @@ async function fetchResource<ContentT>(
   }
 }
 
-/** Fetch the given resource, throwing an error (which describes the
- * URL and HTTP status) if the response's status is not "ok". */
-async function fetchOkResponse(...args: Parameters<typeof fetch>) {
-  const response = await fetch(...args);
-  if (!response.ok) {
-    const status = `${response.status} ${response.statusText}`.trim();
-    throw new Error(`failed to fetch "${response.url}": HTTP ${status}`);
-  }
-  return response;
-}
-
 export function fetchTextValue(url: string): Promise<string> {
   return fetchResource(url, (response) => response.text());
 }
