@@ -1,7 +1,18 @@
 import { PytchProgramKind } from "../../src/model/pytch-program-types";
+import { chooseUiLanguage } from "./discoverable-demos/utils";
 import { assertInIDE, clickActivityTab } from "./utils";
 
 context("Internationalisation", () => {
+  const pageLanguageShouldBe = (code: string) =>
+    cy.get("html").should("have.attr", "lang", code);
+
+  const languageNamesShouldBeMarkedUp = (chooserSelector: string) =>
+    ["en", "ga", "de"].forEach((code) =>
+      cy
+        .get(`${chooserSelector} [data-language-code="${code}"]`)
+        .should("have.attr", "lang", code)
+    );
+
   it("language choice on front page", () => {
     cy.pytchResetDatabase();
 
@@ -18,8 +29,23 @@ context("Internationalisation", () => {
     langSpecs.forEach(({ code, textMatch }) => {
       chooseLanguage(code);
       cy.get("header p.header").should("have.length", 1).contains(textMatch);
+      pageLanguageShouldBe(code);
       chooseLanguage("en");
+      pageLanguageShouldBe("en");
     });
+
+    cy.get(".NavbarLanguageChooser a.dropdown-toggle").click();
+    languageNamesShouldBeMarkedUp(".NavbarLanguageChooser");
+  });
+
+  it("page language is right after reload", () => {
+    cy.pytchResetDatabase();
+    chooseUiLanguage("de");
+    pageLanguageShouldBe("de");
+    cy.reload();
+    pageLanguageShouldBe("de");
+    chooseUiLanguage("en");
+    pageLanguageShouldBe("en");
   });
 
   type Spec = {
@@ -60,8 +86,11 @@ context("Internationalisation", () => {
         cy.get(".StandardOutputPane .info-pane-placeholder").contains(
           textMatch
         );
+        pageLanguageShouldBe(code);
         chooseLanguage("en");
       });
+
+      languageNamesShouldBeMarkedUp(".LanguageChooser");
     });
   });
 });
