@@ -47,6 +47,7 @@ const NavbarLanguageChooser: React.FC<EmptyProps> = () => {
           <NavDropdown.Item
             data-language-code={lngCode}
             key={lngCode}
+            lang={lngCode}
             aria-label={lngName}
             active={isCurrent}
             aria-current={isCurrent ? "true" : undefined}
