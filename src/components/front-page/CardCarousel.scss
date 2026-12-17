@@ -54,10 +54,8 @@ $tutorial-mini-card-border-width: 3px;
       background-color: $pytch-colour-main-blue;
       color: white;
 
-      &.enabled {
-        @include background-color-as-button($pytch-colour-main-blue);
-        cursor: pointer;
-      }
+      @include background-color-as-button($pytch-colour-main-blue);
+      cursor: pointer;
 
       margin: 0.5rem 0px;
       position: relative;

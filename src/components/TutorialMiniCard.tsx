@@ -1,8 +1,6 @@
 import React, { PropsWithChildren } from "react";
-import { useStoreActions, useStoreState } from "../store";
+import { useRunFlow } from "../model";
 import { envVarOrFail } from "../env-utils";
-import { LoadingOverlay } from "./LoadingOverlay";
-import classNames from "classnames";
 import { Card } from "react-bootstrap";
 
 // TODO: Replace this temporary solution with something more integrated
@@ -29,32 +27,15 @@ const TutorialMiniCard: React.FC<TutorialMiniCardProps> = ({
 }) => {
   const tutorialsDataRoot = envVarOrFail("VITE_TUTORIALS_BASE");
 
-  const maybeSlugCreating = useStoreState(
-    (state) => state.tutorialCollection.maybeSlugCreating
-  );
-  const createDemoFromTutorial = useStoreActions(
-    (actions) => actions.tutorialCollection.createDemoFromTutorial
-  );
+  const runCreateProject = useRunFlow((f) => f.createProjectFromTutorialFlow);
 
-  const loadingSomeDemo = maybeSlugCreating != null;
-  const loadingThisDemo = maybeSlugCreating === slug;
-
-  const maybeLaunchDemo = loadingSomeDemo
-    ? () => void 0
-    : () => createDemoFromTutorial(slug);
-
-  const cardClass = classNames(
-    "TutorialMiniCard",
-    loadingSomeDemo ? "disabled" : "enabled"
-  );
+  const launchDemo = () =>
+    runCreateProject({ kind: "demo", slug, displayName: title });
 
   return (
-    <Card body className={cardClass} hidden={hidden}>
+    <Card body className="TutorialMiniCard" hidden={hidden}>
       <h3>
-        <button
-          className="launch-demo stretched-link"
-          onClick={maybeLaunchDemo}
-        >
+        <button className="launch-demo stretched-link" onClick={launchDemo}>
           {title}
         </button>
       </h3>
@@ -66,7 +47,6 @@ const TutorialMiniCard: React.FC<TutorialMiniCardProps> = ({
         />
       </p>
       <div className="description">{children}</div>
-      <LoadingOverlay show={loadingThisDemo} />
     </Card>
   );
 };
