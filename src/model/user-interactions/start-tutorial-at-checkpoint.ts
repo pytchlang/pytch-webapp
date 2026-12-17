@@ -1,10 +1,13 @@
 import { IPytchAppModel, PytchAppModelActions } from "..";
+import { NavigationAbandonmentGuard } from "../../navigation-abandonment-guard";
 import { failIfNull, parsedHtmlBody } from "../../utils";
+import { createAndOpenProject } from "../create-and-open-project";
 import { patchImageSrcURLs, tutorialResourceText } from "../tutorial";
 import {
   TutorialLanguage,
   tutorialMetadataFromElement,
 } from "../tutorial-metadata";
+import { tutorialProjectCreationArgs } from "../tutorials";
 import {
   alwaysSubmittable,
   asyncUserFlowSlice,
@@ -82,15 +85,26 @@ async function prepare(
 
 async function attempt(
   runState: StartTutorialAtCheckpointRunState,
-  actions: PytchAppModelActions
+  actions: PytchAppModelActions,
+  navGuard: NavigationAbandonmentGuard
 ): Promise<VoidOutcome> {
-  await actions.tutorialCollection.createProjectFromTutorial({
-    slug: runState.slug,
-    chapterIndex: runState.chapterIndex,
-    navigateWithReplace: true,
+  const { slug, chapterIndex } = runState;
+  const creationArgs = await navGuard.throwIfAbandoned(
+    tutorialProjectCreationArgs(slug, chapterIndex)
+  );
+  await createAndOpenProject(creationArgs, actions, navGuard, {
+    replace: true,
   });
 
   return noModalWithVoid;
+}
+
+function onCompleted(
+  _runState: StartTutorialAtCheckpointRunState,
+  _outcomeNub: void,
+  actions: PytchAppModelActions
+) {
+  actions.ideLayout.dismissButtonTour();
 }
 
 // No "pulse notable change" needed because the only non-error outcome
@@ -100,5 +114,5 @@ async function attempt(
 export let startTutorialAtCheckpointFlow: StartTutorialAtCheckpointFlow =
   asyncUserFlowSlice(
     {},
-    { prepare, isSubmittable: alwaysSubmittable, attempt }
+    { prepare, isSubmittable: alwaysSubmittable, attempt, onCompleted }
   );
