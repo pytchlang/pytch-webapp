@@ -274,11 +274,16 @@ export type MimeTypedArrayBuffer = {
 };
 
 export async function fetchMimeTypedArrayBuffer(
-  ...args: Parameters<typeof fetch>
+  url: string
 ): Promise<MimeTypedArrayBuffer> {
-  const rawResp = await fetch(...args);
-  const mimeType = guessedMimeType(rawResp);
-  const data = await rawResp.arrayBuffer();
+  const { response, data } = await fetchResource(url, async (response) => ({
+    response,
+    data: await response.arrayBuffer(),
+  }));
+
+  // Guess separately from fetching, because failure to do so is not a
+  // problem with the fetch.
+  const mimeType = guessedMimeType(response);
   return { mimeType, data };
 }
 
