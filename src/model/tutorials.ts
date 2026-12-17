@@ -101,7 +101,7 @@ function newProjectText(
   });
 }
 
-type ProjectCreationArgs = {
+export type ProjectCreationArgs = {
   name: string;
   options: CreateProjectOptions;
 };
@@ -222,6 +222,55 @@ const jrTutorialCheckpointCreateOptions = async (
   };
 };
 
+/** Return what is needed to create a project following the tutorial with
+ * the given slug, from the start of the chapter with the given index,
+ * fetching the project's assets and everything else required. */
+export async function tutorialProjectCreationArgs(
+  tutorialSlug: string,
+  chapterIndex: number
+): Promise<ProjectCreationArgs> {
+  const content = await tutorialContent(tutorialSlug);
+  const displayName = content.metadata.displayName;
+
+  // TODO: Can this be tidied up?
+  const options: CreateProjectOptions = await (async () => {
+    switch (content.metadata.programKind) {
+      case "flat": {
+        if (chapterIndex !== 0) {
+          throw new Error(
+            'cannot create project for "flat" tutorial other than at start'
+          );
+        }
+
+        return {
+          summary: newProjectText("summary", "tutorial", displayName),
+          linkedContentRef: {
+            kind: "flat-tutorial",
+            name: tutorialSlug,
+            interactionState: { chapterIndex: 0 },
+          },
+          program: PytchProgramOps.fromPythonCode(content.initialCode),
+          assets: await flatTutorialAssets(tutorialSlug),
+        };
+      }
+      case "per-method": {
+        return jrTutorialCheckpointCreateOptions(
+          tutorialSlug,
+          displayName,
+          chapterIndex
+        );
+      }
+      default:
+        return assertNever(content.metadata.programKind);
+    }
+  })();
+
+  return {
+    name: newProjectText("name", "tutorial", displayName),
+    options,
+  };
+}
+
 export const tutorialCollection: ITutorialCollection = {
   summaries: externalContentSlice(
     () => tutorialUrl("tutorial-index.html"),
@@ -246,48 +295,8 @@ export const tutorialCollection: ITutorialCollection = {
     const tutorialSlug = args.slug;
     const navigateWithReplace = args.navigateWithReplace ?? false;
     await createProjectFromTutorial(actions, tutorialSlug, helpers, {
-      projectCreationArgs: async () => {
-        const content = await tutorialContent(tutorialSlug);
-        const displayName = content.metadata.displayName;
-
-        // TODO: Can this be tidied up?
-        const options: CreateProjectOptions = await (async () => {
-          switch (content.metadata.programKind) {
-            case "flat": {
-              if (args.chapterIndex !== 0) {
-                throw new Error(
-                  'cannot create project for "flat" tutorial other than at start'
-                );
-              }
-
-              return {
-                summary: newProjectText("summary", "tutorial", displayName),
-                linkedContentRef: {
-                  kind: "flat-tutorial",
-                  name: tutorialSlug,
-                  interactionState: { chapterIndex: 0 },
-                },
-                program: PytchProgramOps.fromPythonCode(content.initialCode),
-                assets: await flatTutorialAssets(tutorialSlug),
-              };
-            }
-            case "per-method": {
-              return jrTutorialCheckpointCreateOptions(
-                tutorialSlug,
-                displayName,
-                args.chapterIndex
-              );
-            }
-            default:
-              return assertNever(content.metadata.programKind);
-          }
-        })();
-
-        return {
-          name: newProjectText("name", "tutorial", displayName),
-          options,
-        };
-      },
+      projectCreationArgs: () =>
+        tutorialProjectCreationArgs(tutorialSlug, args.chapterIndex),
       completionAction: () => {
         helpers.getStoreActions().ideLayout.dismissButtonTour();
       },
