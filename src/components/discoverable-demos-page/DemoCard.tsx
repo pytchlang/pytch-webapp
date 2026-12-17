@@ -81,7 +81,7 @@ export const DemoCard: React.FC<DemoCardProps> = ({ demo }) => {
           }}
           tabIndex={-1}
         >
-          <h3>{demo.displayName}</h3>
+          <h3 lang={demo.language}>{demo.displayName}</h3>
         </Link>
         {summaryPara}
 
