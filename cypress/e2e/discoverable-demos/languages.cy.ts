@@ -265,6 +265,20 @@ context("Discoverable demos — languages of linked demos", () => {
     assertInIDE(kGaOnlyDemo.programKind);
     cy.wait("@gaDescription");
     cy.get(".DemoSidebar").contains(kGaOnlyDemo.descriptionFragment);
+
+    // The demo's own text should be marked as being in that language.
+    [
+      ".demo-name",
+      ".chapters-list",
+      ".chapter-heading",
+      ".DemoChapterBody-wrapper",
+    ].forEach((selector) =>
+      cy.get(`.DemoSidebar ${selector}`).should("have.attr", "lang", "ga")
+    );
+    cy.get(".DemoSidebar .demo-sub-header [lang]")
+      .should("have.attr", "lang", "ga")
+      .find("p")
+      .should("exist");
   });
 
   // §12.64 — a zipfile from before demo refs had a language is linked to
