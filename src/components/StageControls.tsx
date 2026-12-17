@@ -20,6 +20,7 @@ import { MaybeSeizeFocus } from "./MaybeSeizeFocus";
 import { AriaDisabledButton } from "./AriaDisabledButton";
 import { handleMovementKeys } from "./CaptiveContextMenu-utils";
 import { activeProject } from "../model/project";
+import {uploadZipfileToCloudFlow} from "../model/user-interactions/upload-cloud-project";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 declare let Sk: any;
@@ -239,11 +240,19 @@ export const StageControls: React.FC<EmptyProps> = () => {
       (state) => state.activeProject.pulseNotableChange
   )
 
+  const cloudProjectVersion = useStoreState(
+      (state) => state.activeProject.cloudProjectVersion
+  )
+
+  const setCloudProjectVersion = useStoreActions(
+      (actions) => actions.activeProject.setCloudProjectVersion
+  )
+
   const handleSave = async () => {
-    requestSyncToStorage();
     if (cloudProjectId) {
-      // TODO: compile active project into ZIP file
-      // TODO: send post request to backend
+      // FIXME
+      //  const uploadCloudProject = useStoreActions((actions) => actions.activeProject.uploadZipfileToCloudFlow)
+      // uploadCloudProject({project: project});
       const fileContents = await zipfileDataFromProject(project);
 
       const title = project.name;
@@ -268,14 +277,22 @@ export const StageControls: React.FC<EmptyProps> = () => {
           'Authorization': `Bearer ${localStorage.getItem("access_token")}`,
         },
         body: formdata
-      } as RequestInit).then(data => {
-        console.log("saved project", data);
+      } as RequestInit).then((response) => response?.json())
+          .then(data => {
+        console.log("saved project", data.data);
+        setCloudProjectVersion(data.data.version);
+        console.log("updated version?", data.data.version, cloudProjectVersion)
+        console.log("saving project locally with cloud project version", cloudProjectVersion)
+        requestSyncToStorage();
         pnc(
             {
               kind: "project-saved-in-cloud-action-completed",
             }
         )
       })
+    }
+    else {
+      requestSyncToStorage();
     }
   }
 

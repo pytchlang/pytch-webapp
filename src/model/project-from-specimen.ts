@@ -172,8 +172,9 @@ export let projectFromSpecimenFlow: ProjectFromSpecimenFlow = {
       summary: projectSummary(undefined, linkedContentRef),
       program: lesson.project.program,
       assets: lesson.project.assets,
-      cloudProjectId: -1,
-      cloudUserId: -1,
+      cloudStatus: {
+        kind: "local-only"
+      },
       linkedContentRef,
     };
 

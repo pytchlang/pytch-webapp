@@ -1,10 +1,9 @@
 import {LinkedContentRef} from "./linked-content-core";
 import {PytchProgram, PytchProgramKind} from "./pytch-program-types";
 import {ITutorialContent} from "./tutorial";
+import {CloudProjectId, CloudStatus, ProjectVisibility} from "./cloud-storage";
 
 export type ProjectId = number;
-export type CloudProjectId = string;
-export type CloudUserId = string;
 
 // TODO: Move this to linked-content if it turns out to be a good idea
 // to unify linked-content with tutorials.
@@ -23,8 +22,7 @@ export type StoredProjectData<AssetT> = ProjectContent<AssetT> & {
   name: string;
   linkedContentRef: LinkedContentRef;
   trackedTutorial?: ITrackedTutorial;
-  cloudProjectId: string;
-  cloudUserId: string;
+  cloudStatus: CloudStatus;
 };
 
 type RemoteAsset = {
@@ -34,13 +32,7 @@ type RemoteAsset = {
 
 export type RemoteAssetProjectDescriptor = ProjectContent<RemoteAsset>;
 
-export enum ProjectVisibility {
-  PUBLIC = 0,
-  UNLISTED,
-  PRIVATE
-}
-
-export class ProjectDto {
+export type ProjectDto = {
   id: CloudProjectId;
   status: ProjectVisibility;
   program_kind: PytchProgramKind;
@@ -48,4 +40,5 @@ export class ProjectDto {
   updated_at: string;
   title: string;
   archived: boolean;
+  version: number;
 }

@@ -253,7 +253,7 @@ export async function fetchArrayBuffer(...args: Parameters<typeof fetch>) {
 
 export async function apiArrayBuffer(...args: Parameters<typeof fetch>) {
   const rawResp = await api(...args);
-  const data = await rawResp.arrayBuffer();
+  const data = await rawResp?.arrayBuffer();
   return data;
 }
 

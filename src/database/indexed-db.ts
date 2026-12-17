@@ -1,36 +1,23 @@
-import Dexie, { Transaction } from "dexie";
+import Dexie, {Transaction} from "dexie";
 
-import { tutorialContent } from "./tutorials";
+import {tutorialContent} from "./tutorials";
 
-import { ProjectId, ITrackedTutorial, CloudProjectId, CloudUserId} from "../model/project-core";
+import {ITrackedTutorial, ProjectId} from "../model/project-core";
+import {IProjectSummary, ITrackedTutorialRef, ITutorialTrackingUpdate,} from "../model/projects";
+import {StoredProjectDescriptor} from "../model/project";
+import {AssetId, AssetPresentation, AssetTransform, AssetTransformOps, IAssetInProject,} from "../model/asset";
+import {delaySeconds, failIfNull, hexSHA256, PYTCH_CYPRESS} from "../utils";
+import {PytchProgram} from "../model/pytch-program-types";
+import {PytchProgramOps} from "../model/pytch-program";
+import {AddAssetDescriptorOps, projectSummary as summaryFromLink,} from "../storage/zipfile";
 import {
-  IProjectSummary,
-  ITutorialTrackingUpdate,
-  ITrackedTutorialRef,
-} from "../model/projects";
-import { StoredProjectDescriptor } from "../model/project";
-import {
-  IAssetInProject,
-  AssetId,
-  AssetPresentation,
-  AssetTransform,
-  AssetTransformOps,
-} from "../model/asset";
-import { delaySeconds, failIfNull, hexSHA256, PYTCH_CYPRESS } from "../utils";
-import { PytchProgram } from "../model/pytch-program-types";
-import { PytchProgramOps } from "../model/pytch-program";
-import {
-  AddAssetDescriptorOps,
-  projectSummary as summaryFromLink,
-} from "../storage/zipfile";
-import {
-  SpecimenContentHash,
-  LinkedContentRef,
-  kLinkedContentRefNone,
   eqLinkedContentRefs,
+  kLinkedContentRefNone,
+  LinkedContentRef,
   LinkedContentRefUpdate,
+  SpecimenContentHash,
 } from "../model/linked-content-core";
-import {$strict, $strip} from "zod/v4/core";
+import {CloudProjectId, CloudProjectVersion, CloudStatus} from "../model/cloud-storage";
 
 class PytchDuplicateAssetNameError extends Error {
   constructor(
@@ -70,8 +57,7 @@ export type CreateProjectOptions = Partial<{
   trackedTutorialRef: ITrackedTutorialRef | null;
   linkedContentRef: LinkedContentRef;
   assets: Array<AddAssetDescriptor>;
-  cloudProjectId: string | null;
-  cloudUserId: string | null;
+  cloudStatus: CloudStatus;
 }>;
 
 const _defaultNewProjectProgram =
@@ -83,8 +69,7 @@ const _defaultCreateProjectOptions: Required<CreateProjectOptions> = {
   trackedTutorialRef: null,
   linkedContentRef: kLinkedContentRefNone,
   assets: [],
-  cloudProjectId: null,
-  cloudUserId: null,
+  cloudStatus: {kind: "local-only"},
 };
 
 // TODO: Is there a good way to avoid repeating this information here vs
@@ -96,8 +81,7 @@ interface ProjectSummaryRecord {
   linkedContentRef: LinkedContentRef; // New in V5
   summary?: string;
   trackedTutorialRef?: ITrackedTutorialRef;
-  cloudProjectId?: CloudProjectId;
-  cloudUserId?: CloudUserId;
+  cloudStatus: CloudStatus;
 }
 
 /** Sort `ProjectSummaryRecord` instances in descending order of mtime,
@@ -344,14 +328,12 @@ export class DexieStorage extends Dexie {
       linkedContentRef: completeOptions.linkedContentRef,
       summary: completeOptions.summary ?? undefined,
       trackedTutorialRef: completeOptions.trackedTutorialRef ?? undefined,
-      cloudProjectId: completeOptions.cloudProjectId,
-      cloudUserId: completeOptions.cloudUserId,
+      cloudStatus: completeOptions.cloudStatus,
     };
 
     const projectId = await this.projectSummaries.add(protoSummary);
-    const cloudProjectId = completeOptions.cloudProjectId;
     const program = completeOptions.program;
-    await this.projectPytchPrograms.add({ projectId, cloudProjectId, program });
+    await this.projectPytchPrograms.add({ projectId, program });
 
     // TODO: Check what's going on with trackedTutorialRef vs
     // trackedTutorial.  The types are unhelpful here.
@@ -390,7 +372,7 @@ export class DexieStorage extends Dexie {
     sourceId: ProjectId,
     destinationName: string,
     copyKeepsContentLink: boolean,
-    cloudProjectId: CloudProjectId,
+    cloudProjectId?: CloudProjectId,
   ): Promise<ProjectId> {
     const tables = [
       this.projectSummaries,
@@ -498,6 +480,7 @@ export class DexieStorage extends Dexie {
       await this.projectPytchPrograms.get(projectId),
       `could not find program for project-id ${projectId}`
     );
+    console.log("summary record", summaryRecord)
     return {
       id: projectId,
       name: summaryRecord.name,
@@ -505,8 +488,7 @@ export class DexieStorage extends Dexie {
       mtime: summaryRecord.mtime,
       linkedContentRef: summaryRecord.linkedContentRef,
       summary: summaryRecord.summary,
-      cloudProjectId: summaryRecord.cloudProjectId,
-      cloudUserId: summaryRecord.cloudUserId,
+      cloudStatus: summaryRecord.cloudStatus
     };
   }
 
@@ -591,6 +573,7 @@ export class DexieStorage extends Dexie {
       assets,
       linkedContentRef: summary.linkedContentRef,
       trackedTutorial: maybeTrackedTutorial,
+      cloudStatus: summary.cloudStatus
     };
 
     return descriptor;
@@ -792,7 +775,8 @@ export class DexieStorage extends Dexie {
   async updateProject(
     projectId: ProjectId,
     program: PytchProgram,
-    chapterIndex: number | undefined
+    chapterIndex?: number,
+    cloudProjectVersion?: CloudProjectVersion,
   ): Promise<void> {
     const tables = [this.projectSummaries, this.projectPytchPrograms];
     await this.transaction("rw", tables, async () => {
@@ -800,6 +784,14 @@ export class DexieStorage extends Dexie {
 
       // TODO: Is there a good way to not repeat the checking logic
       // between here and the front end?
+      if (cloudProjectVersion) {
+        let summary: ProjectSummaryRecord = await this.projectSummaryRecordOrFail(projectId);
+        if (summary.cloudStatus.kind == "cloud-stored") {
+          summary.cloudStatus.latestVersion = cloudProjectVersion;
+        }
+        await this.projectSummaries.put(summary);
+        console.log("updated project summaries to", summary)
+      }
 
       if (chapterIndex != null) {
         let summary = await this.projectSummaryRecordOrFail(projectId);

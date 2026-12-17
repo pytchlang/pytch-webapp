@@ -10,23 +10,22 @@ import {
   setRunStateProp,
   VoidOutcome,
 } from "./async-user-flow";
-import {api} from "../cloud-storage";
-import {ProjectVisibility} from "../project-core";
+import {api, CloudProjectId, CloudStatus, CloudUserId, ProjectVisibility} from "../cloud-storage";
 
 export type CreateProjectRunArgs = {
   initialName: string;
-  initialCloudStored: boolean;
-  initialCloudUserId: string;
-  initialCloudProjectId: string;
+  initialCloudStored?: boolean;
+  initialCloudUserId?: string;
+  initialCloudProjectId?: string;
 };
 
 type CreateProjectRunState = {
   name: string;
   whetherExample: WhetherExampleTag;
   editorKind: PytchProgramKind;
-  cloudStored: boolean;
-  cloudUserId: string;
-  cloudProjectId: string;
+  cloudStored?: boolean;
+  cloudUserId?: CloudUserId;
+  cloudProjectId?: CloudProjectId;
 };
 
 type CreateProjectBase = AsyncUserFlowSlice<
@@ -88,7 +87,7 @@ async function attempt(
 ): Promise<VoidOutcome> {
   console.log('attempting', runState);
 
-  if (localStorage.getItem("access_token") && runState.cloudStored) {
+  if (localStorage.getItem("access_token") && runState.cloudStored && runState.cloudUserId) {
     const body = JSON.stringify({
       title: runState.name,
       program_kind: parseProgramKind(runState.editorKind),
@@ -105,11 +104,17 @@ async function attempt(
       body: body
     });
 
-    if (res.ok) {
+    if (res !== undefined && res.ok) {
       const data = await res.json();
       console.log("created new project", data.data);
       const cloudProjectId = data.data;
-      const cloudUserId = runState.cloudUserId
+      const cloudUserId = runState.cloudUserId;
+      let cloudStatus: CloudStatus = {
+          kind: "cloud-stored",
+          projectId: cloudProjectId,
+          userId: cloudUserId,
+          latestVersion: -1
+      }
 
       const descriptor: ICreateProjectDescriptor = {
         name: runState.name,
@@ -117,8 +122,7 @@ async function attempt(
             runState.whetherExample,
             runState.editorKind
         ),
-        cloudProjectId: cloudProjectId,
-        cloudUserId: cloudUserId,
+        cloudStatus: cloudStatus,
       };
       console.log(`creating project for cloud user ${cloudUserId} and navigating ${descriptor}`);
       await actions.projectCollection.createNewProjectAndNavigate(descriptor);

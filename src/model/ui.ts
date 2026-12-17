@@ -96,6 +96,7 @@ import {
   CreateProjectFromCloudFlow,
   createProjectFromCloudFlow,
 } from "./project-from-cloud-flow";
+import {resolveCloudConflictFlow, ResolveCloudConflictFlow} from "./user-interactions/resolve-cloud-conflict";
 
 export interface IStageDisplaySize {
   width: number;
@@ -368,6 +369,7 @@ export interface IUserConfirmations {
   viewCodeDiffFlow: ViewCodeDiffFlow;
 
   uploadZipfileToCloudFlow: CloudZipfileFlow;
+  resolveCloudConflictFlow: ResolveCloudConflictFlow;
 
 }
 
@@ -399,6 +401,7 @@ export const userConfirmations: IUserConfirmations = {
   viewCodeDiffFlow,
 
   uploadZipfileToCloudFlow,
+  resolveCloudConflictFlow,
 };
 
 export interface IPlainTextPane {

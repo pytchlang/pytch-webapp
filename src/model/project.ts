@@ -61,6 +61,7 @@ import {
   makeLinkedJrTutorialRef,
 } from "./junior/jr-tutorial";
 import {NotableChange, NotableChangesManager, NotableChangesManagerOps,} from "./notable-changes";
+import {CloudProjectId, CloudProjectVersion, CloudUserId} from "./cloud-storage";
 
 const ensureKind = PytchProgramOps.ensureKind;
 
@@ -378,11 +379,14 @@ export interface IActiveProject {
   pendingSyncActionsExist: Computed<IActiveProject, boolean>;
   increaseNPendingSyncActions: SAction<number>;
 
-  cloudProjectId: string;
-  setCloudProjectId: SAction<string>;
+  cloudProjectId: CloudProjectId;
+  setCloudProjectId: SAction<CloudProjectId>;
 
-  cloudUserId: string;
-  setCloudUserId: SAction<string>;
+  cloudUserId: CloudUserId;
+  setCloudUserId: SAction<CloudUserId>;
+
+  cloudProjectVersion: CloudProjectVersion;
+  setCloudProjectVersion: SAction<CloudProjectVersion>;
 }
 
 const dummyPytchProgram = PytchProgramOps.fromPythonCode(
@@ -395,6 +399,7 @@ const dummyProject: StoredProjectContent = {
   program: dummyPytchProgram,
   assets: [],
   linkedContentRef: kLinkedContentRefNone,
+  cloudStatus: { kind: "local-only"}
 };
 
 const failIfDummy = (project: StoredProjectContent, label: string) => {
@@ -851,10 +856,12 @@ export const activeProject: IActiveProject = {
 
       const descriptor = await projectDescriptor(projectId);
       console.log("summary fetched", summary);
-
-      actions.setCloudProjectId(summary.cloudProjectId);
-      actions.setCloudUserId(summary.cloudUserId);
-
+        if (summary.cloudStatus.kind == "cloud-stored") {
+            actions.setCloudProjectId(summary.cloudStatus.projectId);
+            actions.setCloudUserId(summary.cloudStatus.userId);
+            actions.setCloudProjectVersion(summary.cloudStatus.latestVersion);
+        }
+        // TODO: check if cloud variables need to be reset when opening a new project
 
       // Just set this off; do not await it.  If the network is slow or
       // broken we don't want to hold up the rest of the student's work.
@@ -878,6 +885,7 @@ export const activeProject: IActiveProject = {
         program: descriptor.program,
         linkedContentRef: descriptor.linkedContentRef,
         trackedTutorial: descriptor.trackedTutorial,
+        cloudStatus: summary.cloudStatus,
       };
 
       // We now have everything we need.  Is the caller still interested
@@ -1090,6 +1098,7 @@ export const activeProject: IActiveProject = {
   requestSyncToStorage: thunk(async (actions, _payload, helpers) => {
     const project = helpers.getState().project;
     const projectId = project.id;
+    const cloudProjectVersion = helpers.getState().cloudProjectVersion;
 
     const previousSaveRequest = helpers.getState().latestSaveRequest;
     const ourSeqnum = previousSaveRequest.seqnum + 1;
@@ -1097,10 +1106,13 @@ export const activeProject: IActiveProject = {
     console.log("requestSyncToStorage(): starting; seqnum", ourSeqnum);
     actions.noteSaveRequest({ projectId, seqnum: ourSeqnum, state: "pending" });
 
+    console.log("version update", cloudProjectVersion);
+
     await updateProject(
-      projectId,
-      project.program,
-      project.trackedTutorial?.activeChapterIndex
+        projectId,
+        project.program,
+        project.trackedTutorial?.activeChapterIndex,
+        cloudProjectVersion
     );
 
     helpers.getStoreActions().projectCollection.noteDatabaseChange();
@@ -1333,5 +1345,11 @@ export const activeProject: IActiveProject = {
   setCloudUserId: action((state, newCloudUserId) => {
     console.log("setting cloud user id to", newCloudUserId);
     state.cloudUserId = newCloudUserId;
+  }),
+
+  cloudProjectVersion: -1,
+  setCloudProjectVersion: action((state, newCloudProjectVersion) => {
+    console.log("setting cloud project version to", newCloudProjectVersion);
+    state.cloudProjectVersion = newCloudProjectVersion;
   })
 };

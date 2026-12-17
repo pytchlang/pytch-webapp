@@ -39,13 +39,11 @@ export function getProgramKindIcon(
 ): ProgramKindIcon {
   switch (programKind) {
     case "flat":
-    case 0:
       return <ProgramKindIcon>{
           src: flatIcon,
           alt: "flat project",
       };
     case "per-method":
-    case 1:
       return <ProgramKindIcon>{
           src: permethodIcon,
           alt: "per-method project",

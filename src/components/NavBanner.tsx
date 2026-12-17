@@ -1,24 +1,23 @@
-import React, { useEffect, useState } from "react";
-import { envVarOrDefault, withinSite } from "../env-utils";
-import { Link } from "./LinkWithinApp";
-import { pytchResearchSiteUrl } from "../constants";
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import React, {useEffect, useState} from "react";
+import {envVarOrDefault, withinSite} from "../env-utils";
+import {Link} from "./LinkWithinApp";
+import {pytchResearchSiteUrl} from "../constants";
+import {FontAwesomeIcon} from "@fortawesome/react-fontawesome";
 import classNames from "classnames";
 
 import "../pytch-navbar.scss";
-import { IconProp } from "@fortawesome/fontawesome-svg-core";
+import {IconProp} from "@fortawesome/fontawesome-svg-core";
 
 import pytchLogo from "../images/pytch.png";
-import { ExternalLinkIndicator } from "./decorations";
-import {Button, Col, NavDropdown, Row} from "react-bootstrap";
+import {ExternalLinkIndicator} from "./decorations";
+import {Button, NavDropdown} from "react-bootstrap";
 import {useStoreActions, useStoreState} from "../store";
 import {getUserProfile, signOutUser} from "../model/cloud-storage";
 import {useNavigate} from "react-router-dom";
-import { NavDropdown } from "react-bootstrap";
-import { useI18nResolvedLanguage, useSetLanguageFun } from "./Junior/hooks";
-import { supportedLanguages } from "../model/i18n";
-import { EmptyProps } from "../utils";
-import { useTranslation } from "react-i18next";
+import {useI18nResolvedLanguage, useSetLanguageFun} from "./Junior/hooks";
+import {supportedLanguages} from "../model/i18n";
+import {EmptyProps} from "../utils";
+import {useTranslation} from "react-i18next";
 
 const NavbarLanguageChooser: React.FC<EmptyProps> = () => {
   const { t } = useTranslation("ide");

@@ -1,46 +1,16 @@
-import {NavBanner} from "../NavBanner";
 import {Button, Col, Container, Row} from "react-bootstrap";
 import Form from "react-bootstrap/Form";
-import {Link, useNavigate} from "react-router-dom";
-import React, {useEffect, useRef, useState} from "react";
-import {getUserProfile} from "../../model/cloud-storage";
+import React, {useState} from "react";
 import {useTranslation} from "react-i18next";
 import Modal from 'react-bootstrap/Modal';
-import CloudSidemenu from "./CloudSidemenu";
 
 export default function EditProfile() {
-    const [userProfile, setUserProfile] = useState(undefined);
-    const [userProjects, setUserProjects] = useState(undefined);
-    const fileRef = useRef(null);
 
-    async function fetchUser() {
-        try
-        {
-            const data = await getUserProfile();
-            console.log("user profile", data);
-            setUserProfile(data);
-        }
-        catch(err) {
-            console.error(err);
-            setUserProfile(null);
-            setUserProjects(null);
-            // localStorage.removeItem("token");
-            navigate("/");
-        }
-    }
-
-    const navigate = useNavigate();
     const { t } = useTranslation("tutorials");
-
-    useEffect(() => {
-        fetchUser()
-
-    }, [])
 
     const [show, setShow] = useState(false);
 
     const handleClose = () => setShow(false);
-    const handleShow = () => setShow(true);
 
     return (
         <>

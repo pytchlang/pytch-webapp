@@ -14,18 +14,18 @@ import {urlWithinApp} from "../env-utils";
 
 import {TutorialId} from "./tutorial";
 import {IPytchAppModel} from ".";
-import {ITrackedTutorial, ProjectId, RemoteAssetProjectDescriptor,} from "./project-core";
+import {ITrackedTutorial, ProjectDto, ProjectId, RemoteAssetProjectDescriptor} from "./project-core";
 import {PytchProgramKind} from "./pytch-program-types";
 import {PytchProgramOps} from "./pytch-program";
 import {LinkedContentRef} from "./linked-content-core";
 import {StructuredProgramOps} from "./junior/structured-program";
 import {ProjectTemplateKind} from "./project-templates";
+import {CloudStatus} from "./cloud-storage";
 
 export interface ICreateProjectDescriptor {
   name: string;
   template: ProjectTemplateKind;
-  cloudProjectId: string;
-  cloudUserId: string;
+  cloudStatus: CloudStatus;
 }
 
 export interface ICopyProjectDescriptor {
@@ -64,8 +64,7 @@ export interface IProjectSummary {
   linkedContentRef: LinkedContentRef;
   summary?: string;
   trackedTutorial?: ITrackedTutorial;
-  cloudProjectId: string;
-  cloudUserId: string;
+  cloudStatus: CloudStatus;
 }
 
 export interface IDisplayedProjectSummary {
@@ -122,6 +121,9 @@ export interface IProjectCollection {
   clearAllSelected: Action<IProjectCollection>;
 
   updateTutorialChapter: Action<IProjectCollection, ITutorialTrackingUpdate>;
+
+  cloudAvailable: Array<ProjectDto>;
+  setCloudAvailable: Action<IProjectCollection, Array<ProjectDto>>;
 }
 
 export const projectCollection: IProjectCollection = {
@@ -219,8 +221,7 @@ export const projectCollection: IProjectCollection = {
     })();
 
     const program = templateContent.program;
-    console.log("two layers down", descriptor );
-    const newProject = await createNewProject(descriptor.name, { program, cloudProjectId: descriptor.cloudProjectId, cloudUserId: descriptor.cloudUserId });
+    const newProject = await createNewProject(descriptor.name, { program, cloudStatus: descriptor.cloudStatus });
 
     const remoteAssets = templateContent.assets;
 
@@ -312,4 +313,10 @@ export const projectCollection: IProjectCollection = {
 
     trackedTutorial.activeChapterIndex = trackingUpdate.chapterIndex;
   }),
+
+  cloudAvailable: [],
+  setCloudAvailable: action((state, newCloudAvailable) => {
+    state.cloudAvailable = newCloudAvailable;
+  })
+
 };

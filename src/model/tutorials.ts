@@ -211,6 +211,7 @@ export const tutorialCollection: ITutorialCollection = {
   available: [],
   maybeSlugCreating: undefined,
   allowRandomChapterAccess: false,
+  cloudAvailable: [],
 
   setSyncState: action((state, syncState) => {
     state.syncState = syncState;
@@ -334,6 +335,9 @@ export const tutorialCollection: ITutorialCollection = {
       url.search = params.toString();
       window.history.replaceState(null, "", url);
     }
+  }),
+  setCloudAvailable: action((state, projects) => {
+    state.cloudAvailable = projects;
   }),
 };
 

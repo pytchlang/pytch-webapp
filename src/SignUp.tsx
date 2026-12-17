@@ -11,6 +11,7 @@ export default function SignUp() {
   async function handleSignUp(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     console.log("signing up");
+    const formInputControlElements: HTMLFormControlsCollection = e.currentTarget.elements;
 
     const response = await fetch(`${envVarOrFail("BACKEND_URL")}/api/sign-up`, {
       method: "POST",
@@ -18,9 +19,9 @@ export default function SignUp() {
         "Content-Type": "application/json",
       },
       body: JSON.stringify({
-        username: e.target.username.value,
-        email: e.target.email.value,
-        password: e.target.password.value
+        username: (formInputControlElements.namedItem("username") as HTMLInputElement).value,
+        email: (formInputControlElements.namedItem("email") as HTMLInputElement).value,
+        password: (formInputControlElements.namedItem("password") as HTMLInputElement).value
       })
     });
 

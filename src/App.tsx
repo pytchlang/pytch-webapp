@@ -178,6 +178,10 @@ function AppWithI18nReady() {
           element: <VerifyUser />,
         },
         {
+          path: "user/:userId",
+          element: <Profile/>
+        },
+        {
           path: "*",
           element: <UnknownRoute />,
         },
