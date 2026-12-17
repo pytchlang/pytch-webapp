@@ -22,6 +22,7 @@ export const GenericErrorModal: React.FC<GenericErrorModalProps> = ({
       className="GenericErrorModal"
       aria-labelledby={titleId}
       show={true}
+      onHide={onAck}
       animation={false}
       centered
     >
