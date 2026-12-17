@@ -10,6 +10,8 @@
   "fetch-failure.intro": "Sorry, there was a problem fetching the following information.  Please contact the Pytch team if the problem persists.",
   "fetch-failure.title": "Problem fetching information",
   "file-processing-failures.check-and-retry": "Please check the files and try again.",
+  "launch-tutorial-failure.intro": "Pytch could not create a project from “{{displayName}}”. Please check your internet connection and try again.",
+  "launch-tutorial-failure.title": "Problem creating project",
   "load-project-failure.button.return": "Return to My Projects",
   "load-project-failure.intro": "Sorry, there was a problem loading this project. Please contact the Pytch team if you need help.",
   "load-project-failure.window-title": "Pytch: Problem loading project",

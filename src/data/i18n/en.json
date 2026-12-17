@@ -131,6 +131,8 @@
   "errors.fetch-failure.intro": "Sorry, there was a problem fetching the following information.  Please contact the Pytch team if the problem persists.",
   "errors.fetch-failure.title": "Problem fetching information",
   "errors.file-processing-failures.check-and-retry": "Please check the files and try again.",
+  "errors.launch-tutorial-failure.intro": "Pytch could not create a project from “{{displayName}}”. Please check your internet connection and try again.",
+  "errors.launch-tutorial-failure.title": "Problem creating project",
   "errors.load-project-failure.button.return": "Return to My Projects",
   "errors.load-project-failure.intro": "Sorry, there was a problem loading this project. Please contact the Pytch team if you need help.",
   "errors.load-project-failure.window-title": "Pytch: Problem loading project",
