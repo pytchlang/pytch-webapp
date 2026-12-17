@@ -1,4 +1,4 @@
-import { Action, action, Actions, Thunk, thunk } from "easy-peasy";
+import { Action, Thunk, thunk } from "easy-peasy";
 import i18next from "i18next";
 import {
   tutorialAssetURLs,
@@ -6,15 +6,14 @@ import {
   tutorialSummariesFromHTML,
 } from "./tutorials-data";
 import {
-  createNewProject,
-  addRemoteAssetToProject,
   CreateProjectOptions,
   AddAssetDescriptor,
 } from "../database/indexed-db";
-import { IPytchAppModel, PytchAppModelActions } from ".";
+import { IPytchAppModel } from ".";
 import { PytchProgramOps } from "./pytch-program";
 import {
   assertNever,
+  basenameOfUrl,
   fetchMimeTypedArrayBuffer,
   fetchTextValue,
   propSetterAction,
@@ -25,7 +24,6 @@ import {
   IEmbodyContext,
   StructuredProgramOps,
 } from "./junior/structured-program";
-import { NavigateOptions } from "react-router-dom";
 import { JrTutorialCheckpointSkeleton } from "./junior/jr-tutorial";
 import { kLinkedContentRefNone, LinkedContentRef } from "./linked-content-core";
 import { TutorialSlugAndMetadata } from "./tutorial-metadata";
@@ -48,12 +46,6 @@ export interface ITutorialSummary extends TutorialSlugAndMetadata {
   contentNodes: Array<Node>;
 }
 
-export type CreateProjectFromTutorialArgs = {
-  slug: string;
-  chapterIndex: number;
-  navigateWithReplace?: boolean;
-};
-
 type SAction<PayloadT = void> = Action<ITutorialCollection, PayloadT>;
 type SThunk<PayloadT = void, ReturnT = void> = Thunk<
   ITutorialCollection,
@@ -62,30 +54,20 @@ type SThunk<PayloadT = void, ReturnT = void> = Thunk<
   IPytchAppModel,
   ReturnT
 >;
-type ASThunk<PayloadT = void, ReturnT = void> = SThunk<
-  PayloadT,
-  Promise<ReturnT>
->;
 
 export interface ITutorialCollection {
   summaries: ExternalContentSlice<Array<ITutorialSummary>>;
-  maybeSlugCreating: string | undefined;
   allowRandomChapterAccess: boolean;
   languageSelector: ResourceLanguageSelector;
 
-  setSlugCreating: SAction<string>;
-  clearSlugCreating: SAction;
   setAllowRandomChapterAccess: SAction<boolean>;
   setLanguageSelector: SAction<ResourceLanguageSelector>;
-
-  createProjectFromTutorial: ASThunk<CreateProjectFromTutorialArgs>;
-  createDemoFromTutorial: ASThunk<string>;
 
   bootAllowRandomChapterAccessFromQuery: SThunk;
 }
 
 type NewProjectTextKind = "name" | "summary";
-type NewProjectOriginKind = "tutorial" | "demo";
+export type NewProjectOriginKind = "tutorial" | "demo";
 
 /** Return the (translated) name or summary for a new project which is
  * following, or is a demo of, the tutorial with the given
@@ -101,67 +83,22 @@ function newProjectText(
   });
 }
 
-type ProjectCreationArgs = {
+export type ProjectCreationArgs = {
   name: string;
   options: CreateProjectOptions;
 };
 
-type ProjectCreationArgsFun = () => Promise<ProjectCreationArgs>;
-
-const createProjectFromTutorial = async (
-  actions: Actions<ITutorialCollection>,
-  tutorialSlug: string,
-  helpers: {
-    // Don't think easy-peasy defines a named type for "helpers".
-    getStoreActions: () => PytchAppModelActions;
-  },
-  methods: {
-    projectCreationArgs: ProjectCreationArgsFun;
-    completionAction: () => void;
-    navigateOptions?: () => NavigateOptions;
-  }
-) => {
-  const storeActions = helpers.getStoreActions();
-
-  // TODO: This is annoying because we're going to request the tutorial content
-  // twice.  Once now, and once when we navigate to the IDE and it notices the
-  // project is linked to a tutorial.  Change the IDE logic to more 'ensure we
-  // have tutorial' rather than 'fetch tutorial'?
-
-  actions.setSlugCreating(tutorialSlug);
-
-  const createProjectArgs = await methods.projectCreationArgs();
-  const project = await createNewProject(
-    createProjectArgs.name,
-    createProjectArgs.options
+/** Fetch the assets of the "flat" tutorial with the given slug. */
+const flatTutorialAssets = async (
+  tutorialSlug: string
+): Promise<Array<AddAssetDescriptor>> => {
+  const urls = await tutorialAssetURLs(tutorialSlug);
+  return Promise.all(
+    urls.map(async (url) => {
+      const { mimeType, data } = await fetchMimeTypedArrayBuffer(url);
+      return { name: basenameOfUrl(url), mimeType, data };
+    })
   );
-
-  // This is clunky.  For "flat" tutorials, we can load the assets here,
-  // but for "per-method" tutorials, the caller provides the actual
-  // assets in `options.assets`.  See the `createProjectFromTutorial()`
-  // thunk below.
-  const isPerMethod = createProjectArgs.options.program?.kind === "per-method";
-  const assetURLs = isPerMethod ? [] : await tutorialAssetURLs(tutorialSlug);
-
-  // It's enough to make the back-end database know about the assets
-  // belonging to the newly-created project, because when we navigate to
-  // the new project the front-end will fetch that information afresh.
-  // TODO: Some kind of cache layer so we don't push then fetch the
-  // exact same information.
-  //
-  // Use loop not Promise.all() to ensure assets are added in correct
-  // order:
-  for (const url of assetURLs) {
-    await addRemoteAssetToProject(project.id, url);
-  }
-
-  actions.clearSlugCreating();
-  methods.completionAction();
-  storeActions.projectCollection.noteDatabaseChange();
-  storeActions.navigationRequestQueue.enqueue({
-    path: `/ide/${project.id}`,
-    opts: methods.navigateOptions?.(),
-  });
 };
 
 /** Return a new `CreateProjectOptions` instance specifying that the
@@ -226,114 +163,95 @@ const jrTutorialCheckpointCreateOptions = async (
   };
 };
 
+/** Return what is needed to create a project following the tutorial with
+ * the given slug, from the start of the chapter with the given index,
+ * fetching the project's assets and everything else required. */
+export async function tutorialProjectCreationArgs(
+  tutorialSlug: string,
+  chapterIndex: number
+): Promise<ProjectCreationArgs> {
+  const content = await tutorialContent(tutorialSlug);
+  const displayName = content.metadata.displayName;
+
+  // TODO: Can this be tidied up?
+  const options: CreateProjectOptions = await (async () => {
+    switch (content.metadata.programKind) {
+      case "flat": {
+        if (chapterIndex !== 0) {
+          throw new Error(
+            'cannot create project for "flat" tutorial other than at start'
+          );
+        }
+
+        return {
+          summary: newProjectText("summary", "tutorial", displayName),
+          linkedContentRef: {
+            kind: "flat-tutorial",
+            name: tutorialSlug,
+            interactionState: { chapterIndex: 0 },
+          },
+          program: PytchProgramOps.fromPythonCode(content.initialCode),
+          assets: await flatTutorialAssets(tutorialSlug),
+        };
+      }
+      case "per-method": {
+        return jrTutorialCheckpointCreateOptions(
+          tutorialSlug,
+          displayName,
+          chapterIndex
+        );
+      }
+      default:
+        return assertNever(content.metadata.programKind);
+    }
+  })();
+
+  return {
+    name: newProjectText("name", "tutorial", displayName),
+    options,
+  };
+}
+
+/** Return what is needed to create a demo of the tutorial with the given
+ * slug, fetching the demo's assets and everything else required. */
+export async function tutorialDemoCreationArgs(
+  tutorialSlug: string
+): Promise<ProjectCreationArgs> {
+  const content = await tutorialContent(tutorialSlug);
+  const displayName = content.metadata.displayName;
+  const summary = newProjectText("summary", "demo", displayName);
+  const options: CreateProjectOptions = await (async () => {
+    switch (content.metadata.programKind) {
+      case "flat": {
+        const program = PytchProgramOps.fromPythonCode(content.completeCode);
+        const assets = await flatTutorialAssets(tutorialSlug);
+        return { summary, program, assets };
+      }
+      case "per-method": {
+        return jrTutorialCheckpointCreateOptions(tutorialSlug, displayName, -1);
+      }
+      default:
+        return assertNever(content.metadata.programKind);
+    }
+  })();
+
+  return {
+    name: newProjectText("name", "demo", displayName),
+    options,
+  };
+}
+
 export const tutorialCollection: ITutorialCollection = {
   summaries: externalContentSlice(
     () => tutorialUrl("tutorial-index.html"),
     fetchTextValue,
     (rawHTML) => withUniqueTutorialLanguages(tutorialSummariesFromHTML(rawHTML))
   ),
-  maybeSlugCreating: undefined,
   allowRandomChapterAccess: false,
   languageSelector: "all",
 
-  setSlugCreating: action((state, slug) => {
-    state.maybeSlugCreating = slug;
-  }),
-  clearSlugCreating: action((state) => {
-    state.maybeSlugCreating = undefined;
-  }),
-
   setAllowRandomChapterAccess: propSetterAction("allowRandomChapterAccess"),
   setLanguageSelector: propSetterAction("languageSelector"),
-
-  createProjectFromTutorial: thunk(async (actions, args, helpers) => {
-    const tutorialSlug = args.slug;
-    const navigateWithReplace = args.navigateWithReplace ?? false;
-    await createProjectFromTutorial(actions, tutorialSlug, helpers, {
-      projectCreationArgs: async () => {
-        const content = await tutorialContent(tutorialSlug);
-        const displayName = content.metadata.displayName;
-
-        // TODO: Can this be tidied up?
-        const options: CreateProjectOptions = await (async () => {
-          switch (content.metadata.programKind) {
-            case "flat": {
-              if (args.chapterIndex !== 0) {
-                throw new Error(
-                  'cannot create project for "flat" tutorial other than at start'
-                );
-              }
-
-              return {
-                summary: newProjectText("summary", "tutorial", displayName),
-                linkedContentRef: {
-                  kind: "flat-tutorial",
-                  name: tutorialSlug,
-                  interactionState: { chapterIndex: 0 },
-                },
-                program: PytchProgramOps.fromPythonCode(content.initialCode),
-              };
-            }
-            case "per-method": {
-              return jrTutorialCheckpointCreateOptions(
-                tutorialSlug,
-                displayName,
-                args.chapterIndex
-              );
-            }
-            default:
-              return assertNever(content.metadata.programKind);
-          }
-        })();
-
-        return {
-          name: newProjectText("name", "tutorial", displayName),
-          options,
-        };
-      },
-      completionAction: () => {
-        helpers.getStoreActions().ideLayout.dismissButtonTour();
-      },
-      navigateOptions: () => ({ replace: navigateWithReplace }),
-    });
-  }),
-
-  createDemoFromTutorial: thunk(async (actions, tutorialSlug, helpers) => {
-    await createProjectFromTutorial(actions, tutorialSlug, helpers, {
-      projectCreationArgs: async () => {
-        const content = await tutorialContent(tutorialSlug);
-        const displayName = content.metadata.displayName;
-        const summary = newProjectText("summary", "demo", displayName);
-        const options: CreateProjectOptions = await (async () => {
-          switch (content.metadata.programKind) {
-            case "flat": {
-              const program = PytchProgramOps.fromPythonCode(
-                content.completeCode
-              );
-              return { summary, program };
-            }
-            case "per-method": {
-              return jrTutorialCheckpointCreateOptions(
-                tutorialSlug,
-                displayName,
-                -1
-              );
-            }
-            default:
-              return assertNever(content.metadata.programKind);
-          }
-        })();
-
-        return {
-          name: newProjectText("name", "demo", displayName),
-          options,
-        };
-      },
-      completionAction: () => {
-        helpers.getStoreActions().ideLayout.initiateButtonTour();
-      },
-    });
-  }),
 
   bootAllowRandomChapterAccessFromQuery: thunk((actions) => {
     let url = new URL(window.location.href);

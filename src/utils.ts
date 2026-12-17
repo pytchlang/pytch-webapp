@@ -268,6 +268,11 @@ export async function fetchParsedJsonValue(url: string) {
   return JSON.parse(await fetchTextValue(url));
 }
 
+export function basenameOfUrl(url: string): string {
+  const parts = url.split("/");
+  return parts[parts.length - 1];
+}
+
 export type MimeTypedArrayBuffer = {
   mimeType: string;
   data: ArrayBuffer;

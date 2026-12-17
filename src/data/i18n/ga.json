@@ -161,6 +161,8 @@
   "errors.fetch-failure.intro": "Tá brón orainn, bhí fadhb ann agus an fhaisnéis seo a leanas á fáil. Déan teagmháil le foireann Pytch má leanann an fhadhb ar aghaidh.",
   "errors.fetch-failure.title": "Fadhb ag fáil faisnéise",
   "errors.file-processing-failures.check-and-retry": "Déan seiceáil ar na comhaid agus bain triail eile as le do thoil.",
+  "errors.launch-tutorial-failure.intro": "Níorbh fhéidir le Pytch tionscadal a chruthú ó “{{displayName}}”. Seiceáil do nasc idirlín agus bain triail eile as le do thoil.",
+  "errors.launch-tutorial-failure.title": "Fadhb ag cruthú tionscadail",
   "errors.load-project-failure.button.return": "Fill ar Mo Thionscadail",
   "errors.load-project-failure.intro": "Tá brón orainn, bhí fadhb ann agus an tionscadal seo á luchtú. Déan teagmháil le foireann Pytch má tá cabhair uait.",
   "errors.load-project-failure.window-title": "Pytch: Fadhb ag luchtú tionscadail",

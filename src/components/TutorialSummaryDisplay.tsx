@@ -1,12 +1,10 @@
 import React, { useEffect } from "react";
-import { useStoreActions, useStoreState } from "../store";
 import {
   ITutorialSummary,
   SingleTutorialDisplayKind,
 } from "../model/tutorials";
 import Card from "react-bootstrap/Card";
 import Button from "react-bootstrap/Button";
-import { LoadingOverlay } from "./LoadingOverlay";
 import { EditorKindThumbnail } from "./EditorKindThumbnail";
 import { ResourceLanguageBadge } from "./ResourceLanguageBadge";
 import { useRunFlow } from "../model";
@@ -23,25 +21,12 @@ export const TutorialSummaryDisplay: React.FC<TutorialSummaryDisplayProps> = ({
 }) => {
   const { t } = useTranslation("tutorials");
 
-  const createProjectFromTutorial = useStoreActions(
-    (actions) => actions.tutorialCollection.createProjectFromTutorial
-  );
-  const createDemoFromTutorial = useStoreActions(
-    (actions) => actions.tutorialCollection.createDemoFromTutorial
-  );
-
+  const runCreateProject = useRunFlow((f) => f.createProjectFromTutorialFlow);
   const runShareTutorial = useRunFlow((f) => f.shareTutorialFlow);
 
   const cardRef = React.useRef<HTMLDivElement>(null);
 
-  const maybeSlugCreating = useStoreState(
-    (state) => state.tutorialCollection.maybeSlugCreating
-  );
-
   const programKind = tutorial.metadata.programKind;
-
-  const loadingSomeTutorial = maybeSlugCreating != null;
-  const loadingThisTutorial = maybeSlugCreating === tutorial.slug;
 
   useEffect(() => {
     let elt = cardRef.current;
@@ -54,18 +39,19 @@ export const TutorialSummaryDisplay: React.FC<TutorialSummaryDisplayProps> = ({
     elt.setAttribute("data-populated", "yes");
   });
 
+  const { slug } = tutorial;
+  const displayName = tutorial.metadata.displayName;
+
   const launchTutorial = () => {
-    createProjectFromTutorial({ slug: tutorial.slug, chapterIndex: 0 });
+    runCreateProject({ kind: "tutorial", slug, displayName });
   };
 
   const launchDemo = () => {
-    createDemoFromTutorial(tutorial.slug);
+    runCreateProject({ kind: "demo", slug, displayName });
   };
 
-  const displayName = tutorial.metadata.displayName;
-
   const launchShare = () => {
-    const shareInfo = { slug: tutorial.slug, displayName, programKind };
+    const shareInfo = { slug, displayName, programKind };
     runShareTutorial(shareInfo);
   };
 
@@ -91,7 +77,6 @@ export const TutorialSummaryDisplay: React.FC<TutorialSummaryDisplayProps> = ({
 
   return (
     <li>
-      <LoadingOverlay show={loadingThisTutorial} />
       <Card
         data-slug={tutorial.slug}
         data-tutorial-language={tutorial.metadata.language}
@@ -115,7 +100,6 @@ export const TutorialSummaryDisplay: React.FC<TutorialSummaryDisplayProps> = ({
             {showDemoButton && (
               <Button
                 title={tButton("demo", "title")}
-                disabled={loadingSomeTutorial}
                 variant="outline-primary"
                 onClick={launchDemo}
               >
@@ -124,7 +108,6 @@ export const TutorialSummaryDisplay: React.FC<TutorialSummaryDisplayProps> = ({
             )}
             <Button
               title={tButton("tutorial", "title")}
-              disabled={loadingSomeTutorial}
               variant="outline-primary"
               onClick={launchTutorial}
             >
@@ -133,7 +116,6 @@ export const TutorialSummaryDisplay: React.FC<TutorialSummaryDisplayProps> = ({
             {showShareButton && (
               <Button
                 title={tButton("share", "title")}
-                disabled={loadingSomeTutorial}
                 variant="outline-primary"
                 onClick={launchShare}
               >
