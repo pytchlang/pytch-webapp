@@ -365,7 +365,6 @@ const LoadedProjectList: React.FC = () => {
   )
 
   console.log('current cloud user id', currentCloudUserId, available, cloudAvailable)
-  const [userProfile, setUserProfile] = useState<UserDto | null | undefined>(undefined);
 
   // Mark as a global-focus-steering target even though there is no
   // keystroke shortcut for it.  We use this for directing focus after
@@ -400,7 +399,7 @@ const LoadedProjectList: React.FC = () => {
               {
                   currentCloudUserId === "" ?
                   <Row>
-                    {available.filter((p) => p.summary.cloudStatus.kind === "cloud-stored").map((p) => (
+                    {available.filter((p) => p.summary.cloudStatus?.kind === "cloud-stored").map((p) => (
                         <Col xs={12} sm={6} md={4} lg={3}>
                           <Project key={p.summary.id} project={p} anySelected={anySelected} />
                         </Col>
@@ -445,7 +444,6 @@ const LoadedProjectList: React.FC = () => {
                                               <CloudProjectCard
                                                   listedProject={p}
                                                   getUserProjects={loadCloudAvailable}
-                                                  setUserProfile={setUserProfile}
                                                   localAvailable={available}
                                               />
 
@@ -458,7 +456,7 @@ const LoadedProjectList: React.FC = () => {
                         </Tab>
                         <Tab eventKey="local-projects" title="Local">
                           <Row>
-                            {available.filter((p) => p.summary.cloudStatus.kind === "local-only").map((p) => (
+                            {available.filter((p: IDisplayedProjectSummary) => p.summary.cloudStatus?.kind === "local-only").map((p) => (
                                 <Col xs={12} sm={6} md={4} lg={3}>
                                   <Project key={p.summary.id} project={p} anySelected={anySelected} />
                                 </Col>

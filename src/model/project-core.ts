@@ -1,6 +1,6 @@
 import { LinkedContentRef } from "./linked-content-core";
 import { PytchProgram, PytchProgramKind} from "./pytch-program-types";
-import {CloudProjectId, CloudStatus, ProjectVisibility} from "./cloud-storage";
+import { CloudProjectId, CloudStatus, ProjectVisibility } from "./cloud-storage";
 
 export type ProjectId = number;
 

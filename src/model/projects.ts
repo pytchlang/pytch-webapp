@@ -287,5 +287,4 @@ export const projectCollection: IProjectCollection = {
   setCloudAvailable: action((state, newCloudAvailable) => {
     state.cloudAvailable = newCloudAvailable;
   })
-
 };

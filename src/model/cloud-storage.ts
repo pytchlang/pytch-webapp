@@ -6,15 +6,18 @@ export type ICloudUser = {
     id: string;
     username: string;
     email: string;
+    dto: UserDto | null;
     setId: Action<ICloudUser, string>;
     setUsername: Action<ICloudUser, string>;
     setEmail: Action<ICloudUser, string>;
+    setDto: Action<ICloudUser, UserDto>;
 };
 
 export const cloudUser: ICloudUser = {
     id: "",
     username: "",
     email: "",
+    dto: null,
     setId: action((state, newId) => {
         state.id = newId;
     }),
@@ -22,6 +25,7 @@ export const cloudUser: ICloudUser = {
         state.username = newUsername;
     }),
     setEmail: action((state, newEmail) => {state.email = newEmail}),
+    setDto: action((state, newDto) => {state.dto = newDto})
 }
 
 export async function getUserProfile() {

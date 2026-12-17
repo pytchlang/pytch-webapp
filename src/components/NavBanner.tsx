@@ -10,11 +10,7 @@ import { IconProp } from "@fortawesome/fontawesome-svg-core";
 
 import pytchLogo from "../images/pytch.png";
 import { ExternalLinkIndicator } from "./decorations";
-import {Button, Col, NavDropdown, Row} from "react-bootstrap";
-import {useStoreActions, useStoreState} from "../store";
-import {getUserProfile, signOutUser} from "../model/cloud-storage";
-import {useNavigate} from "react-router-dom";
-import { NavDropdown } from "react-bootstrap";
+import {Button, NavDropdown } from "react-bootstrap";
 import { useI18nResolvedLanguage, useSetLanguageFun } from "./Junior/hooks";
 import {
   kLanguagePreferenceOrder,
@@ -22,6 +18,9 @@ import {
 } from "../model/languages";
 import { EmptyProps } from "../utils";
 import { useTranslation } from "react-i18next";
+import {useStoreActions, useStoreState} from "../store";
+import {getUserProfile, signOutUser} from "../model/cloud-storage";
+import {useNavigate} from "react-router-dom";
 
 const NavbarLanguageChooser: React.FC<EmptyProps> = () => {
   const { t } = useTranslation("ide");

@@ -14,15 +14,11 @@ import { delaySeconds, failIfNull, hexSHA256, PYTCH_CYPRESS } from "../utils";
 import { PytchProgram } from "../model/pytch-program-types";
 import { PytchProgramOps } from "../model/pytch-program";
 import {
-  AddAssetDescriptorOps,
-  projectSummary as summaryFromLink,
-} from "../storage/zipfile";
-import {
-  SpecimenContentHash,
-  LinkedContentRef,
-  kLinkedContentRefNone,
   eqLinkedContentRefs,
+  kLinkedContentRefNone,
+  LinkedContentRef,
   LinkedContentRefUpdate,
+  SpecimenContentHash,
 } from "../model/linked-content-core";
 import {CloudProjectId, CloudProjectVersion, CloudStatus} from "../model/cloud-storage";
 
@@ -777,9 +773,7 @@ export class DexieStorage extends Dexie {
     const tables = [this.projectSummaries, this.projectPytchPrograms];
     await this.transaction("rw", tables, async () => {
       await this.projectPytchPrograms.put({ projectId, program });
-
-      // TODO: Is there a good way to not repeat the checking logic
-      // between here and the front end?
+      
       if (cloudProjectVersion) {
         let summary: ProjectSummaryRecord = await this.projectSummaryRecordOrFail(projectId);
         if (summary.cloudStatus.kind == "cloud-stored") {
@@ -787,16 +781,6 @@ export class DexieStorage extends Dexie {
         }
         await this.projectSummaries.put(summary);
         console.log("updated project summaries to", summary)
-      }
-
-      if (chapterIndex != null) {
-        let summary = await this.projectSummaryRecordOrFail(projectId);
-        if (summary.trackedTutorialRef == null) {
-          throw Error(`project ${projectId} is not tracking a tutorial`);
-        }
-        summary.trackedTutorialRef.activeChapterIndex = chapterIndex;
-
-        await this.projectSummaries.put(summary);
       }
 
       await this._updateProjectMtime(projectId);

@@ -1,33 +1,42 @@
-import {AssetOperationContext, AssetPresentation, AssetTransform, IAssetInProject} from "./asset";
+import { IAssetInProject, AssetPresentation } from "./asset";
 
 import { ProjectId, StoredProjectData } from "./project-core";
 import {
-  kLinkedContentRefNone,
   LinkedContentRef,
-  LinkedContentRefOfKind,
+  kLinkedContentRefNone,
   LinkedContentRefUpdate,
+  LinkedContentRefOfKind,
 } from "./linked-content-core";
 import {
-  dereferenceLinkedDemo,
-  dereferenceLinkedNoContent,
-  dereferenceLinkedSpecimen,
   LinkedContent,
   LinkedContentKind,
   LinkedContentOfKind,
+  dereferenceLinkedSpecimen,
+  dereferenceLinkedNoContent,
+  dereferenceLinkedDemo,
 } from "./linked-content";
-import {Action, action, Actions, computed, Computed, State, Thunk, thunk,} from "easy-peasy";
 import {
+  Action,
+  action,
+  Thunk,
+  thunk,
+  Computed,
+  computed,
+  Actions,
+  State,
+} from "easy-peasy";
+import {
+  projectDescriptor,
   addAssetToProject,
+  updateProject,
   assetsInProject,
   deleteAssetFromProject,
-  enqueueSyncTask,
-  projectDescriptor,
-  projectSummary,
   renameAssetInProject,
-  reorderAssetsInProject,
+  projectSummary,
   updateAssetTransform,
+  reorderAssetsInProject,
   updateLinkedContentRef,
-  updateProject,
+  enqueueSyncTask,
 } from "../database/indexed-db";
 
 import { AssetTransform } from "./asset";
@@ -934,7 +943,6 @@ export const activeProject: IActiveProject = {
       const summary = await projectSummary(projectId);
 
       const descriptor = await projectDescriptor(projectId);
-      console.log("summary fetched", summary);
         if (summary.cloudStatus.kind == "cloud-stored") {
             actions.setCloudProjectId(summary.cloudStatus.projectId);
             actions.setCloudUserId(summary.cloudStatus.userId);

@@ -71,7 +71,7 @@ async function prepare(
     name: args.initialName,
     whetherExample: "with-example",
     editorKind: "per-method",
-    cloudStored: false,
+    cloudStored: true,
     cloudUserId: args.initialCloudUserId,
     cloudProjectId: args.initialCloudProjectId
   };

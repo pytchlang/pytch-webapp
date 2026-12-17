@@ -17,7 +17,6 @@ import {useFocusContext} from "../hooks/focus-steering";
 
 type ListedProjectCardProps = {
     getUserProjects: () => void,
-    setUserProfile: Dispatch<SetStateAction<UserDto | null | undefined>>,
     listedProject: ProjectDto,
     localAvailable?: Array<IDisplayedProjectSummary>
 };
@@ -25,13 +24,15 @@ type ListedProjectCardProps = {
 export const CloudProjectCard: React.FC<ListedProjectCardProps> = (
     {
         getUserProjects,
-        setUserProfile,
         listedProject,
         localAvailable
     }
 ) => {
 
     const focusContext = useFocusContext();
+    const setUserProfile = useStoreActions(
+        (actions) => actions.cloudUser.setDto
+    )
 
     async function handleDeleteProject(p: ProjectDto) {
         await api(`projects/${listedProject.id}`, {
