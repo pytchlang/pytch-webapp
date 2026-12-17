@@ -85,7 +85,7 @@ export interface ITutorialCollection {
 }
 
 type NewProjectTextKind = "name" | "summary";
-type NewProjectOriginKind = "tutorial" | "demo";
+export type NewProjectOriginKind = "tutorial" | "demo";
 
 /** Return the (translated) name or summary for a new project which is
  * following, or is a demo of, the tutorial with the given

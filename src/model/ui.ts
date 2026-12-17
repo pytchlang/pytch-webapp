@@ -87,6 +87,10 @@ import {
   CreateProjectFromDemoFlow,
   createProjectFromDemoFlow,
 } from "./project-from-demo-flow";
+import {
+  CreateProjectFromTutorialFlow,
+  createProjectFromTutorialFlow,
+} from "./project-from-tutorial-flow";
 import { IPytchAppModel } from ".";
 
 export interface IStageDisplaySize {
@@ -351,6 +355,7 @@ export interface IUserConfirmations {
 
   createProjectFlow: CreateProjectFlow;
   createProjectFromDemoFlow: CreateProjectFromDemoFlow;
+  createProjectFromTutorialFlow: CreateProjectFromTutorialFlow;
   startTutorialAtCheckpointFlow: StartTutorialAtCheckpointFlow;
   addAssetsFlow: AddAssetsFlow;
   addClipArtFlow: AddClipArtFlow;
@@ -377,6 +382,7 @@ export const userConfirmations: IUserConfirmations = {
 
   createProjectFlow,
   createProjectFromDemoFlow,
+  createProjectFromTutorialFlow,
   startTutorialAtCheckpointFlow,
   addAssetsFlow,
   addClipArtFlow,
