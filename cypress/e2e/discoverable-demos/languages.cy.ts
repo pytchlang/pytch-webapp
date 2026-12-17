@@ -37,13 +37,19 @@ type CardSpec = {
 };
 
 /** Search for the demo of the given spec, and check that its (single)
- * card shows the entry in the expected language, with the expected
+ * card shows the entry in the expected language, with its name and
+ * summary marked as being in that language, and with the expected
  * language badge (or none). */
 function cardShouldMatch(spec: CardSpec) {
   typeSearch(spec.demo.name);
   demoCardForUuid(spec.demo.uuid)
     .should("have.length", 1)
     .and("have.attr", "data-demo-language", spec.language);
+  ["h3", ".demo-description"].forEach((selector) =>
+    demoCardForUuid(spec.demo.uuid)
+      .find(selector)
+      .should("have.attr", "lang", spec.language)
+  );
 
   const badge = () => demoCardForUuid(spec.demo.uuid).find(".pill-language");
   if (spec.badge == null) {
@@ -134,6 +140,11 @@ context("Discoverable demos — languages", () => {
     cy.get(".demos-recommended .carousel-item.active .pill-language")
       .should("have.text", "English")
       .and("have.attr", "lang", "en");
+    ["h3", ".demo-description"].forEach((selector) =>
+      cy
+        .get(`.demos-recommended .carousel-item.active ${selector}`)
+        .should("have.attr", "lang", "en")
+    );
   });
 
   // §12.65 — page strings with no translation in the UI language fall
