@@ -224,27 +224,48 @@ export async function fetchArrayBuffer(...args: Parameters<typeof fetch>) {
   return data;
 }
 
-/** Fetch the given resource, throwing an error (which describes the
- * URL and HTTP status) if the response's status is not "ok". */
-async function fetchOkResponse(...args: Parameters<typeof fetch>) {
-  const response = await fetch(...args);
-  if (!response.ok) {
-    const status = `${response.status} ${response.statusText}`.trim();
-    throw new Error(`failed to fetch "${response.url}": HTTP ${status}`);
+/** Error thrown when a resource could not be fetched, e.g., because the
+ * device is offline or the resource was not found. */
+export class ResourceFetchError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = "ResourceFetchError";
   }
-  return response;
 }
 
-export async function fetchTextValue(...args: Parameters<typeof fetch>) {
-  const response = await fetchOkResponse(...args);
-  const value = await response.text();
-  return value;
+/** Fetch the resource at `url` and return its content as extracted by
+ * `contentFromResponse()`.  Throw a `ResourceFetchError` if the request
+ * fails, the response's status is not "ok", or
+ * `contentFromResponse()` fails.
+ *
+ * To keep that error meaning "could not get the content",
+ * `contentFromResponse()` should do no more than read the response's
+ * body.  Callers should do any interpretation of it separately. */
+async function fetchResource<ContentT>(
+  url: string,
+  contentFromResponse: (response: Response) => Promise<ContentT>
+): Promise<ContentT> {
+  try {
+    const response = await fetch(url);
+    if (!response.ok) {
+      throw new Error(`HTTP ${response.status} ${response.statusText}`.trim());
+    }
+    return await contentFromResponse(response);
+  } catch (err) {
+    throw new ResourceFetchError(
+      `failed to fetch "${url}": ${(err as Error).message}`
+    );
+  }
 }
 
-export async function fetchParsedJsonValue(...args: Parameters<typeof fetch>) {
-  const response = await fetchOkResponse(...args);
-  const value = await response.json();
-  return value;
+export function fetchTextValue(url: string): Promise<string> {
+  return fetchResource(url, (response) => response.text());
+}
+
+export async function fetchParsedJsonValue(url: string) {
+  // Parse separately from fetching, because malformed JSON is not a
+  // problem with the fetch.
+  return JSON.parse(await fetchTextValue(url));
 }
 
 export type MimeTypedArrayBuffer = {
@@ -253,11 +274,16 @@ export type MimeTypedArrayBuffer = {
 };
 
 export async function fetchMimeTypedArrayBuffer(
-  ...args: Parameters<typeof fetch>
+  url: string
 ): Promise<MimeTypedArrayBuffer> {
-  const rawResp = await fetch(...args);
-  const mimeType = guessedMimeType(rawResp);
-  const data = await rawResp.arrayBuffer();
+  const { response, data } = await fetchResource(url, async (response) => ({
+    response,
+    data: await response.arrayBuffer(),
+  }));
+
+  // Guess separately from fetching, because failure to do so is not a
+  // problem with the fetch.
+  const mimeType = guessedMimeType(response);
   return { mimeType, data };
 }
 
