@@ -55,12 +55,6 @@ async function attempt(
   actions: PytchAppModelActions,
   navGuard: NavigationAbandonmentGuard
 ): Promise<AttemptOutcome<CreateProjectFromTutorialOutcomeNub>> {
-  // TODO: This is annoying because we're going to request the tutorial
-  // content twice.  Once now, and once when we navigate to the IDE and
-  // it notices the project is linked to a tutorial.  Change the IDE
-  // logic to more 'ensure we have tutorial' rather than 'fetch
-  // tutorial'?
-
   let creationArgs: ProjectCreationArgs;
   try {
     creationArgs = await navGuard.throwIfAbandoned(fetchCreationArgs(runState));
