@@ -271,6 +271,35 @@ export async function tutorialProjectCreationArgs(
   };
 }
 
+/** Return what is needed to create a demo of the tutorial with the given
+ * slug, fetching the demo's assets and everything else required. */
+export async function tutorialDemoCreationArgs(
+  tutorialSlug: string
+): Promise<ProjectCreationArgs> {
+  const content = await tutorialContent(tutorialSlug);
+  const displayName = content.metadata.displayName;
+  const summary = newProjectText("summary", "demo", displayName);
+  const options: CreateProjectOptions = await (async () => {
+    switch (content.metadata.programKind) {
+      case "flat": {
+        const program = PytchProgramOps.fromPythonCode(content.completeCode);
+        const assets = await flatTutorialAssets(tutorialSlug);
+        return { summary, program, assets };
+      }
+      case "per-method": {
+        return jrTutorialCheckpointCreateOptions(tutorialSlug, displayName, -1);
+      }
+      default:
+        return assertNever(content.metadata.programKind);
+    }
+  })();
+
+  return {
+    name: newProjectText("name", "demo", displayName),
+    options,
+  };
+}
+
 export const tutorialCollection: ITutorialCollection = {
   summaries: externalContentSlice(
     () => tutorialUrl("tutorial-index.html"),
@@ -306,36 +335,7 @@ export const tutorialCollection: ITutorialCollection = {
 
   createDemoFromTutorial: thunk(async (actions, tutorialSlug, helpers) => {
     await createProjectFromTutorial(actions, tutorialSlug, helpers, {
-      projectCreationArgs: async () => {
-        const content = await tutorialContent(tutorialSlug);
-        const displayName = content.metadata.displayName;
-        const summary = newProjectText("summary", "demo", displayName);
-        const options: CreateProjectOptions = await (async () => {
-          switch (content.metadata.programKind) {
-            case "flat": {
-              const program = PytchProgramOps.fromPythonCode(
-                content.completeCode
-              );
-              const assets = await flatTutorialAssets(tutorialSlug);
-              return { summary, program, assets };
-            }
-            case "per-method": {
-              return jrTutorialCheckpointCreateOptions(
-                tutorialSlug,
-                displayName,
-                -1
-              );
-            }
-            default:
-              return assertNever(content.metadata.programKind);
-          }
-        })();
-
-        return {
-          name: newProjectText("name", "demo", displayName),
-          options,
-        };
-      },
+      projectCreationArgs: () => tutorialDemoCreationArgs(tutorialSlug),
       completionAction: () => {
         helpers.getStoreActions().ideLayout.initiateButtonTour();
       },
