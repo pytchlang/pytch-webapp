@@ -464,7 +464,10 @@ export const projectDescriptorFromURL = async (
   usePytchBearerToken: boolean = false
 ): Promise<StandaloneProjectDescriptor> => {
   let data;
-  if (usePytchBearerToken && localStorage.getItem("access_token")?.length > 0) {
+  const accessToken = localStorage.getItem("access_token");
+  if (usePytchBearerToken
+      && accessToken
+      && accessToken.length > 0) {
     data = await apiArrayBuffer(url, {
       headers: {
         'Authorization': `Bearer ${localStorage.getItem("access_token")}`,
@@ -473,7 +476,7 @@ export const projectDescriptorFromURL = async (
   } else {
     data = await fetchArrayBuffer(url);
   }
-  return projectDescriptor(undefined, data);
+  return projectDescriptor(undefined, data as ArrayBuffer);
 };
 
 export const projectDescriptorFromPytchCloudURL = async (

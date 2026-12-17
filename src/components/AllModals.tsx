@@ -21,6 +21,7 @@ import { DeleteAssetModal } from "./async-flow-modals/DeleteAssetModal";
 import { DeleteProjectModal } from "./async-flow-modals/DeleteProjectModal";
 import { DeleteManyProjectsModal } from "./async-flow-modals/DeleteManyProjectsModal";
 import { ChangeProjectVisibilityModal } from "./async-flow-modals/ChangeProjectVisibilityModal";
+import {ResolveCloudConflictModal} from "./async-flow-modals/ResolveCloudConflictModal";
 
 export const AllModals = () => {
   return (
@@ -44,6 +45,7 @@ export const AllModals = () => {
       <DeleteProjectModal />
       <DeleteManyProjectsModal />
       <ChangeProjectVisibilityModal />
+      <ResolveCloudConflictModal />
     </>
   );
 };

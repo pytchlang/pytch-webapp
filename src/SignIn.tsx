@@ -11,11 +11,12 @@ export default function SignUp() {
     async function handleSignIn(e: FormEvent<HTMLFormElement>) {
         e.preventDefault();
         console.log("signing in");
+        const formInputControlElements: HTMLFormControlsCollection = e.currentTarget.elements;
 
         let formData = new FormData();
-        formData.append('username', e.target.username.value);
-        formData.append('email', e.target.email.value);
-        formData.append('password', e.target.password.value);
+        formData.append('username', (formInputControlElements.namedItem("username") as HTMLInputElement).value);
+        formData.append('email', (formInputControlElements.namedItem("email") as HTMLInputElement).value);
+        formData.append('password', (formInputControlElements.namedItem("password") as HTMLInputElement).value);
 
         fetch(`${envVarOrFail("BACKEND_URL")}/api/sign-in`, {
             method: "POST",

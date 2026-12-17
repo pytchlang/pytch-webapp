@@ -68,5 +68,7 @@
   "upload-zipfiles.intro": "Choose zipfiles to upload as new projects.",
   "upload-zipfiles.title": "Upload project zipfiles",
   "publish.title": "Change visiblity of project “{{projectName}}”",
-  "publish.button.save": "Save"
+  "publish.button.save": "Save",
+  "resolve.title": "Resolve conflict in project “{{projectName}}”",
+  "resolve.button.open": "Open"
 }

@@ -24,7 +24,7 @@ import {
   eqLinkedContentRefs,
   LinkedContentRefUpdate,
 } from "../model/linked-content-core";
-import {$strict, $strip} from "zod/v4/core";
+import {CloudProjectId, CloudProjectVersion, CloudStatus} from "../model/cloud-storage";
 
 class PytchDuplicateAssetNameError extends Error {
   constructor(
@@ -58,8 +58,7 @@ export type CreateProjectOptions = Partial<{
   summary: string | null;
   linkedContentRef: LinkedContentRef;
   assets: Array<AddAssetDescriptor>;
-  cloudProjectId: string | null;
-  cloudUserId: string | null;
+  cloudStatus: CloudStatus;
 }>;
 
 const _defaultNewProjectProgram =
@@ -70,8 +69,7 @@ const _defaultCreateProjectOptions: Required<CreateProjectOptions> = {
   summary: null,
   linkedContentRef: kLinkedContentRefNone,
   assets: [],
-  cloudProjectId: null,
-  cloudUserId: null,
+  cloudStatus: {kind: "local-only"},
 };
 
 // TODO: Is there a good way to avoid repeating this information here vs
@@ -82,8 +80,7 @@ interface ProjectSummaryRecord {
   mtime: number; // New in V4
   linkedContentRef: LinkedContentRef; // New in V5
   summary?: string;
-  cloudProjectId?: CloudProjectId;
-  cloudUserId?: CloudUserId;
+  cloudStatus: CloudStatus;
 }
 
 /** Sort `ProjectSummaryRecord` instances in descending order of mtime,
@@ -364,14 +361,12 @@ export class DexieStorage extends Dexie {
       mtime: Date.now(),
       linkedContentRef: completeOptions.linkedContentRef,
       summary: completeOptions.summary ?? undefined,
-      cloudProjectId: completeOptions.cloudProjectId,
-      cloudUserId: completeOptions.cloudUserId,
+      cloudStatus: completeOptions.cloudStatus,
     };
 
     const projectId = await this.projectSummaries.add(protoSummary);
-    const cloudProjectId = completeOptions.cloudProjectId;
     const program = completeOptions.program;
-    await this.projectPytchPrograms.add({ projectId, cloudProjectId, program });
+    await this.projectPytchPrograms.add({ projectId, program });
 
     const project: IProjectSummary = {
       id: projectId,
@@ -408,7 +403,7 @@ export class DexieStorage extends Dexie {
     sourceId: ProjectId,
     destinationName: string,
     copyKeepsContentLink: boolean,
-    cloudProjectId: CloudProjectId,
+    cloudProjectId?: CloudProjectId,
   ): Promise<ProjectId> {
     const tables = [
       this.projectSummaries,
@@ -507,8 +502,7 @@ export class DexieStorage extends Dexie {
       mtime: summaryRecord.mtime,
       linkedContentRef: summaryRecord.linkedContentRef,
       summary: summaryRecord.summary,
-      cloudProjectId: summaryRecord.cloudProjectId,
-      cloudUserId: summaryRecord.cloudUserId,
+      cloudStatus: summaryRecord.cloudStatus
     };
   }
 
@@ -575,6 +569,7 @@ export class DexieStorage extends Dexie {
       program: programRecord.program,
       assets,
       linkedContentRef: summary.linkedContentRef,
+      cloudStatus: summary.cloudStatus
     };
 
     return descriptor;
@@ -775,11 +770,35 @@ export class DexieStorage extends Dexie {
 
   async updateProject(
     projectId: ProjectId,
-    program: PytchProgram
+    program: PytchProgram,
+    chapterIndex?: number,
+    cloudProjectVersion?: CloudProjectVersion,
   ): Promise<void> {
     const tables = [this.projectSummaries, this.projectPytchPrograms];
     await this.transaction("rw", tables, async () => {
       await this.projectPytchPrograms.put({ projectId, program });
+
+      // TODO: Is there a good way to not repeat the checking logic
+      // between here and the front end?
+      if (cloudProjectVersion) {
+        let summary: ProjectSummaryRecord = await this.projectSummaryRecordOrFail(projectId);
+        if (summary.cloudStatus.kind == "cloud-stored") {
+          summary.cloudStatus.latestVersion = cloudProjectVersion;
+        }
+        await this.projectSummaries.put(summary);
+        console.log("updated project summaries to", summary)
+      }
+
+      if (chapterIndex != null) {
+        let summary = await this.projectSummaryRecordOrFail(projectId);
+        if (summary.trackedTutorialRef == null) {
+          throw Error(`project ${projectId} is not tracking a tutorial`);
+        }
+        summary.trackedTutorialRef.activeChapterIndex = chapterIndex;
+
+        await this.projectSummaries.put(summary);
+      }
+
       await this._updateProjectMtime(projectId);
     });
   }

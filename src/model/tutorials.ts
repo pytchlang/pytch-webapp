@@ -238,6 +238,7 @@ export const tutorialCollection: ITutorialCollection = {
   maybeSlugCreating: undefined,
   allowRandomChapterAccess: false,
   languageSelector: "all",
+  cloudAvailable: [],
 
   setSlugCreating: action((state, slug) => {
     state.maybeSlugCreating = slug;
@@ -349,6 +350,9 @@ export const tutorialCollection: ITutorialCollection = {
       url.search = params.toString();
       window.history.replaceState(null, "", url);
     }
+  }),
+  setCloudAvailable: action((state, projects) => {
+    state.cloudAvailable = projects;
   }),
 };
 

@@ -6,30 +6,8 @@ import {getUserProfile, signOutUser} from "../../model/cloud-storage";
 import {useTranslation} from "react-i18next";
 
 export default function ChangeEmail() {
-    const [userProfile, setUserProfile] = useState(undefined);
 
-    async function fetchUser() {
-        try
-        {
-            const data = await getUserProfile();
-            console.log("user profile", data);
-            setUserProfile(data);
-        }
-        catch(err) {
-            console.error(err);
-            setUserProfile(null);
-            signOutUser();
-            navigate("/");
-        }
-    }
-
-    const navigate = useNavigate();
     const { t } = useTranslation("tutorials");
-
-    useEffect(() => {
-        fetchUser()
-
-    }, [])
 
     return (
         <Container>

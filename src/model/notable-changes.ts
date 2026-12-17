@@ -20,11 +20,10 @@ import {
   projectsDeletedDescription,
   FullScreenStatusChanged,
   fullScreenStatusChangedDescription, projectPublishedDescription, ProjectPublished,
-  projectSavedInCloudActionCompletedDescription,
+  projectSavedInCloudActionCompletedDescription, ProjectSavedInCloudActionCompleted,
 } from "./junior/change-events";
 import { I18nStringSpec } from "./i18n/core-types";
 import { i18nTranslationOptions } from "./i18n/utils";
-import {ProjectUploaded} from "./user-interactions/upload-cloud-project";
 
 export type NotableChange =
   | FullScreenStatusChanged
@@ -37,7 +36,7 @@ export type NotableChange =
   | ProjectsDeleted
   | ProjectDownloadActionCompleted
   | ProjectPublished
-  | ProjectUploaded;
+  | ProjectSavedInCloudActionCompleted;
 
 export type NotableChangeKind = NotableChange["kind"];
 

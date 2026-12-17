@@ -1,5 +1,6 @@
 import {Action, action} from "easy-peasy";
 import {envVarOrFail} from "../env-utils";
+import {ProjectDto} from "./project-core";
 
 export type ICloudUser = {
     id: string;
@@ -56,18 +57,18 @@ export async function getCurrentUserProjects() {
         }
     });
 
-    if (res.ok)
+    if (res?.ok)
     {
         data = await res.json();
         console.log("user projects", data);
         return data;
     }
     else {
-        throw new Error(`Could not get user projects: ${res.status} ${res.statusText}`);
+        throw new Error(`Could not get user projects: ${res?.status} ${res?.statusText}`);
     }
 }
 
-export function refreshAccessToken(verified) {
+export function refreshAccessToken(verified: boolean) {
     console.log("refresh access token", localStorage.getItem(verified ? "refresh_token" : "unverified_user_refresh_token"));
     return fetch(`${envVarOrFail("BACKEND_URL")}/api/refresh`, {
         method: "POST",
@@ -78,54 +79,55 @@ export function refreshAccessToken(verified) {
             refresh_token: localStorage.getItem(verified ? "refresh_token" : "unverified_user_refresh_token")
         })
     })
-    // .then(res => {
-    //     if (res.ok) {
-    //         return res.json();
-    //     } else {
-    //         throw new Error("Could not refresh access token");
-    //     }
-    // })
-    // .then(json => {
-    //     localStorage.setItem("access_token", json.access_token);
-    //     localStorage.setItem("refresh_token", json.refresh_token);
-    // })
-    // .catch(err => {
-    //     console.error(err);
-    // })
-
 }
 
-function sleep(ms) {
-    return new Promise(resolve => setTimeout(resolve, ms));
-}
-
-let refreshPromise;
+let refreshPromise: Promise<Response> | null;
 
 const defaultOptions = {
     credentials: 'include',
 };
 
-export const api_unverified = async (url, options) => {
-    return api_counted(url, 0, false, options)
+export const api_unverified = async (...args: Parameters<typeof fetch>) => {
+    return api_counted(0, false, ...args)
 }
 
-export const api = async (url, options) => {
-    return api_counted(url, 0, true, options)
+export const api = async (...args: Parameters<typeof fetch>) => {
+    return api_counted(0, true, ...args)
 }
-const api_counted = async (url, retryCount, verified, options) => {
+
+const api_counted = async (
+    retryCount: number,
+    verified: boolean,
+    ...args: Parameters<typeof fetch>
+) => {
     // TODO: add header with bearer token or edit existing header
     if (retryCount < 2) {
+        const input = args[0];
+        const options = args[1];
+
         console.log('retries:', retryCount)
         console.log("fetching with", options)
-        console.log("headers", options.headers ? options.headers : options.header)
+        console.log("headers", options?.headers)
 
+        let url;
+        if (input instanceof Request) {
+            url = input.url
+        } else if (input !== undefined) {
+            url = input
+        } else {
+            throw Error("No input url provided")
+        }
+
+        const newOptions = {
+            ...defaultOptions,
+            ...options
+        };
         const res = await fetch(
             new URL(url, `${envVarOrFail("BACKEND_URL")}/api/`),
             {
-                ...defaultOptions,
-                ...options,
+                ...newOptions as RequestInit,
                 headers: {
-                    ...(options.headers ? options.headers : options.header),
+                    ...options?.headers,
                     'Authorization': `Bearer ${localStorage.getItem(verified ? "access_token" : "unverified_user_access_token")}`,
                 }
             }
@@ -180,7 +182,7 @@ const api_counted = async (url, retryCount, verified, options) => {
             // the backend consistently returns a 401 in any situation that
             // is unrelated to access tokens
             console.log('try again with', localStorage.getItem(verified ? "access_token" : "unverified_user_access_token"))
-            return await api_counted(url, retryCount + 1, verified, options);
+            return await api_counted(retryCount + 1, verified, ...args);
         }
 
         throw new Error(`${res.status} ${res.statusText}`);
@@ -213,4 +215,45 @@ export enum UserRole {
     EDUCATOR = 1,
     USER = 2,
     STUDENT = 3
+}
+
+export type CloudStatus =
+    {
+        kind: "local-only";
+    } |
+    {
+        // TODO: consider renaming
+        kind: "cloud-stored";
+        projectId: CloudProjectId;
+        userId: CloudUserId;
+        latestVersion: CloudProjectVersion;
+    };
+
+export type UserDto = {
+    id: CloudUserId;
+    username: string;
+    email: string;
+    role: UserRole;
+    created_at: string;
+    updated_at: string;
+}
+
+export type CloudUserId = string;
+
+export enum ProjectVisibility {
+    PUBLIC = 0,
+    UNLISTED,
+    PRIVATE
+}
+
+export type CloudProjectId = string;
+export type CloudProjectVersion = number;
+type DtoType = UserDto | ProjectDto;
+
+export type Page<DtoType> = {
+    total: number,
+    items: Array<DtoType>,
+    page: number,
+    size: number,
+    pages: number
 }

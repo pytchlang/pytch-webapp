@@ -246,10 +246,18 @@ export const createFocusContext = (
         },
       });
 
+      const onDisposePublishProject = onUserSettleFun({
+        onCancelled: scheduleFocusFun("gfs__projects"),
+        onCompleted: () => {
+          groupedFocusManager.setPendingKey("MyProjectsList");
+        },
+      });
+
       const myProjectListExtras = {
         pageKind,
         onDisposeRenameProject,
         onDisposeDeleteProject,
+        onDisposePublishProject,
       };
       return Object.assign({}, baseContextNub, myProjectListExtras);
     }

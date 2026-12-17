@@ -30,10 +30,12 @@ export default function VerifyUser() {
 
     async function handleVerify(e: FormEvent<HTMLFormElement>) {
         e.preventDefault();
+        const formInputControlElements: HTMLFormControlsCollection = e.currentTarget.elements;
         console.log("verifying user");
 
         let formData = new FormData();
-        formData.append('verification_code', e.target.verificationcode.value);
+        const verificationCodeElement: HTMLInputElement = formInputControlElements.namedItem("verificationcode") as HTMLInputElement;
+        formData.append('verification_code', verificationCodeElement.value);
 
         async function fetchUser() {
             try
@@ -50,7 +52,7 @@ export default function VerifyUser() {
         }
 
         const body = JSON.stringify({
-            code: e.target.verificationcode.value
+            code: verificationCodeElement.value
         })
 
         const res = await api_unverified(`${backendUrl}/api/verify-user`, {
@@ -64,8 +66,8 @@ export default function VerifyUser() {
 
         console.log('verification response', res);
 
-        if (res.ok) {
-            const json = res.json();
+        if (res !== undefined && res.ok) {
+            const json = await res.json();
             localStorage.setItem("access_token", json.access_token);
             localStorage.setItem("refresh_token", json.refresh_token);
             // fetchUser();

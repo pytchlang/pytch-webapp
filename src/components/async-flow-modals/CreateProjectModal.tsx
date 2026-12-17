@@ -131,7 +131,7 @@ export const CreateProjectModal = () => {
                       type="switch"
                       id="custom-switch"
                       label="Save project automatically to cloud"
-                      default={true}
+                      defaultChecked={true}
                       onChange={handleChangeCloudStored}
                       disabled={!localStorage.getItem("access_token")}
                   />

@@ -13,11 +13,12 @@ import {
   VoidOutcome,
 } from "./user-interactions/async-user-flow";
 import {NavigationAbandonmentGuard} from "../navigation-abandonment-guard";
-import {CloudProjectId} from "./project-core";
+import {CloudProjectId, CloudProjectVersion, CloudUserId} from "./cloud-storage";
 
 type CreateProjectFromCloudRunArgs = {
   cloudProjectId: CloudProjectId;
   cloudUserId: CloudUserId;
+  cloudProjectVersion: CloudProjectVersion;
 };
 
 type CreateProjectFromCloudRunState = CreateProjectFromCloudRunArgs;
@@ -34,46 +35,46 @@ async function attempt(
     actions: PytchAppModelActions,
     navGuard: NavigationAbandonmentGuard
 ): Promise<VoidOutcome> {
-  const { cloudProjectId, cloudUserId } = runState;
+  const { cloudProjectId, cloudUserId, cloudProjectVersion } = runState;
   const url = cloudProjectFromId(cloudProjectId);
-  console.log("attempt open", url)
 
-  /*await apiArrayBuffer(url, {
-    headers: {
-      'Authorization': `Bearer ${localStorage.getItem("access_token")}`,
-    },
-  });*/
+  // TODO: tidy up
   const zipData = await navGuard.throwIfAbandoned(apiArrayBuffer(url, {
     headers: {
       'Authorization': `Bearer ${localStorage.getItem("access_token")}`,
     },
   }));
-  console.log("zipdata", zipData);
-  // const projectDescriptor: CreateProjectOptions = await projectDescriptorFromURL(url, true);
+  if (zipData !== undefined) {
+    const cloudProject = await navGuard.throwIfAbandoned(
+        projectDescriptor(undefined, zipData)
+    );
+    console.log("project descriptor retrieved", cloudProject);
 
-  const cloudProject = await navGuard.throwIfAbandoned(
-      projectDescriptor(undefined, zipData)
-  );
-  console.log("project descriptor retrieved", cloudProject);
+    const creationOptions: CreateProjectOptions = {
+      summary: undefined,
+      program: cloudProject.program,
+      assets: cloudProject.assets,
+      cloudStatus: {
+        kind: "cloud-stored",
+        projectId: cloudProjectId,
+        userId: cloudUserId,
+        latestVersion: cloudProjectVersion
+      }
+    };
+    console.log("creation options", creationOptions);
 
-  const creationOptions: CreateProjectOptions = {
-    summary: undefined,
-    program: cloudProject.program,
-    assets: cloudProject.assets,
-    cloudProjectId: cloudProjectId,
-    cloudUserId: cloudUserId,
-  };
-  console.log("creation options", creationOptions);
+    const project = await navGuard.throwIfAbandoned(
+        createNewProject(cloudProject.name, creationOptions)
+    );
+    actions.projectCollection.noteDatabaseChange();
 
-  const project = await navGuard.throwIfAbandoned(
-      createNewProject(cloudProject.name, creationOptions)
-  );
-  actions.projectCollection.noteDatabaseChange();
-
-  actions.navigationRequestQueue.enqueue({
-    path: `/ide/${project.id}`,
-    opts: { replace: false },
-  });
+    actions.navigationRequestQueue.enqueue({
+      path: `/ide/${project.id}`,
+      opts: { replace: false },
+    });
+  } else {
+    throw Error("Could not fetch array buffer.")
+  }
 
   return noModalWithVoid;
 }

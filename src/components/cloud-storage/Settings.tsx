@@ -1,102 +1,22 @@
 import {NavBanner} from "../NavBanner";
-import {Button, Col, Container, Row, Spinner, Table} from "react-bootstrap";
+import {Button, Col, Container, Row} from "react-bootstrap";
 import Form from "react-bootstrap/Form";
 import {Link, useNavigate} from "react-router-dom";
-import React, {FormEvent, useEffect, useRef, useState} from "react";
-import {PytchProgramKind} from "../../model/pytch-program-types";
-import Card from "react-bootstrap/Card";
-import {getUserProfile, signOutUser} from "../../model/cloud-storage";
-import {FontAwesomeIcon} from "@fortawesome/react-fontawesome";
-import {faDownload} from "@fortawesome/free-solid-svg-icons";
+import React, {useEffect, useState} from "react";
+import {signOutUser} from "../../model/cloud-storage";
 import {useStoreActions, useStoreState} from "../../store";
-import {cloudProjectFromId, demoURLFromId} from "../../storage/zipfile";
-import LoadingOverlay from "../LoadingOverlay";
-import { useTranslation } from "react-i18next";
+import {useTranslation} from "react-i18next";
 import Modal from 'react-bootstrap/Modal';
-import {envVarOrFail} from "../../env-utils";
-
-class ProjectDto {
-  id: string;
-  program_kind: PytchProgramKind | undefined;
-  created_at: string;
-  updated_at: string;
-  archived: boolean;
-
-}
 
 export default function Settings() {
-  const [userProfile, setUserProfile] = useState(undefined);
-  const [userProjects, setUserProjects] = useState(undefined);
-  const fileRef = useRef(null);
-
-  function getUserProjects() {
-    console.log("getting user projects");
-
-    fetch(`${envVarOrFail("BACKEND_URL")}/api/user-profile/projects`, {
-      method: "GET",
-      headers: {
-        'Authorization': `Bearer ${localStorage.getItem("access_token")}`,
-      }
-    })
-        .then(res => {
-          if (res.ok) {
-            return res.json();
-          }
-          else {
-            throw new Error("Could not get user profile data");
-          }
-        })
-        .then(data => {
-          console.log("user projects", data.data);
-          setUserProjects(data.data);
-        })
-        .catch(err => {
-          console.error(err);
-          setUserProfile(null);
-            navigate("/");
-        })
-  }
-
-  async function fetchUser() {
-      try
-      {
-          const data = await getUserProfile();
-          console.log("user profile", data);
-          setUserProfile(data);
-          getUserProjects();
-      }
-      catch(err) {
-          console.error(err);
-          setUserProfile(null);
-          setUserProjects(null);
-          signOutUser();
-          navigate("/");
-      }
-  }
 
   const createProject = useStoreActions(
       (actions) => actions.demoFromZipfileURL.createProject
   );
 
-    const setProposing = useStoreActions(
-        (actions) => actions.demoFromZipfileURL.setProposing
-    );
-
-    const boot = useStoreActions((actions) => actions.demoFromZipfileURL.boot);
-
-    function handleOpenProject(p: ProjectDto) {
-      const cloudProjectUrl = cloudProjectFromId(p.id);
-      boot(cloudProjectUrl);
-  }
-
     const navigate = useNavigate();
     const demoState = useStoreState((state) => state.demoFromZipfileURL.state);
     const { t } = useTranslation("tutorials");
-
-  useEffect(() => {
-      fetchUser()
-
-  }, [])
 
     useEffect(() => {
         switch (demoState.state) {
@@ -109,7 +29,6 @@ export default function Settings() {
     const [show, setShow] = useState(false);
 
     const handleClose = () => setShow(false);
-    const handleShow = () => setShow(true);
 
     return (
       <>

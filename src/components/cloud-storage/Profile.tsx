@@ -1,7 +1,7 @@
 import {NavBanner} from "../NavBanner";
 import {Col, Container, Row, Spinner} from "react-bootstrap";
 import React, {useEffect, useRef, useState} from "react";
-import {getCurrentUserProjects, getUserProfile, signOutUser, UserRole} from "../../model/cloud-storage";
+import {getCurrentUserProjects, getUserProfile, signOutUser, UserDto, UserRole} from "../../model/cloud-storage";
 import {useTranslation} from "react-i18next";
 import CloudSidemenu from "./CloudSidemenu";
 import {ProjectDto} from "../../model/project-core";
@@ -20,8 +20,8 @@ interface ProfileProps {
 }
 
 export default function Profile({showPublicProjects, showManagedStudents, showEditProfile, showChangeEmail, showChangePassword}: ProfileProps) {
-    const [userProfile, setUserProfile] = useState(undefined);
-    const [userProjects, setUserProjects] = useState(undefined);
+    const [userProfile, setUserProfile] = useState<UserDto | null | undefined>(undefined);
+    const [userProjects, setUserProjects] = useState<Array<ProjectDto> | null | undefined>(undefined);
     const fileRef = useRef(null);
     // const focusContext = useFocusContext("cloud-profile");
 
@@ -30,7 +30,7 @@ export default function Profile({showPublicProjects, showManagedStudents, showEd
         console.log('user projects', data.items)
         try {
             setUserProjects(data.items);
-        } catch (err) {
+        } catch (err: any) {
             console.error(err);
             if (err.status == 401) {
                 setUserProfile(null);
@@ -46,7 +46,7 @@ export default function Profile({showPublicProjects, showManagedStudents, showEd
             setUserProfile(data);
             getUserProjects();
         }
-        catch(err) {
+        catch(err: any) {
             console.error(err);
             if (err.status == 401) {
                 setUserProfile(null);
@@ -96,9 +96,9 @@ export default function Profile({showPublicProjects, showManagedStudents, showEd
                                     :
                                     (
                                         <div className={"bg-white p-3 rounded-3 mb-4"}>
-                                            {userProfile.email ? (<p>E-Mail: {userProfile.email}</p>) : undefined}
-                                            <p>Role: {UserRole[userProfile.role]}</p>
-                                            <p>Created at: {new Date(userProfile.created_at).toUTCString()}</p>
+                                            {userProfile?.email ? (<p>E-Mail: {userProfile?.email}</p>) : undefined}
+                                            <p>Role: {UserRole[userProfile?.role]}</p>
+                                            <p>Created at: {new Date(userProfile?.created_at).toUTCString()}</p>
                                         </div>
                                     )
                         }
@@ -121,7 +121,7 @@ export default function Profile({showPublicProjects, showManagedStudents, showEd
                                             <Container>
                                                 <Row>
                                                     {
-                                                        userProjects.filter(p => p.status == 0).map(
+                                                        userProjects?.filter((p: ProjectDto) => p.status == 0).map(
                                                             (p: ProjectDto) => {
                                                                 return (
                                                                     <Col xs={12} md={6} className={"mt-2"}>

@@ -19,12 +19,12 @@ import { PytchProgramOps } from "./pytch-program";
 import { LinkedContentRef } from "./linked-content-core";
 import { StructuredProgramOps } from "./junior/structured-program";
 import { ProjectTemplateKind } from "./project-templates";
+import { CloudStatus } from "./cloud-storage";
 
 export interface ICreateProjectDescriptor {
   name: string;
   template: ProjectTemplateKind;
-  cloudProjectId: string;
-  cloudUserId: string;
+  cloudStatus: CloudStatus;
 }
 
 export interface ICopyProjectDescriptor {
@@ -52,8 +52,7 @@ export interface IProjectSummary {
   mtime: number;
   linkedContentRef: LinkedContentRef;
   summary?: string;
-  cloudProjectId: string;
-  cloudUserId: string;
+  cloudStatus: CloudStatus;
 }
 
 export interface IDisplayedProjectSummary {
@@ -108,6 +107,9 @@ export interface IProjectCollection {
   availableSelectedIds: Computed<IProjectCollection, Array<number>>;
   toggleProjectSelected: Action<IProjectCollection, ProjectId>;
   clearAllSelected: Action<IProjectCollection>;
+
+  cloudAvailable: Array<ProjectDto>;
+  setCloudAvailable: Action<IProjectCollection, Array<ProjectDto>>;
 }
 
 export const projectCollection: IProjectCollection = {
@@ -205,8 +207,7 @@ export const projectCollection: IProjectCollection = {
     })();
 
     const program = templateContent.program;
-    console.log("two layers down", descriptor );
-    const newProject = await createNewProject(descriptor.name, { program, cloudProjectId: descriptor.cloudProjectId, cloudUserId: descriptor.cloudUserId });
+    const newProject = await createNewProject(descriptor.name, { program, cloudStatus: descriptor.cloudStatus });
 
     const remoteAssets = templateContent.assets;
 
@@ -281,4 +282,10 @@ export const projectCollection: IProjectCollection = {
       project.isSelected = false;
     });
   }),
+
+  cloudAvailable: [],
+  setCloudAvailable: action((state, newCloudAvailable) => {
+    state.cloudAvailable = newCloudAvailable;
+  })
+
 };

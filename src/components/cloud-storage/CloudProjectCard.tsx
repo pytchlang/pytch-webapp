@@ -1,8 +1,8 @@
-import React from "react";
+import React, {Dispatch, SetStateAction} from "react";
 import {Button, Card, Col, Row} from "react-bootstrap";
 import {useStoreActions, useStoreState} from "../../store";
-import {CloudUserId, ProjectDto, ProjectVisibility} from "../../model/project-core";
-import {api} from "../../model/cloud-storage";
+import {ProjectDto} from "../../model/project-core";
+import {api, CloudStatus, CloudUserId, ProjectVisibility, UserDto} from "../../model/cloud-storage";
 import {faDownload, faEye, faFolder, faTrashCan} from "@fortawesome/free-solid-svg-icons";
 import {getProgramKindIcon} from "../../model/discoverable-demos";
 import {FontAwesomeIcon} from "@fortawesome/react-fontawesome";
@@ -12,11 +12,14 @@ import {useRunFlow} from "../../model";
 import {MtimeDisplay} from "../MtimeDisplay";
 import {Link, useNavigate} from "react-router-dom";
 import {pathWithinApp} from "../../env-utils";
+import {IDisplayedProjectSummary} from "../../model/projects";
+import {useFocusContext} from "../hooks/focus-steering";
 
 type ListedProjectCardProps = {
     getUserProjects: () => void,
-    setUserProfile: () => void,
-    listedProject: ProjectDto
+    setUserProfile: Dispatch<SetStateAction<UserDto | null | undefined>>,
+    listedProject: ProjectDto,
+    localAvailable?: Array<IDisplayedProjectSummary>
 };
 
 export const CloudProjectCard: React.FC<ListedProjectCardProps> = (
@@ -24,11 +27,11 @@ export const CloudProjectCard: React.FC<ListedProjectCardProps> = (
         getUserProjects,
         setUserProfile,
         listedProject,
-        localAvailable,
-        focusContext
+        localAvailable
     }
 ) => {
 
+    const focusContext = useFocusContext();
 
     async function handleDeleteProject(p: ProjectDto) {
         await api(`projects/${listedProject.id}`, {
@@ -45,7 +48,7 @@ export const CloudProjectCard: React.FC<ListedProjectCardProps> = (
             method: "GET",
         })
             .then(res => {
-                if (res.ok) {
+                if (res !== undefined && res.ok) {
                     return res.blob();
                 }
                 else {
@@ -71,7 +74,7 @@ export const CloudProjectCard: React.FC<ListedProjectCardProps> = (
                 link.click();
 
                 // Clean up and remove the link
-                link.parentNode.removeChild(link);
+                link.parentNode?.removeChild(link);
             })
             .catch(err => {
                 console.error(err);
@@ -79,25 +82,44 @@ export const CloudProjectCard: React.FC<ListedProjectCardProps> = (
             })
     }
 
-    const boot = useStoreActions((actions) => actions.cloudProjectFromZipfileURL.boot);
-
     const cloudUserId: CloudUserId = useStoreState((state) => state.cloudUser.id);
     const createProject = useRunFlow((f) => f.createProjectFromCloudFlow);
     const runChangeProjectVisibility = useRunFlow((f) => f.changeProjectVisibilityFlow);
+    const runResolveCloudConflict = useRunFlow((f) => f.resolveCloudConflictFlow)
     const navigate = useNavigate();
 
-    function handleOpenProject(p: ProjectDto) {
-        console.log("opening project", p.id)
-        console.log("checking for local version in", localAvailable);
-        const localProject = localAvailable.filter((l) => l.summary.cloudProjectId === p.id)[0];
-        console.log("localProjectFound", localProject);
-        if (localProject) {
+    function handleOpenProject(cloudProject: ProjectDto) {
+        const localProject: IDisplayedProjectSummary | undefined = localAvailable?.filter((l: IDisplayedProjectSummary) => l.summary.cloudStatus.kind === "cloud-stored" && l.summary.cloudStatus.projectId === cloudProject.id)[0];
+
+        if (
+            localProject !== undefined &&
+            localProject.summary.cloudStatus.kind === "cloud-stored" &&
+            localProject.summary.cloudStatus.latestVersion === cloudProject.version
+        ) {
+            const localProjectStatus: CloudStatus = localProject.summary.cloudStatus;
             const linkTarget = `/ide/${localProject.summary.id}`;
-            console.log("navigating to localProject", linkTarget);
+            console.log("navigating to local project", linkTarget);
             navigate(pathWithinApp(linkTarget));
+
+            console.log("local project version?", localProject.summary)
+            if (
+                localProjectStatus.kind === "cloud-stored"
+                && localProjectStatus.latestVersion === cloudProject.version
+                && cloudProject.version
+            ) {
+                const linkTarget = `/ide/${localProject.summary.id}`;
+                console.log("navigating to local project", linkTarget);
+                navigate(pathWithinApp(linkTarget));
+            }
+            else {
+                console.debug("version conflict detected", localProject.summary.cloudStatus, cloudProject)
+                // TODO: ask user if they want to continue with local version or cloud version
+                runResolveCloudConflict({cloudProject: cloudProject, localProject: localProject})
+                // TODO: remove cloud link from local version if user chooses to create new project from newer version
+            }
         }
         else {
-            createProject({cloudProjectId: p.id, cloudUserId: cloudUserId})
+            createProject({cloudProjectId: cloudProject.id, cloudUserId: cloudUserId, cloudProjectVersion: cloudProject.version})
         }
     }
 
@@ -113,9 +135,7 @@ export const CloudProjectCard: React.FC<ListedProjectCardProps> = (
             {
                 cloudProjectId: listedProject.id,
                 projectName: listedProject.title,
-                cloudProjectVisibility: listedProject.status,
                 oldCloudProjectVisibility: listedProject.status,
-                onDispose: focusContext.onDisposeRenameProject,
             }
         );
     };
@@ -174,7 +194,7 @@ export const CloudProjectCard: React.FC<ListedProjectCardProps> = (
                             }
                             </p>
                             <br/>
-                            <MtimeDisplay mtime={new Date(listedProject.updated_at)}/>
+                            <MtimeDisplay mtime={(new Date(listedProject.updated_at)).getTime()}/>
                         </Col>
                     </Row>
                 </Card.Body>

@@ -14,17 +14,13 @@ import { StoredProjectContent } from "../project";
 import { IPytchAppModel, PytchAppModelActions } from "../../model";
 import { NavigationAbandonmentGuard } from "../../navigation-abandonment-guard";
 import {api, refreshAccessToken} from "../cloud-storage";
+import {useStoreActions, useStoreState} from "../../store";
 
 type CloudZipfileRunArgs = {
   project: StoredProjectContent;
-  formatSpecifier: FormatSpecifier;
-  uiFragmentInitialValue: string;
 };
 
 type CloudZipfileRunState = {
-  formatSpecifier: FormatSpecifier;
-  fileContents: Uint8Array<ArrayBuffer>;
-  uiFragmentValue: string; // "ui" = "user input"
   project: StoredProjectContent;
 };
 
@@ -34,13 +30,7 @@ type CloudZipfileBase = AsyncUserFlowSlice<
   CloudZipfileRunState
 >;
 
-type SAction<ArgT> = Action<CloudZipfileBase, ArgT>;
-
-type CloudZipfileActions = {
-  setUiFragmentValue: SAction<string>;
-};
-
-export type CloudZipfileFlow = CloudZipfileBase & CloudZipfileActions;
+export type CloudZipfileFlow = CloudZipfileBase;
 
 async function prepare(
   args: CloudZipfileRunArgs,
@@ -59,77 +49,66 @@ async function prepare(
   );
 
   return {
-    formatSpecifier: args.formatSpecifier,
-    fileContents,
-    uiFragmentValue: args.uiFragmentInitialValue,
     project: args.project
   };
 }
 
-function isSubmittable(runState: CloudZipfileRunState) {
-  return runState.uiFragmentValue !== "";
+function isSubmittable() {
+  return true;
 }
 
 async function attempt(
-  runState: CloudZipfileRunState
+  runState: CloudZipfileRunState,
+  actions: PytchAppModelActions,
 ): Promise<VoidOutcome> {
   console.log("attempting to upload cloud project")
-  const mimeTypeOption = { type: "application/zip" };
-  // const zipBlob = new Blob([runState.fileContents], mimeTypeOption);
-
-  const rawFilename = applyFormatSpecifier(
-    runState.formatSpecifier,
-    runState.uiFragmentValue
-  );
-
-  // Add ".zip" extension if not already present.  (Clients should
-  // be using a format-specifier which ensures this, but don't assume.)
-  const alreadyHaveExtension = rawFilename.endsWith(".zip");
-  const extraExtension = alreadyHaveExtension ? "" : ".zip";
-  const filename = `${rawFilename}${extraExtension}`;
-
-  console.log("file", runState.fileContents);
   console.log("project-title", runState.project.name);
   const title = runState.project.name;
   console.log("program-kind", runState.project.program.kind);
   const program_kind = runState.project.program.kind;
 
-  const body = JSON.stringify({
-    title: title,
-    program_kind: program_kind.toUpperCase(),
-    status: "LISTED",
-    archived: false
-  })
-
-  const formdata = new FormData();
-  formdata.append("uploaded", runState.fileContents);
-
   console.log("uploading project with cloud id", runState.project.id)
   // TODO: move logic from StageControls to here
-  /*api(`projects`, {
+  const fileContents = await zipfileDataFromProject(runState.project);
+  console.log("file", fileContents);
+
+  const mimeTypeOption = {type: "application/zip"};
+  const zipBlob = new Blob([fileContents], mimeTypeOption);
+
+  const formdata = new FormData();
+  formdata.append("uploaded", zipBlob);
+
+  const response = await api(`projects/${runState.project.id}/upload`, {
     method: "POST",
     headers: {
       'Authorization': `Bearer ${localStorage.getItem("access_token")}`,
-      'Content-Type': 'application/json'
     },
-    body: body
-  })
-      .then(res => res.json())
-      .then(data => {
-        console.log("dataa", data.data);
-        api(`projects/${data.data.id}/upload`, {
-          method: "POST",
-          body: formdata
-        } as RequestInit).then(data => {
-          getUserProjects();
-        })
-      })
-      .catch(err => {
-        console.log(err);
-        if (err.status == 401) {
-          refreshAccessToken();
+    body: formdata
+  } as RequestInit);
+
+  if (response) {
+    const responseData = await response.json();
+    console.log("saved project", responseData.data);
+    const projectVersion = useStoreState(
+        (state) => state.activeProject.cloudProjectVersion
+    );
+    // TODO: update project version in browser storage
+    actions.activeProject.setCloudProjectVersion(responseData.data.version);
+    console.log("updated version?", responseData.data.version, projectVersion)
+    console.log("saving project locally with cloud project version", projectVersion)
+    actions.activeProject.requestSyncToStorage();
+    const pnc = useStoreActions(
+        (state) => state.activeProject.pulseNotableChange
+    )
+
+    pnc(
+        {
+          kind: "project-saved-in-cloud-action-completed",
         }
-      });*/
+    )
+  } else {
+    throw Error(response);
+  }
 
   return noModalWithVoid;
 }
@@ -146,17 +125,10 @@ function onCompleted(
 
 export let uploadZipfileToCloudFlow: CloudZipfileFlow = (() => {
   console.log("upload cloud zip file flow");
-  const specificSlice: CloudZipfileActions = {
-    setUiFragmentValue: setRunStateProp("uiFragmentValue"),
-  };
-  return asyncUserFlowSlice(specificSlice, {
+  return asyncUserFlowSlice({}, {
     prepare,
     isSubmittable,
     attempt,
     onCompleted,
   });
 })();
-
-export type ProjectUploaded = {
-  kind: "project-upload-action-completed";
-};
