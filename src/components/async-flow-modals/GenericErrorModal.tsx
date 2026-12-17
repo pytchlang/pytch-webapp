@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useId } from "react";
 import { useTranslation } from "react-i18next";
 import { Button } from "react-bootstrap";
 import Modal from "react-bootstrap/Modal";
@@ -16,10 +16,17 @@ export const GenericErrorModal: React.FC<GenericErrorModalProps> = ({
 }) => {
   const { t } = useTranslation("errors");
   const { t: tCommon } = useTranslation("common");
+  const titleId = useId();
   return (
-    <Modal className="GenericErrorModal" show={true} animation={false} centered>
+    <Modal
+      className="GenericErrorModal"
+      aria-labelledby={titleId}
+      show={true}
+      animation={false}
+      centered
+    >
       <Modal.Header>
-        <Modal.Title>{t("unexpected.title")}</Modal.Title>
+        <Modal.Title id={titleId}>{t("unexpected.title")}</Modal.Title>
       </Modal.Header>
       <Modal.Body>
         <ErrorMessageDisplay errorSpec={mkRawSpec(message)} />
