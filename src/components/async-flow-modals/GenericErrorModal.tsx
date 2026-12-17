@@ -18,11 +18,13 @@ export const GenericErrorModal: React.FC<GenericErrorModalProps> = ({
   const { t } = useTranslation("errors");
   const { t: tCommon } = useTranslation("common");
   const titleId = useId();
+  const messageId = useId();
   const okButtonRef = useFocusOnMount<HTMLButtonElement>();
   return (
     <Modal
       className="GenericErrorModal"
       aria-labelledby={titleId}
+      aria-describedby={messageId}
       show={true}
       onHide={onAck}
       animation={false}
@@ -32,7 +34,9 @@ export const GenericErrorModal: React.FC<GenericErrorModalProps> = ({
         <Modal.Title id={titleId}>{t("unexpected.title")}</Modal.Title>
       </Modal.Header>
       <Modal.Body>
-        <ErrorMessageDisplay errorSpec={mkRawSpec(message)} />
+        <div id={messageId}>
+          <ErrorMessageDisplay errorSpec={mkRawSpec(message)} />
+        </div>
         <div className="d-flex justify-content-end">
           <Button ref={okButtonRef} onClick={onAck}>
             {tCommon("button.ok")}
