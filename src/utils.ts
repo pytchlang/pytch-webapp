@@ -273,10 +273,10 @@ export function fetchTextValue(url: string): Promise<string> {
   return fetchResource(url, (response) => response.text());
 }
 
-export async function fetchParsedJsonValue(...args: Parameters<typeof fetch>) {
-  const response = await fetchOkResponse(...args);
-  const value = await response.json();
-  return value;
+export async function fetchParsedJsonValue(url: string) {
+  // Parse separately from fetching, because malformed JSON is not a
+  // problem with the fetch.
+  return JSON.parse(await fetchTextValue(url));
 }
 
 export type MimeTypedArrayBuffer = {
