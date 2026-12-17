@@ -21,6 +21,7 @@ import "./font-awesome-lib";
 
 import { AllModals } from "./components/AllModals";
 import { ArrivalStatus } from "./components/ArrivalStatus";
+import { PageLanguage } from "./components/PageLanguage";
 import { SingleTutorial } from "./components/SingleTutorial";
 import { Link } from "./components/LinkWithinApp";
 import { NavBanner } from "./components/NavBanner";
@@ -151,6 +152,7 @@ function AppWithI18nReady() {
 
   return (
     <div id="App-react-root" className="App">
+      <PageLanguage />
       <ArrivalStatus />
       <RouterProvider router={router} />
       <AllModals />

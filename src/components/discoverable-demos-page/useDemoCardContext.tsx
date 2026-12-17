@@ -65,7 +65,7 @@ export function useDemoCardContext(demo: DemoInLangCatalogueEntry) {
   );
 
   const summaryPara = (
-    <div className={"demo-description"}>
+    <div className={"demo-description"} lang={demo.language}>
       <Markdown>{demo.summaryMarkdown}</Markdown>
     </div>
   );

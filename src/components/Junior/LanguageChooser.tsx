@@ -27,6 +27,7 @@ export const LanguageChooser: React.FC<EmptyProps> = () => {
             return (
               <ListGroup.Item
                 key={lngCode}
+                lang={lngCode}
                 ref={isActive ? activeButtonRef : undefined}
                 data-language-code={lngCode}
                 as="button"

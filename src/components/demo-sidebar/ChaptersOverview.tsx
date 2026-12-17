@@ -76,6 +76,7 @@ const ChapterHeading: React.FC<ChapterHeadingProps> = ({
 type ChaptersListProps = { chaptersRef: RefObject<(HTMLLIElement | null)[]> };
 const ChaptersList: React.FC<ChaptersListProps> = ({ chaptersRef }) => {
   const demoUuid = useMappedLinkedDemo((demo) => demo.demo.uuid);
+  const demoLanguage = useMappedLinkedDemo((demo) => demo.demo.language);
   const headings = useMappedLinkedDemo((demo) => demo.demo.headings);
   const activeChapter = useStoreState(
     (state) => state.ideLayout.demoSidebar.activeChapter
@@ -110,6 +111,7 @@ const ChaptersList: React.FC<ChaptersListProps> = ({ chaptersRef }) => {
       <Col className={"p-0 m-0"}>
         <ul
           className={"chapters-list m-0 p-0"}
+          lang={demoLanguage}
           tabIndex={-1}
           onKeyDown={handleChaptersListOnKeyDown}
         >

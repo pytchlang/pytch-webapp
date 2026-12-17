@@ -53,7 +53,7 @@ const RecommendedDemoCard: React.FC<RecommendedDemoCardProps> = ({ demo }) => {
             </div>
           </Row>
           <Link to={""} onClick={createProject}>
-            <h3>{demo.displayName}</h3>
+            <h3 lang={demo.language}>{demo.displayName}</h3>
           </Link>
           {summaryPara}
           <Row className={"footer-row"}>
