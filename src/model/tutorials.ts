@@ -1,4 +1,4 @@
-import { Action, action, Actions, Thunk, thunk } from "easy-peasy";
+import { Action, Thunk, thunk } from "easy-peasy";
 import i18next from "i18next";
 import {
   tutorialAssetURLs,
@@ -6,11 +6,10 @@ import {
   tutorialSummariesFromHTML,
 } from "./tutorials-data";
 import {
-  createNewProject,
   CreateProjectOptions,
   AddAssetDescriptor,
 } from "../database/indexed-db";
-import { IPytchAppModel, PytchAppModelActions } from ".";
+import { IPytchAppModel } from ".";
 import { PytchProgramOps } from "./pytch-program";
 import {
   assertNever,
@@ -25,7 +24,6 @@ import {
   IEmbodyContext,
   StructuredProgramOps,
 } from "./junior/structured-program";
-import { NavigateOptions } from "react-router-dom";
 import { JrTutorialCheckpointSkeleton } from "./junior/jr-tutorial";
 import { kLinkedContentRefNone, LinkedContentRef } from "./linked-content-core";
 import { TutorialSlugAndMetadata } from "./tutorial-metadata";
@@ -48,12 +46,6 @@ export interface ITutorialSummary extends TutorialSlugAndMetadata {
   contentNodes: Array<Node>;
 }
 
-export type CreateProjectFromTutorialArgs = {
-  slug: string;
-  chapterIndex: number;
-  navigateWithReplace?: boolean;
-};
-
 type SAction<PayloadT = void> = Action<ITutorialCollection, PayloadT>;
 type SThunk<PayloadT = void, ReturnT = void> = Thunk<
   ITutorialCollection,
@@ -62,24 +54,14 @@ type SThunk<PayloadT = void, ReturnT = void> = Thunk<
   IPytchAppModel,
   ReturnT
 >;
-type ASThunk<PayloadT = void, ReturnT = void> = SThunk<
-  PayloadT,
-  Promise<ReturnT>
->;
 
 export interface ITutorialCollection {
   summaries: ExternalContentSlice<Array<ITutorialSummary>>;
-  maybeSlugCreating: string | undefined;
   allowRandomChapterAccess: boolean;
   languageSelector: ResourceLanguageSelector;
 
-  setSlugCreating: SAction<string>;
-  clearSlugCreating: SAction;
   setAllowRandomChapterAccess: SAction<boolean>;
   setLanguageSelector: SAction<ResourceLanguageSelector>;
-
-  createProjectFromTutorial: ASThunk<CreateProjectFromTutorialArgs>;
-  createDemoFromTutorial: ASThunk<string>;
 
   bootAllowRandomChapterAccessFromQuery: SThunk;
 }
@@ -104,47 +86,6 @@ function newProjectText(
 export type ProjectCreationArgs = {
   name: string;
   options: CreateProjectOptions;
-};
-
-type ProjectCreationArgsFun = () => Promise<ProjectCreationArgs>;
-
-const createProjectFromTutorial = async (
-  actions: Actions<ITutorialCollection>,
-  tutorialSlug: string,
-  helpers: {
-    // Don't think easy-peasy defines a named type for "helpers".
-    getStoreActions: () => PytchAppModelActions;
-  },
-  methods: {
-    projectCreationArgs: ProjectCreationArgsFun;
-    completionAction: () => void;
-    navigateOptions?: () => NavigateOptions;
-  }
-) => {
-  const storeActions = helpers.getStoreActions();
-
-  // TODO: This is annoying because we're going to request the tutorial content
-  // twice.  Once now, and once when we navigate to the IDE and it notices the
-  // project is linked to a tutorial.  Change the IDE logic to more 'ensure we
-  // have tutorial' rather than 'fetch tutorial'?
-
-  actions.setSlugCreating(tutorialSlug);
-
-  // These args include the project's assets, so that if fetching anything
-  // fails, we do not leave the user with an incomplete project.
-  const createProjectArgs = await methods.projectCreationArgs();
-  const project = await createNewProject(
-    createProjectArgs.name,
-    createProjectArgs.options
-  );
-
-  actions.clearSlugCreating();
-  methods.completionAction();
-  storeActions.projectCollection.noteDatabaseChange();
-  storeActions.navigationRequestQueue.enqueue({
-    path: `/ide/${project.id}`,
-    opts: methods.navigateOptions?.(),
-  });
 };
 
 /** Fetch the assets of the "flat" tutorial with the given slug. */
@@ -306,41 +247,11 @@ export const tutorialCollection: ITutorialCollection = {
     fetchTextValue,
     (rawHTML) => withUniqueTutorialLanguages(tutorialSummariesFromHTML(rawHTML))
   ),
-  maybeSlugCreating: undefined,
   allowRandomChapterAccess: false,
   languageSelector: "all",
 
-  setSlugCreating: action((state, slug) => {
-    state.maybeSlugCreating = slug;
-  }),
-  clearSlugCreating: action((state) => {
-    state.maybeSlugCreating = undefined;
-  }),
-
   setAllowRandomChapterAccess: propSetterAction("allowRandomChapterAccess"),
   setLanguageSelector: propSetterAction("languageSelector"),
-
-  createProjectFromTutorial: thunk(async (actions, args, helpers) => {
-    const tutorialSlug = args.slug;
-    const navigateWithReplace = args.navigateWithReplace ?? false;
-    await createProjectFromTutorial(actions, tutorialSlug, helpers, {
-      projectCreationArgs: () =>
-        tutorialProjectCreationArgs(tutorialSlug, args.chapterIndex),
-      completionAction: () => {
-        helpers.getStoreActions().ideLayout.dismissButtonTour();
-      },
-      navigateOptions: () => ({ replace: navigateWithReplace }),
-    });
-  }),
-
-  createDemoFromTutorial: thunk(async (actions, tutorialSlug, helpers) => {
-    await createProjectFromTutorial(actions, tutorialSlug, helpers, {
-      projectCreationArgs: () => tutorialDemoCreationArgs(tutorialSlug),
-      completionAction: () => {
-        helpers.getStoreActions().ideLayout.initiateButtonTour();
-      },
-    });
-  }),
 
   bootAllowRandomChapterAccessFromQuery: thunk((actions) => {
     let url = new URL(window.location.href);
