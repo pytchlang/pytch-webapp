@@ -1,5 +1,6 @@
 import React from "react";
 import { CreateProjectModal } from "./async-flow-modals/CreateProjectModal";
+import { CreateProjectFromTutorialModal } from "./async-flow-modals/CreateProjectFromTutorialModal";
 import { AddAssetsModal } from "./async-flow-modals/AddAssetsModal";
 import { RenameAssetModal } from "./async-flow-modals/RenameAssetModal";
 import { RenameProjectModal } from "./async-flow-modals/RenameProjectModal";
@@ -25,6 +26,7 @@ export const AllModals = () => {
   return (
     <>
       <CreateProjectModal />
+      <CreateProjectFromTutorialModal />
       <AddAssetsModal />
       <RenameAssetModal />
       <RenameProjectModal />
