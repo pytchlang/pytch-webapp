@@ -190,7 +190,11 @@ const DemoChapterBody: React.FC<DemoChapterBodyProps> = ({ markdown }) => {
   };
 
   return (
-    <div ref={maybePatchAssetUrls} className="DemoChapterBody-wrapper">
+    <div
+      ref={maybePatchAssetUrls}
+      className="DemoChapterBody-wrapper"
+      lang={demoLanguage}
+    >
       <Markdown components={markdownHeadingComponents}>{markdown}</Markdown>
     </div>
   );
@@ -225,7 +229,7 @@ export const DemoChapter = () => {
       >
         <Row className={"mb-3 px-4"}>
           <div className={"w-50 flex-grow-1 align-items-center d-flex p-0"}>
-            <h4 className={"chapter-heading"}>
+            <h4 className={"chapter-heading"} lang={linkedDemo.demo.language}>
               <div className={"d-flex flex-row"}>
                 <div className={"w-100"}>
                   {headings.length > 1 ? (
