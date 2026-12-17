@@ -44,7 +44,7 @@ export const DemoSidebar = () => {
         linkedDemo.demo.summaryMarkdown ? "py-3" : "py-2"
       )}
     >
-      <Col>
+      <Col lang={linkedDemo.demo.language}>
         <Markdown>{linkedDemo.demo.summaryMarkdown}</Markdown>
       </Col>
     </Row>

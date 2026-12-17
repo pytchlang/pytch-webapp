@@ -38,7 +38,9 @@ export const DemoHeader = ({
 
   const demoName = (
     <div className={classNames("px-0", "py-1", "m-0", "ps-2", "w-auto")}>
-      <h3 className="demo-name">{linkedDemo.demo.displayName}</h3>
+      <h3 className="demo-name" lang={linkedDemo.demo.language}>
+        {linkedDemo.demo.displayName}
+      </h3>
     </div>
   );
 
