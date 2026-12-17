@@ -224,6 +224,15 @@ export async function fetchArrayBuffer(...args: Parameters<typeof fetch>) {
   return data;
 }
 
+/** Error thrown when a resource could not be fetched, e.g., because the
+ * device is offline or the resource was not found. */
+export class ResourceFetchError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = "ResourceFetchError";
+  }
+}
+
 /** Fetch the given resource, throwing an error (which describes the
  * URL and HTTP status) if the response's status is not "ok". */
 async function fetchOkResponse(...args: Parameters<typeof fetch>) {
