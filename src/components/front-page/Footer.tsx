@@ -6,9 +6,6 @@ import { DecorativeUnderscore } from "../decorations";
 import { pytchResearchSiteUrl } from "../../constants";
 import "./Footer.scss";
 
-// TODO: Use research site URL from constants.  Or generalise to function giving
-// a particular page within research site.
-
 export const Footer = () => {
   const { t } = useTranslation("welcome");
   const riLogo = urlWithinApp("/assets/logos/RI-white-on-transparent.png");
