@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { Link } from "../LinkWithinApp";
 import { urlWithinApp } from "../../env-utils";
 import { DecorativeUnderscore } from "../decorations";
+import { pytchResearchSiteUrl } from "../../constants";
 import "./Footer.scss";
 
 // TODO: Use research site URL from constants.  Or generalise to function giving
@@ -48,12 +49,12 @@ export const Footer = () => {
             </h2>
             <ul>
               <li>
-                <a href="https://pytch.scss.tcd.ie/who-we-are/">
+                <a href={`${pytchResearchSiteUrl}who-we-are/`}>
                   {t("footer.about.our-team")}
                 </a>
               </li>
               <li>
-                <a href="https://pytch.scss.tcd.ie/blog/">
+                <a href={`${pytchResearchSiteUrl}blog/`}>
                   {t("footer.about.news")}
                 </a>
               </li>
@@ -71,7 +72,7 @@ export const Footer = () => {
                 </Link>
               </li>
               <li>
-                <a href="https://pytch.scss.tcd.ie/lesson-plans/">
+                <a href={`${pytchResearchSiteUrl}lesson-plans/`}>
                   {t("footer.for-teachers.lesson-plans")}
                 </a>
               </li>
