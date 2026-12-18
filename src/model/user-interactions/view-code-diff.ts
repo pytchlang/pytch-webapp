@@ -26,9 +26,7 @@ async function prepare(
   return { hunks };
 }
 
-export let viewCodeDiffFlow: ViewCodeDiffFlow = (() => {
-  return asyncUserFlowSlice(
-    {},
-    { prepare, isSubmittable: alwaysSubmittable, attempt: emptyAttempt }
-  );
-})();
+export let viewCodeDiffFlow: ViewCodeDiffFlow = asyncUserFlowSlice(
+  {},
+  { prepare, isSubmittable: alwaysSubmittable, attempt: emptyAttempt }
+);
