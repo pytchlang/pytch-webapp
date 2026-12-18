@@ -1,10 +1,4 @@
-import {
-  alwaysSubmittable,
-  asyncUserFlowSlice,
-  AsyncUserFlowSlice,
-  emptyAttempt,
-  idPrepare,
-} from "./async-user-flow";
+import { DisplayOnlyFlowSlice, displayOnlyFlowSlice } from "./async-user-flow";
 import { IPytchAppModel } from "..";
 
 export interface DiffHelpSamples {
@@ -15,25 +9,9 @@ export interface DiffHelpSamples {
 
 type CodeDiffHelpRunArgs = { samples: DiffHelpSamples };
 
-type CodeDiffHelpRunState = CodeDiffHelpRunArgs;
-
-type CodeDiffHelpBase = AsyncUserFlowSlice<
+export type CodeDiffHelpFlow = DisplayOnlyFlowSlice<
   IPytchAppModel,
-  CodeDiffHelpRunArgs,
-  CodeDiffHelpRunState
+  CodeDiffHelpRunArgs
 >;
 
-type CodeDiffHelpActions = object;
-
-export type CodeDiffHelpFlow = CodeDiffHelpBase & CodeDiffHelpActions;
-
-export let codeDiffHelpFlow: CodeDiffHelpFlow = (() => {
-  return asyncUserFlowSlice(
-    {},
-    {
-      prepare: idPrepare,
-      isSubmittable: alwaysSubmittable,
-      attempt: emptyAttempt,
-    }
-  );
-})();
+export let codeDiffHelpFlow: CodeDiffHelpFlow = displayOnlyFlowSlice();

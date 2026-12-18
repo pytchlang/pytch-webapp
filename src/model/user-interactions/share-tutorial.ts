@@ -1,12 +1,6 @@
 import { urlWithinApp } from "../../env-utils";
 import { PytchProgramKind } from "../pytch-program-types";
-import {
-  AsyncUserFlowSlice,
-  alwaysSubmittable,
-  asyncUserFlowSlice,
-  emptyAttempt,
-  idPrepare,
-} from "./async-user-flow";
+import { DisplayOnlyFlowSlice, displayOnlyFlowSlice } from "./async-user-flow";
 import { IPytchAppModel } from "..";
 
 export function sharingUrlFromSlug(slug: string): string {
@@ -29,25 +23,9 @@ type ShareTutorialRunArgs = {
   programKind: PytchProgramKind;
 };
 
-type ShareTutorialRunState = ShareTutorialRunArgs;
-
-type ShareTutorialBase = AsyncUserFlowSlice<
+export type ShareTutorialFlow = DisplayOnlyFlowSlice<
   IPytchAppModel,
-  ShareTutorialRunArgs,
-  ShareTutorialRunState
+  ShareTutorialRunArgs
 >;
 
-type ShareTutorialActions = object;
-
-export type ShareTutorialFlow = ShareTutorialBase & ShareTutorialActions;
-
-export let shareTutorialFlow: ShareTutorialFlow = (() => {
-  return asyncUserFlowSlice(
-    {},
-    {
-      prepare: idPrepare,
-      isSubmittable: alwaysSubmittable,
-      attempt: emptyAttempt,
-    }
-  );
-})();
+export let shareTutorialFlow: ShareTutorialFlow = displayOnlyFlowSlice();

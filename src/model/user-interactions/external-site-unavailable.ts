@@ -1,34 +1,12 @@
-import {
-  alwaysSubmittable,
-  asyncUserFlowSlice,
-  AsyncUserFlowSlice,
-  emptyAttempt,
-  idPrepare,
-} from "./async-user-flow";
+import { DisplayOnlyFlowSlice, displayOnlyFlowSlice } from "./async-user-flow";
 import { IPytchAppModel } from "..";
 
 type ExternalSiteUnavailableRunArgs = { hostname: string };
 
-type ExternalSiteUnavailableRunState = ExternalSiteUnavailableRunArgs;
-
-type ExternalSiteUnavailableBase = AsyncUserFlowSlice<
+export type ExternalSiteUnavailableFlow = DisplayOnlyFlowSlice<
   IPytchAppModel,
-  ExternalSiteUnavailableRunArgs,
-  ExternalSiteUnavailableRunState
+  ExternalSiteUnavailableRunArgs
 >;
 
-type ExternalSiteUnavailableActions = object;
-
-export type ExternalSiteUnavailableFlow = ExternalSiteUnavailableBase &
-  ExternalSiteUnavailableActions;
-
-export let externalSiteUnavailableFlow: ExternalSiteUnavailableFlow = (() => {
-  return asyncUserFlowSlice(
-    {},
-    {
-      prepare: idPrepare,
-      isSubmittable: alwaysSubmittable,
-      attempt: emptyAttempt,
-    }
-  );
-})();
+export let externalSiteUnavailableFlow: ExternalSiteUnavailableFlow =
+  displayOnlyFlowSlice();
