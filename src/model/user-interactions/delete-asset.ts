@@ -60,9 +60,7 @@ function onCompleted(
   });
 }
 
-export let deleteAssetFlow: DeleteAssetFlow = (() => {
-  return asyncUserFlowSlice(
-    {},
-    { prepare, isSubmittable: alwaysSubmittable, attempt, onCompleted }
-  );
-})();
+export let deleteAssetFlow: DeleteAssetFlow = asyncUserFlowSlice(
+  {},
+  { prepare, isSubmittable: alwaysSubmittable, attempt, onCompleted }
+);
