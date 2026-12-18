@@ -39,6 +39,10 @@ import {
   cropScaleImageFlow,
 } from "./user-interactions/crop-scale-image";
 import {
+  ExternalSiteUnavailableFlow,
+  externalSiteUnavailableFlow,
+} from "./user-interactions/external-site-unavailable";
+import {
   ShareTutorialFlow,
   shareTutorialFlow,
 } from "./user-interactions/share-tutorial";
@@ -367,6 +371,7 @@ export interface IUserConfirmations {
   codeDiffHelpFlow: CodeDiffHelpFlow;
   cropScaleImageFlow: CropScaleImageFlow;
   shareTutorialFlow: ShareTutorialFlow;
+  externalSiteUnavailableFlow: ExternalSiteUnavailableFlow;
 
   downloadZipfileFlow: DownloadZipfileFlow;
 
@@ -394,6 +399,7 @@ export const userConfirmations: IUserConfirmations = {
   codeDiffHelpFlow,
   cropScaleImageFlow,
   shareTutorialFlow,
+  externalSiteUnavailableFlow,
 
   downloadZipfileFlow,
 
