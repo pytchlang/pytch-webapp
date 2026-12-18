@@ -584,3 +584,27 @@ export function alwaysSubmittable(): boolean {
 export async function emptyAttempt(): Promise<VoidOutcome> {
   return noModalWithVoid;
 }
+
+/** Type of slice for a flow which only displays information, given by
+ * its run args, until the user dismisses it. */
+export type DisplayOnlyFlowSlice<
+  AppModelT extends object,
+  RunArgsT,
+> = AsyncUserFlowSlice<AppModelT, RunArgsT, RunArgsT>;
+
+/** Construct a new object suitable for use as the model slice of a
+ * flow which only displays information, given by its run args, until
+ * the user dismisses it. */
+export function displayOnlyFlowSlice<
+  AppModelT extends object,
+  RunArgsT,
+>(): DisplayOnlyFlowSlice<AppModelT, RunArgsT> {
+  return asyncUserFlowSlice(
+    {},
+    {
+      prepare: idPrepare,
+      isSubmittable: alwaysSubmittable,
+      attempt: emptyAttempt,
+    }
+  );
+}
