@@ -47,6 +47,7 @@ import { I18nContextState, i18nContextState } from "./i18n";
 
 import { useStoreActions, useStoreState } from "../store";
 import { discoverableDemos, IDiscoverableDemos } from "./discoverable-demos";
+import { ExternalSites, externalSites } from "./external-sites";
 
 export interface IPytchAppModel {
   navigationRequestQueue: NavigationRequestQueue;
@@ -68,6 +69,7 @@ export interface IPytchAppModel {
   standalonePlayDemoState: StandalonePlayDemoState;
   i18nContextState: I18nContextState;
   discoverableDemos: IDiscoverableDemos;
+  externalSites: ExternalSites;
 }
 
 export type PytchAppModelActions = Actions<IPytchAppModel>;
@@ -92,6 +94,7 @@ export const pytchAppModel: IPytchAppModel = {
   standalonePlayDemoState,
   i18nContextState,
   discoverableDemos,
+  externalSites,
 };
 
 export function useFlowState<ResultT>(
