@@ -2,6 +2,7 @@ import React, { useEffect, useId, useState } from "react";
 import { envVarOrDefault, withinSite } from "../env-utils";
 import { Link } from "./LinkWithinApp";
 import { pytchResearchSiteUrl } from "../constants";
+import { ExternalLink } from "./ExternalLink";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import classNames from "classnames";
 
@@ -156,16 +157,12 @@ export const NavBanner = () => {
         </button>
         <ul id={mainMenuId} className={ulClass}>
           <li>
-            <a href={pytchResearchSiteUrl}>
-              About
-              <ExternalLinkIndicator />
-            </a>
+            <ExternalLink href={pytchResearchSiteUrl}>About</ExternalLink>
           </li>
           <li>
-            <a href={`${pytchResearchSiteUrl}lesson-plans`}>
+            <ExternalLink href={`${pytchResearchSiteUrl}lesson-plans`}>
               Lesson plans
-              <ExternalLinkIndicator />
-            </a>
+            </ExternalLink>
           </li>
           <li>
             <a href={withinSite("/doc/index.html")}>Help</a>

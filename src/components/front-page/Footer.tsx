@@ -4,6 +4,7 @@ import { Link } from "../LinkWithinApp";
 import { urlWithinApp } from "../../env-utils";
 import { DecorativeUnderscore } from "../decorations";
 import { pytchResearchSiteUrl } from "../../constants";
+import { ExternalLink } from "../ExternalLink";
 import "./Footer.scss";
 
 export const Footer = () => {
@@ -46,14 +47,14 @@ export const Footer = () => {
             </h2>
             <ul>
               <li>
-                <a href={`${pytchResearchSiteUrl}who-we-are/`}>
+                <ExternalLink href={`${pytchResearchSiteUrl}who-we-are/`}>
                   {t("footer.about.our-team")}
-                </a>
+                </ExternalLink>
               </li>
               <li>
-                <a href={`${pytchResearchSiteUrl}blog/`}>
+                <ExternalLink href={`${pytchResearchSiteUrl}blog/`}>
                   {t("footer.about.news")}
-                </a>
+                </ExternalLink>
               </li>
             </ul>
           </div>
@@ -69,9 +70,9 @@ export const Footer = () => {
                 </Link>
               </li>
               <li>
-                <a href={`${pytchResearchSiteUrl}lesson-plans/`}>
+                <ExternalLink href={`${pytchResearchSiteUrl}lesson-plans/`}>
                   {t("footer.for-teachers.lesson-plans")}
-                </a>
+                </ExternalLink>
               </li>
             </ul>
           </div>
