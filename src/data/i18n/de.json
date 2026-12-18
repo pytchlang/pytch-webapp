@@ -122,6 +122,8 @@
   "demos.thumbnail.video-fallback": "Dein Browser unterstützt das Video-Tag nicht.",
   "errors.error-message-display.intro": "Leider gab es ein unerwartetes Problem. Bitte kontaktiere das Pytch-Team falls das Problem weiterhin besteht.",
   "errors.error-message-display.technical-details.intro": "Technische Details:",
+  "errors.external-site-unavailable.intro": "Leider ist die Website {{hostname}} wegen Wartungsarbeiten vorübergehend nicht verfügbar. Bitte versuche es später noch einmal.",
+  "errors.external-site-unavailable.title": "Website nicht verfügbar",
   "errors.fetch-failure.description.clipart-gallery": "Inhalt der Medienbibliothek",
   "errors.fetch-failure.description.demos-catalogue": "Katalog an Demos",
   "errors.fetch-failure.description.help-sidebar": "Information für das Hilfsseitenleiste",

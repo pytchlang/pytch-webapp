@@ -21,6 +21,7 @@ import { ViewCodeDiffModal } from "./async-flow-modals/ViewCodeDiffModal";
 import { DeleteAssetModal } from "./async-flow-modals/DeleteAssetModal";
 import { DeleteProjectModal } from "./async-flow-modals/DeleteProjectModal";
 import { DeleteManyProjectsModal } from "./async-flow-modals/DeleteManyProjectsModal";
+import { ExternalSiteUnavailableModal } from "./async-flow-modals/ExternalSiteUnavailableModal";
 
 export const AllModals = () => {
   return (
@@ -44,6 +45,7 @@ export const AllModals = () => {
       <DeleteAssetModal />
       <DeleteProjectModal />
       <DeleteManyProjectsModal />
+      <ExternalSiteUnavailableModal />
     </>
   );
 };

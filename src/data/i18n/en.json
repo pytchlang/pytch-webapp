@@ -122,6 +122,8 @@
   "demos.thumbnail.video-fallback": "Your browser does not support the video tag.",
   "errors.error-message-display.intro": "Sorry, there was an unexpected problem. Please contact the Pytch team if the problem persists.",
   "errors.error-message-display.technical-details.intro": "Technical details:",
+  "errors.external-site-unavailable.intro": "Sorry, the website {{hostname}} is temporarily unavailable while it undergoes maintenance. Please try again later.",
+  "errors.external-site-unavailable.title": "Website unavailable",
   "errors.fetch-failure.description.clipart-gallery": "Media library content",
   "errors.fetch-failure.description.demos-catalogue": "Catalogue of demos",
   "errors.fetch-failure.description.help-sidebar": "Information for the help sidebar",

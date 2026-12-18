@@ -172,6 +172,7 @@ export const App: React.FC<EmptyProps> = () => {
   useActionAsEffect(
     (actions) => () => actions.i18nContextState.boot(kTransDefaultComponents)
   );
+  useActionAsEffect((actions) => actions.externalSites.maybeLoadContent);
 
   switch (i18nStateKind) {
     case "not-yet-booted":
