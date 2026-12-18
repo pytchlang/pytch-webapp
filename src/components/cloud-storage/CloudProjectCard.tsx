@@ -1,7 +1,7 @@
 import React, {Dispatch, SetStateAction} from "react";
 import {Button, Card, Col, Row} from "react-bootstrap";
 import {useStoreActions, useStoreState} from "../../store";
-import {ProjectDto} from "../../model/project-core";
+import {ProjectDto, PytchProgramKindEnum} from "../../model/project-core";
 import {api, CloudStatus, CloudUserId, ProjectVisibility, UserDto} from "../../model/cloud-storage";
 import {faDownload, faEye, faFolder, faTrashCan} from "@fortawesome/free-solid-svg-icons";
 import {getProgramKindIcon} from "../../model/discoverable-demos";
@@ -14,33 +14,32 @@ import {Link, useNavigate} from "react-router-dom";
 import {pathWithinApp} from "../../env-utils";
 import {IDisplayedProjectSummary} from "../../model/projects";
 import {useFocusContext} from "../hooks/focus-steering";
+import {PytchProgramKind} from "../../model/pytch-program-types";
 
 type ListedProjectCardProps = {
-    getUserProjects: () => void,
+    // getUserProjects: () => void,
     listedProject: ProjectDto,
     localAvailable?: Array<IDisplayedProjectSummary>
 };
 
 export const CloudProjectCard: React.FC<ListedProjectCardProps> = (
     {
-        getUserProjects,
+        // getUserProjects,
         listedProject,
         localAvailable
     }
 ) => {
 
-    const focusContext = useFocusContext();
+    // const focusContext = useFocusContext();
     const setUserProfile = useStoreActions(
         (actions) => actions.cloudUser.setDto
+    );
+
+    const getUserProjects = useStoreActions(
+        (actions) => actions.cloudUser.setProjects
     )
 
-    async function handleDeleteProject(p: ProjectDto) {
-        await api(`projects/${listedProject.id}`, {
-            method: "DELETE",
-        })
 
-        getUserProjects()
-    }
 
     function handleDownloadProject(project: ProjectDto) {
         console.log("download project");
@@ -90,7 +89,11 @@ export const CloudProjectCard: React.FC<ListedProjectCardProps> = (
     const navigate = useNavigate();
 
     function handleOpenProject(cloudProject: ProjectDto) {
-        const localProject: IDisplayedProjectSummary | undefined = localAvailable?.filter((l: IDisplayedProjectSummary) => l.summary.cloudStatus.kind === "cloud-stored" && l.summary.cloudStatus.projectId === cloudProject.id)[0];
+        const localProject: IDisplayedProjectSummary | undefined =
+            localAvailable?.filter(
+                (l: IDisplayedProjectSummary) =>
+                    l.summary.cloudStatus?.kind === "cloud-stored" &&
+                    l.summary.cloudStatus?.projectId === cloudProject.id)[0];
 
         if (
             localProject !== undefined &&
@@ -123,8 +126,7 @@ export const CloudProjectCard: React.FC<ListedProjectCardProps> = (
             createProject({cloudProjectId: cloudProject.id, cloudUserId: cloudUserId, cloudProjectVersion: cloudProject.version})
         }
     }
-
-    const programKindIcon = getProgramKindIcon(listedProject.program_kind);
+    const programKindIcon = getProgramKindIcon(PytchProgramKindEnum[listedProject.program_kind] as PytchProgramKind);
     const { t: tCommon } = useTranslation("common");
     const { t } = useTranslation("projects");
 

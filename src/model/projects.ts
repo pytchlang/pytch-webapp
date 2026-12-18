@@ -13,7 +13,7 @@ import { assertNever, propSetterAction } from "../utils";
 import { urlWithinApp } from "../env-utils";
 
 import { IPytchAppModel } from ".";
-import { ProjectId, RemoteAssetProjectDescriptor } from "./project-core";
+import {ProjectDto, ProjectId, RemoteAssetProjectDescriptor } from "./project-core";
 import { PytchProgramKind } from "./pytch-program-types";
 import { PytchProgramOps } from "./pytch-program";
 import { LinkedContentRef } from "./linked-content-core";

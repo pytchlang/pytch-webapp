@@ -1,7 +1,7 @@
 import {NavBanner} from "../NavBanner";
 import {Col, Container, Row, Spinner} from "react-bootstrap";
-import React, {useEffect, useRef, useState} from "react";
-import {getCurrentUserProjects, getUserProfile, signOutUser, UserDto, UserRole} from "../../model/cloud-storage";
+import React, {useEffect} from "react";
+import {UserRole} from "../../model/cloud-storage";
 import {useTranslation} from "react-i18next";
 import CloudSidemenu from "./CloudSidemenu";
 import {ProjectDto} from "../../model/project-core";
@@ -10,6 +10,8 @@ import ManageStudents from "./ManageStudents";
 import EditProfile from "./EditProfile";
 import ChangeEmail from "./ChangeEmail";
 import ChangePassword from "./ChangePassword";
+import {useStoreState} from "../../store";
+import {useStoreActions} from "easy-peasy";
 
 interface ProfileProps {
     showPublicProjects?: boolean,
@@ -20,47 +22,24 @@ interface ProfileProps {
 }
 
 export default function Profile({showPublicProjects, showManagedStudents, showEditProfile, showChangeEmail, showChangePassword}: ProfileProps) {
-    const [userProfile, setUserProfile] = useState<UserDto | null | undefined>(undefined);
-    const [userProjects, setUserProjects] = useState<Array<ProjectDto> | null | undefined>(undefined);
-    const fileRef = useRef(null);
     // const focusContext = useFocusContext("cloud-profile");
 
-    async function getUserProjects() {
-        const data = await getCurrentUserProjects();
-        console.log('user projects', data.items)
-        try {
-            setUserProjects(data.items);
-        } catch (err: any) {
-            console.error(err);
-            if (err.status == 401) {
-                setUserProfile(null);
-            }
-        }
-    }
+    const userProfile = useStoreState(
+        (state) => state.cloudUser.dto
+    )
 
-    async function fetchUser() {
-        try
-        {
-            const data = await getUserProfile();
-            console.log("fetched user profile", data);
-            setUserProfile(data);
-            getUserProjects();
-        }
-        catch(err: any) {
-            console.error(err);
-            if (err.status == 401) {
-                setUserProfile(null);
-                setUserProjects(null);
-                signOutUser();
-            }
+    const userProjects = useStoreState(
+        (state) => state.cloudUser.projects
+    )
 
-        }
-    }
+    const loadUser = useStoreActions(
+        (actions) => actions.cloudUser.loadUser
+    )
 
     const { t } = useTranslation("tutorials");
 
     useEffect(() => {
-        fetchUser()
+        loadUser()
     }, [])
 
     function PublicProjects() {
@@ -124,12 +103,9 @@ export default function Profile({showPublicProjects, showManagedStudents, showEd
                                                         userProjects?.filter((p: ProjectDto) => p.status == 0).map(
                                                             (p: ProjectDto) => {
                                                                 return (
-                                                                    <Col xs={12} md={6} className={"mt-2"}>
+                                                                    <Col xs={12} md={4} lg={4} xl={4} className={"mt-2"}>
                                                                         <CloudProjectCard
                                                                             listedProject={p}
-                                                                            getUserProjects={getUserProjects}
-                                                                            setUserProfile={setUserProfile}
-                                                                            // focusContext={focusContext}
                                                                         />
                                                                     </Col>
                                                                 );

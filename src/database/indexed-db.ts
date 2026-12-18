@@ -1,6 +1,6 @@
 import Dexie, { Transaction } from "dexie";
 
-import { ProjectId, CloudProjectId, CloudUserId} from "../model/project-core";
+import { ProjectId } from "../model/project-core";
 import { IProjectSummary } from "../model/projects";
 import { StoredProjectDescriptor } from "../model/project";
 import {
@@ -14,11 +14,15 @@ import { delaySeconds, failIfNull, hexSHA256, PYTCH_CYPRESS } from "../utils";
 import { PytchProgram } from "../model/pytch-program-types";
 import { PytchProgramOps } from "../model/pytch-program";
 import {
-  eqLinkedContentRefs,
-  kLinkedContentRefNone,
-  LinkedContentRef,
-  LinkedContentRefUpdate,
+  AddAssetDescriptorOps,
+  projectSummary as summaryFromLink,
+} from "../storage/zipfile";
+import {
   SpecimenContentHash,
+  LinkedContentRef,
+  kLinkedContentRefNone,
+  eqLinkedContentRefs,
+  LinkedContentRefUpdate,
 } from "../model/linked-content-core";
 import {CloudProjectId, CloudProjectVersion, CloudStatus} from "../model/cloud-storage";
 
@@ -773,7 +777,7 @@ export class DexieStorage extends Dexie {
     const tables = [this.projectSummaries, this.projectPytchPrograms];
     await this.transaction("rw", tables, async () => {
       await this.projectPytchPrograms.put({ projectId, program });
-      
+
       if (cloudProjectVersion) {
         let summary: ProjectSummaryRecord = await this.projectSummaryRecordOrFail(projectId);
         if (summary.cloudStatus.kind == "cloud-stored") {

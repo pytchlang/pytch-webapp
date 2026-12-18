@@ -1,4 +1,4 @@
-import {Action, action} from "easy-peasy";
+import {Action, action, thunk, Thunk} from "easy-peasy";
 import {envVarOrFail} from "../env-utils";
 import {ProjectDto} from "./project-core";
 
@@ -7,10 +7,15 @@ export type ICloudUser = {
     username: string;
     email: string;
     dto: UserDto | null;
+    projects: Array<ProjectDto>;
     setId: Action<ICloudUser, string>;
     setUsername: Action<ICloudUser, string>;
     setEmail: Action<ICloudUser, string>;
-    setDto: Action<ICloudUser, UserDto>;
+    setDto: Action<ICloudUser, UserDto | null>;
+    setProjects: Action<ICloudUser, Array<ProjectDto>>;
+    loadProjects: Thunk<ICloudUser, null>;
+    loadUser: Thunk<ICloudUser, null>;
+    deleteProject: Thunk<ICloudUser, ProjectDto, null>;
 };
 
 export const cloudUser: ICloudUser = {
@@ -18,6 +23,7 @@ export const cloudUser: ICloudUser = {
     username: "",
     email: "",
     dto: null,
+    projects: [],
     setId: action((state, newId) => {
         state.id = newId;
     }),
@@ -25,7 +31,40 @@ export const cloudUser: ICloudUser = {
         state.username = newUsername;
     }),
     setEmail: action((state, newEmail) => {state.email = newEmail}),
-    setDto: action((state, newDto) => {state.dto = newDto})
+    setDto: action((state, newDto) => {state.dto = newDto}),
+    setProjects: action((state, newProjects) => {state.projects = newProjects}),
+    loadProjects: thunk(async (actions, payload, helpers) => {
+        const data = await getCurrentUserProjects();
+        try {
+            actions.setProjects(data.items);
+        } catch (err: any) {
+            console.error(err);
+            if (err.status == 401) {
+                actions.setDto(null);
+            }
+        }
+    } ),
+    loadUser: thunk(async (actions, payload, helpers) => {
+        try
+        {
+            const data = await getUserProfile();
+            actions.setDto(data);
+            actions.loadProjects();
+        }
+        catch(err: any) {
+            console.error(err);
+            if (err.status == 401) {
+                actions.setDto(null);
+                actions.setProjects(null);
+                signOutUser();
+            }
+
+        }
+    }),
+    deleteProject: thunk(async (actions, project, helpers) => {
+        console.log("deleting", project)
+        handleDeleteProject(project);
+    })
 }
 
 export async function getUserProfile() {
@@ -195,6 +234,14 @@ const api_counted = async (
     signOutUser();
     throw new Error(`Refreshing access token failed after ${retryCount} attempts`);
 };
+
+export async function handleDeleteProject(p: ProjectDto) {
+    console.log("delete cloud project", p);
+
+    await api(`projects/${p.id}`, {
+        method: "DELETE",
+    });
+}
 
 export function signOutUser() {
     localStorage.removeItem("access_token");

@@ -1,27 +1,40 @@
 import { IPytchAppModel, PytchAppModelActions } from "..";
-import { ProjectId } from "../project-core";
+import {ProjectDto, ProjectId } from "../project-core";
 import {
   AsyncUserFlowSlice,
   VoidOutcome,
   alwaysSubmittable,
   asyncUserFlowSlice,
   idPrepare,
-  noModalWithVoid,
+  noModalWithVoid, setRunStateProp,
 } from "./async-user-flow";
+import {Action} from "easy-peasy";
+import {handleDeleteProject} from "../cloud-storage";
 
 type DeleteProjectRunArgs = {
   id: ProjectId;
   name: string;
+  dto: ProjectDto | undefined;
 };
 
-type DeleteProjectRunState = DeleteProjectRunArgs;
+type SAction<ArgT> = Action<DeleteProjectBase, ArgT>;
 
-// No actions:
-export type DeleteProjectFlow = AsyncUserFlowSlice<
+type DeleteProjectActions = {
+  setDeleteCloudProject: SAction<boolean>;
+};
+
+type DeleteProjectRunState = DeleteProjectRunArgs & DeleteProjectActions &
+{
+  deleteCloudProject: boolean
+};
+
+export type DeleteProjectBase = AsyncUserFlowSlice<
   IPytchAppModel,
   DeleteProjectRunArgs,
   DeleteProjectRunState
 >;
+
+export type DeleteProjectFlow = DeleteProjectBase & DeleteProjectActions;
 
 async function attempt(
   runState: DeleteProjectRunState,
@@ -30,6 +43,11 @@ async function attempt(
   await actions.projectCollection.requestDeleteManyProjectsThenResync([
     runState.id,
   ]);
+
+  if (runState.deleteCloudProject && runState.dto) {
+    console.log("hey delete", runState.dto)
+    actions.cloudUser.deleteProject(runState.dto)
+  }
 
   return noModalWithVoid;
 }
@@ -46,8 +64,12 @@ function onCompleted(
 }
 
 export let deleteProjectFlow: DeleteProjectFlow = (() => {
+  const specificSlice: RenameProjectActions = {
+    setDeleteCloudProject: setRunStateProp("deleteCloudProject"),
+  };
+
   return asyncUserFlowSlice(
-    {},
+      specificSlice,
     {
       prepare: idPrepare,
       isSubmittable: alwaysSubmittable,

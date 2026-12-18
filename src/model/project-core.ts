@@ -33,3 +33,8 @@ export type ProjectDto = {
   archived: boolean;
   version: number;
 }
+
+export enum PytchProgramKindEnum {
+  "flat" = 0,
+  "per-method" = 1
+}
