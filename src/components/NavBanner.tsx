@@ -10,7 +10,6 @@ import "../pytch-navbar.scss";
 import { IconProp } from "@fortawesome/fontawesome-svg-core";
 
 import pytchLogo from "../images/pytch.png";
-import { ExternalLinkIndicator } from "./decorations";
 import { NavDropdown } from "react-bootstrap";
 import {
   useI18nResolvedLanguage,
