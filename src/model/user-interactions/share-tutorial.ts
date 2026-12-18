@@ -6,6 +6,8 @@ import {
   asyncUserFlowSlice,
   emptyAttempt,
   idPrepare,
+  DisplayOnlyFlowSlice,
+  displayOnlyFlowSlice,
 } from "./async-user-flow";
 import { IPytchAppModel } from "..";
 
@@ -29,25 +31,9 @@ type ShareTutorialRunArgs = {
   programKind: PytchProgramKind;
 };
 
-type ShareTutorialRunState = ShareTutorialRunArgs;
-
-type ShareTutorialBase = AsyncUserFlowSlice<
+export type ShareTutorialFlow = DisplayOnlyFlowSlice<
   IPytchAppModel,
-  ShareTutorialRunArgs,
-  ShareTutorialRunState
+  ShareTutorialRunArgs
 >;
 
-type ShareTutorialActions = object;
-
-export type ShareTutorialFlow = ShareTutorialBase & ShareTutorialActions;
-
-export let shareTutorialFlow: ShareTutorialFlow = (() => {
-  return asyncUserFlowSlice(
-    {},
-    {
-      prepare: idPrepare,
-      isSubmittable: alwaysSubmittable,
-      attempt: emptyAttempt,
-    }
-  );
-})();
+export let shareTutorialFlow: ShareTutorialFlow = displayOnlyFlowSlice();
