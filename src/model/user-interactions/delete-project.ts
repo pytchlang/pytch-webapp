@@ -45,14 +45,12 @@ function onCompleted(
   });
 }
 
-export let deleteProjectFlow: DeleteProjectFlow = (() => {
-  return asyncUserFlowSlice(
-    {},
-    {
-      prepare: idPrepare,
-      isSubmittable: alwaysSubmittable,
-      attempt,
-      onCompleted,
-    }
-  );
-})();
+export let deleteProjectFlow: DeleteProjectFlow = asyncUserFlowSlice(
+  {},
+  {
+    prepare: idPrepare,
+    isSubmittable: alwaysSubmittable,
+    attempt,
+    onCompleted,
+  }
+);
