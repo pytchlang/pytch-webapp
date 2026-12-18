@@ -1,0 +1,23 @@
+import * as z from "zod/mini";
+
+// The status file is at the root of the domain, outside the directory
+// of any one release, so that all deployments on the domain (releases,
+// betas) share it.  Normally it should say that no hosts are
+// unavailable:
+//
+//   { "unavailableHosts": [] }
+//
+// To mark an external site as unavailable (e.g., while it is down for
+// maintenance), list its hostname:
+//
+//   { "unavailableHosts": ["pytch.scss.tcd.ie"] }
+//
+// If the file is missing or malformed, or not yet fetched, all external
+// sites are treated as available.  (A development server typically
+// serves "index.html" for this path, which is malformed as status.)
+const kExternalSitesStatusUrl = "/external-sites-status.json";
+
+const zExternalSitesStatus = z.object({
+  unavailableHosts: z.array(z.string()),
+});
+type ExternalSitesStatus = z.infer<typeof zExternalSitesStatus>;
