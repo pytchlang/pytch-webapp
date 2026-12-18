@@ -1,5 +1,10 @@
 import * as z from "zod/mini";
-import { ContentFetchState } from "./external-json-data";
+import { fetchTextValue } from "../utils";
+import {
+  ContentFetchState,
+  ExternalContentSlice,
+  externalContentSlice,
+} from "./external-json-data";
 
 // The status file is at the root of the domain, outside the directory
 // of any one release, so that all deployments on the domain (releases,
@@ -63,3 +68,12 @@ export function urlIsUnavailable(
   const hostname = new URL(url).hostname;
   return fetchState.content.unavailableHosts.includes(hostname);
 }
+
+export type ExternalSites = ExternalContentSlice<ExternalSitesStatus>;
+
+export const externalSites: ExternalSites = externalContentSlice(
+  () => kExternalSitesStatusUrl,
+  // Get any change to the status file promptly:
+  (url) => fetchTextValue(url, { cache: "no-cache" }),
+  statusFromText
+);
