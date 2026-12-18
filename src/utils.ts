@@ -233,7 +233,8 @@ export class ResourceFetchError extends Error {
   }
 }
 
-/** Fetch the resource at `url` and return its content as extracted by
+/** Fetch the resource at `url`, passing the optional `init` to
+ * `fetch()`, and return its content as extracted by
  * `contentFromResponse()`.  Throw a `ResourceFetchError` if the request
  * fails, the response's status is not "ok", or
  * `contentFromResponse()` fails.
@@ -243,10 +244,11 @@ export class ResourceFetchError extends Error {
  * body.  Callers should do any interpretation of it separately. */
 async function fetchResource<ContentT>(
   url: string,
-  contentFromResponse: (response: Response) => Promise<ContentT>
+  contentFromResponse: (response: Response) => Promise<ContentT>,
+  init?: RequestInit
 ): Promise<ContentT> {
   try {
-    const response = await fetch(url);
+    const response = await fetch(url, init);
     if (!response.ok) {
       throw new Error(`HTTP ${response.status} ${response.statusText}`.trim());
     }
@@ -258,8 +260,11 @@ async function fetchResource<ContentT>(
   }
 }
 
-export function fetchTextValue(url: string): Promise<string> {
-  return fetchResource(url, (response) => response.text());
+export function fetchTextValue(
+  url: string,
+  init?: RequestInit
+): Promise<string> {
+  return fetchResource(url, (response) => response.text(), init);
 }
 
 export async function fetchParsedJsonValue(url: string) {
