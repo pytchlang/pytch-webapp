@@ -152,6 +152,8 @@
   "demos.thumbnail.video-fallback": "",
   "errors.error-message-display.intro": "Tá brón orainn, bhí fadhb gan choinne ann. Déan teagmháil le foireann Pytch má leanann an fhadhb ar aghaidh.",
   "errors.error-message-display.technical-details.intro": "Sonraí teicniúla:",
+  "errors.external-site-unavailable.intro": "Tá brón orainn, níl an suíomh gréasáin {{hostname}} ar fáil faoi láthair mar go bhfuil obair chothabhála ar siúl air. Bain triail eile as níos déanaí le do thoil.",
+  "errors.external-site-unavailable.title": "Níl an suíomh gréasáin ar fáil",
   "errors.fetch-failure.description.clipart-gallery": "",
   "errors.fetch-failure.description.demos-catalogue": "",
   "errors.fetch-failure.description.help-sidebar": "Faisnéis maidir leis an taobh-bharra cabhrach",
