@@ -21,9 +21,7 @@ async function prepare(): Promise<DisplayScreenshotRunState> {
   return {};
 }
 
-export let displayScreenshotFlow: DisplayScreenshotFlow = (() => {
-  return asyncUserFlowSlice(
-    {},
-    { prepare, isSubmittable: alwaysSubmittable, attempt: emptyAttempt }
-  );
-})();
+export let displayScreenshotFlow: DisplayScreenshotFlow = asyncUserFlowSlice(
+  {},
+  { prepare, isSubmittable: alwaysSubmittable, attempt: emptyAttempt }
+);
