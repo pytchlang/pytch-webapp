@@ -98,7 +98,8 @@ import {
   NotableChangesManagerOps,
 } from "./notable-changes";
 import { UserInteractionMonitor } from "./user-interaction-count";
-import {CloudProjectId, CloudProjectVersion, CloudUserId} from "./cloud-storage";
+import {api, CloudProjectId, CloudProjectVersion, CloudUserId} from "./cloud-storage";
+import {zipfileDataFromProject} from "../storage/zipfile";
 
 const ensureKind = PytchProgramOps.ensureKind;
 
@@ -1425,5 +1426,5 @@ export const activeProject: IActiveProject = {
   setCloudProjectVersion: action((state, newCloudProjectVersion) => {
     console.log("setting cloud project version to", newCloudProjectVersion);
     state.cloudProjectVersion = newCloudProjectVersion;
-  })
+  }),
 };

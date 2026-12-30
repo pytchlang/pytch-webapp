@@ -23,9 +23,12 @@ type DeleteProjectActions = {
   setDeleteCloudProject: SAction<boolean>;
 };
 
-type DeleteProjectRunState = DeleteProjectRunArgs & DeleteProjectActions &
+type DeleteProjectRunState =
 {
-  deleteCloudProject: boolean
+  id: ProjectId;
+  name: string;
+  dto: ProjectDto | undefined;
+  deleteCloudProject: boolean;
 };
 
 export type DeleteProjectBase = AsyncUserFlowSlice<
@@ -36,6 +39,12 @@ export type DeleteProjectBase = AsyncUserFlowSlice<
 
 export type DeleteProjectFlow = DeleteProjectBase & DeleteProjectActions;
 
+async function prepare(
+    args: DeleteProjectRunArgs
+): Promise<DeleteProjectRunState> {
+  return { ...args, deleteCloudProject: true };
+}
+
 async function attempt(
   runState: DeleteProjectRunState,
   actions: PytchAppModelActions
@@ -45,7 +54,6 @@ async function attempt(
   ]);
 
   if (runState.deleteCloudProject && runState.dto) {
-    console.log("hey delete", runState.dto)
     actions.cloudUser.deleteProject(runState.dto)
   }
 
@@ -64,14 +72,13 @@ function onCompleted(
 }
 
 export let deleteProjectFlow: DeleteProjectFlow = (() => {
-  const specificSlice: RenameProjectActions = {
-    setDeleteCloudProject: setRunStateProp("deleteCloudProject"),
-  };
 
   return asyncUserFlowSlice(
-      specificSlice,
+      {
+        setDeleteCloudProject: setRunStateProp("deleteCloudProject"),
+      },
     {
-      prepare: idPrepare,
+      prepare,
       isSubmittable: alwaysSubmittable,
       attempt,
       onCompleted,

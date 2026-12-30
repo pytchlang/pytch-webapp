@@ -19,7 +19,7 @@ import {
 import { EmptyProps } from "../utils";
 import { useTranslation } from "react-i18next";
 import {useStoreActions, useStoreState} from "../store";
-import {getUserProfile, signOutUser} from "../model/cloud-storage";
+import {cloudUser, getUserProfile, signOutUser} from "../model/cloud-storage";
 import {useNavigate} from "react-router-dom";
 
 const NavbarLanguageChooser: React.FC<EmptyProps> = () => {
@@ -66,15 +66,26 @@ export const NavBanner = () => {
       (actions) => actions.cloudUser.setId
   );
 
+  const cloudUserDto = useStoreState((state) => state.cloudUser.dto);
+  const setCloudUserDto = useStoreActions((actions) => actions.cloudUser.setDto);
+
   async function getUsername() {
     const data = await getUserProfile();
     console.log("profile", data);
     setUsername(data.username);
     setCloudUserId(data.id);
   }
+
+  const loadUser = useStoreActions(
+      (actions) => actions.cloudUser.loadUser
+  );
+
   useEffect(() => {
-    if ((!cloudUsername || !cloudUserId) && localStorage.getItem("access_token")) {
+    /*if ((!cloudUsername || !cloudUserId)) {
       getUsername();
+    }*/
+    if (cloudUserDto === undefined) {
+      loadUser();
     }
 
     const menuDiv = menuRef.current;
@@ -166,7 +177,7 @@ export const NavBanner = () => {
             </Link>
           </li>
             {
-              localStorage.getItem('access_token') ?
+              cloudUserDto ?
                   <li>
                     <NavDropdown title={
                         (
@@ -178,6 +189,8 @@ export const NavBanner = () => {
                     } id="basic-nav-dropdown">
                       <NavDropdown.Item as={Button} onClick={() => {
                         signOutUser();
+                        setCloudUserId(undefined);
+                        setCloudUserDto(null);
                         navigate("/");
                       }}>
                         Sign out

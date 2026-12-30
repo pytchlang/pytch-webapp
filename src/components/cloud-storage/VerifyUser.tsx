@@ -8,7 +8,7 @@ import {useStoreActions} from "../../store";
 import Alert from "react-bootstrap/Alert";
 import "./pytch-cloud.scss";
 import {welcomeAssetUrl} from "../front-page/utils";
-import {api, api_unverified, getUserProfile, signOutUser} from "../../model/cloud-storage";
+import {api, getUserProfile, signOutUser} from "../../model/cloud-storage";
 import snakeLogo from './snake_logo.svg';
 
 export default function VerifyUser() {
@@ -37,7 +37,7 @@ export default function VerifyUser() {
         const verificationCodeElement: HTMLInputElement = formInputControlElements.namedItem("verificationcode") as HTMLInputElement;
         formData.append('verification_code', verificationCodeElement.value);
 
-        async function fetchUser() {
+        /*async function fetchUser() {
             try
             {
                 const data = await getUserProfile();
@@ -49,17 +49,17 @@ export default function VerifyUser() {
                 signOutUser();
                 navigate("/");
             }
-        }
+        }*/
 
         const body = JSON.stringify({
             code: verificationCodeElement.value
         })
-
-        const res = await api_unverified(`${backendUrl}/api/verify-user`, {
+        console.log("verifying");
+        const res = await api(`verify-user`, {
             method: "POST",
+            credentials: "include",
             body: body,
             headers: {
-                'Authorization': `Bearer ${localStorage.getItem("unverified_user_access_token")}`,
                 'Content-Type': 'application/json'
             },
         } as RequestInit);
@@ -67,9 +67,9 @@ export default function VerifyUser() {
         console.log('verification response', res);
 
         if (res !== undefined && res.ok) {
-            const json = await res.json();
-            localStorage.setItem("access_token", json.access_token);
-            localStorage.setItem("refresh_token", json.refresh_token);
+            // const json = await res.json();
+            // localStorage.setItem("access_token", json.access_token);
+            // localStorage.setItem("refresh_token", json.refresh_token);
             // fetchUser();
             setVerificationSuccess(true)
         }
@@ -100,17 +100,19 @@ export default function VerifyUser() {
         }
     }
 
+    const loadUser = useStoreActions(
+        (actions) => actions.cloudUser.loadUser
+    )
+
     useEffect( () => {
-        fetchUser();
+        // fetchUser();
+        loadUser()
         }
     , []);
 
     async function handleResendVerificationCode() {
-        const res = await api("resend-verification-code", {
+        await api("resend-verification-code", {
                 method: "POST",
-                headers: {
-                    'Authorization': `Bearer ${localStorage.getItem("unverified_user_access_token")}`,
-                }
             }
         )
     }

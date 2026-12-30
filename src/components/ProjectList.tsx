@@ -21,7 +21,7 @@ import {FocusGroupContainer} from "./FocusGroupContainer";
 import {NotableChangeToasts} from "./NotableChangeToasts";
 import {ErrorFetchingSomething} from "./ErrorFetchingSomething";
 import {Col, Container, Form, Row, Spinner, Tab, Tabs} from "react-bootstrap";
-import {getCurrentUserProjects, ProjectVisibility, UserDto} from "../model/cloud-storage";
+import {CloudStatus, CloudUserId, getCurrentUserProjects, ProjectVisibility, UserDto} from "../model/cloud-storage";
 import {ProjectDto, ProjectId} from "../model/project-core";
 import {CloudProjectCard} from "./cloud-storage/CloudProjectCard";
 
@@ -71,14 +71,55 @@ const Project: React.FC<ProjectCardProps> = ({ project, dto, anySelected }) => {
     });
   };
 
+  const available: Array<IDisplayedProjectSummary> = useStoreState((state) => state.projectCollection.available);
+  const createProject = useRunFlow((f) => f.createProjectFromCloudFlow);
+  const runResolveCloudConflict = useRunFlow((f) => f.resolveCloudConflictFlow)
+  const cloudUserId: CloudUserId = useStoreState((state) => state.cloudUser.id);
+
   const onActivate = () => {
     if (anySelected) {
       toggleSelected(project?.summary.id);
     } else {
+      console.log("activating project");
       // TODO: Should the following be done in the model?
-      dismissButtonTour();
-      ensureNotFullScreen("navigation");
-      navigate(pathWithinApp(linkTarget));
+      const localProject: IDisplayedProjectSummary | undefined =
+          available?.filter(
+              (l: IDisplayedProjectSummary) =>
+                  l.summary.cloudStatus?.kind === "cloud-stored" &&
+                  l.summary.cloudStatus?.projectId === dto.id)[0];
+
+      if (
+          localProject !== undefined &&
+          localProject.summary.cloudStatus.kind === "cloud-stored" &&
+          localProject.summary.cloudStatus.latestVersion === dto.version
+      ) {
+        const localProjectStatus: CloudStatus = localProject.summary.cloudStatus;
+        const linkTarget = `/ide/${localProject.summary.id}`;
+        console.log("navigating to local project", linkTarget);
+        navigate(pathWithinApp(linkTarget));
+
+        console.log("local project version?", localProject.summary)
+        if (
+            localProjectStatus.kind === "cloud-stored"
+            && localProjectStatus.latestVersion === dto.version
+            && dto.version
+        ) {
+          const linkTarget = `/ide/${localProject.summary.id}`;
+          console.log("navigating to local project", linkTarget);
+          dismissButtonTour();
+          ensureNotFullScreen("navigation");
+          navigate(pathWithinApp(linkTarget));
+        }
+        else {
+          console.debug("version conflict detected", localProject.summary.cloudStatus, dto)
+          // TODO: ask user if they want to continue with local version or cloud version
+          runResolveCloudConflict({cloudProject: dto, localProject: localProject})
+          // TODO: remove cloud link from local version if user chooses to create new project from newer version
+        }
+      }
+      else {
+        createProject({cloudProjectId: dto.id, cloudUserId: cloudUserId, cloudProjectVersion: dto.version})
+      }
     }
   };
 
@@ -90,9 +131,9 @@ const Project: React.FC<ProjectCardProps> = ({ project, dto, anySelected }) => {
   };
 
   const onRename = () => {
-    runRenameProject({
+     runRenameProject({
       projectId: project?.summary.id,
-      oldName: project?.summary.name,
+      oldName: project?.summary.name || dto.title,
       dto: dto,
       onDispose: focusContext.onDisposeRenameProject,
     });
@@ -116,7 +157,7 @@ const Project: React.FC<ProjectCardProps> = ({ project, dto, anySelected }) => {
       {
         cloudProjectId: toUpdate.id,
         projectName: toUpdate.title,
-        oldCloudProjectVisibility: toUpdate.status
+        oldCloudProjectVisibility: toUpdate.visibility
       }
     );
   };
@@ -187,7 +228,7 @@ const Project: React.FC<ProjectCardProps> = ({ project, dto, anySelected }) => {
                     <CaptiveContextMenu.DropdownItem onInvoke={onRename}>
                       {tCommon("action.rename")}
                     </CaptiveContextMenu.DropdownItem>
-                    {project?.summary.cloudStatus.kind === "cloud-stored" ?
+                    {project?.summary.cloudStatus.kind === "cloud-stored" || dto ?
                         <CaptiveContextMenu.DropdownItem onInvoke={onChangeProjectVisibility}>
                           Change visiblity
                         </CaptiveContextMenu.DropdownItem>
@@ -309,9 +350,11 @@ const ProjectListButtons: React.FC<EmptyProps> = () => {
       </div>
     );
   } else {
-    const cloudUserId = useStoreState(
-        (state) => state.cloudUser.id
-    )
+    const cloudUserDto = useStoreState(
+        (state) => state.cloudUser.dto
+    );
+    const cloudUserId = cloudUserDto?.id;
+    console.log("cloud user id found in project list", cloudUserId);
     const createArgs = { initialName: t("create.initial-name"), initialCloudUserId: cloudUserId };
     const showCreateModal = () => runCreateProject(createArgs);
     const showUploadModal = () => runUploadZipfiles();
@@ -341,8 +384,9 @@ const LoadedProjectList: React.FC = () => {
 
   async function loadCloudAvailable() {
     try {
-      const data = await getCurrentUserProjects();
-      setCloudAvailable(data.items);
+      const data: Array<ProjectDto> = await getCurrentUserProjects();
+      const filteredData = data.items.filter((p: ProjectDto) => p.archived === false)
+      setCloudAvailable(filteredData);
     } catch (err: any) {
       console.error(err);
       if (err.status == 401) {
@@ -363,11 +407,11 @@ const LoadedProjectList: React.FC = () => {
   );
   const anySelected = selectedIds.length > 0;
 
-  const currentCloudUserId = useStoreState(
-      (state) => state.cloudUser.id
+  const currentCloudUserDto = useStoreState(
+      (state) => state.cloudUser.dto
   )
 
-  console.log('current cloud user id', currentCloudUserId, available, cloudAvailable)
+  console.log('current cloud user id', currentCloudUserDto?.id, available, cloudAvailable)
 
   // Mark as a global-focus-steering target even though there is no
   // keystroke shortcut for it.  We use this for directing focus after
@@ -400,9 +444,9 @@ const LoadedProjectList: React.FC = () => {
             </Row>
             <ol className={(anySelected ? "some-selected" : "") + "mt-4"}>
               {
-                  currentCloudUserId === "" ?
+                  currentCloudUserDto === null ?
                   <Row>
-                    {available.filter((p) => p.summary.cloudStatus?.kind === "cloud-stored").map((p) => (
+                    {available.filter((p) => p.summary.cloudStatus?.kind === "cloud-stored" && p.summary.cloudStatus?.userId === currentCloudUserDto?.id).map((p) => (
                         <Col xs={12} sm={6} md={4} lg={3}>
                           <Project key={p.summary.id} project={p} anySelected={anySelected} />
                         </Col>
@@ -429,7 +473,7 @@ const LoadedProjectList: React.FC = () => {
                                           const availableProject: IDisplayedProjectSummary = a as IDisplayedProjectSummary;
                                           if (
                                               availableProject.summary?.cloudStatus?.kind === "cloud-stored" &&
-                                              availableProject.summary?.cloudStatus?.userId === currentCloudUserId &&
+                                              availableProject.summary?.cloudStatus?.userId === currentCloudUserDto.id &&
                                               availableProject.summary?.cloudStatus?.projectId === p.id &&
                                               availableProject.summary?.mtime > (new Date(p.updated_at)).getTime()
                                           ) {

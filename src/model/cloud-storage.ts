@@ -1,20 +1,28 @@
-import {Action, action, thunk, Thunk} from "easy-peasy";
+import {Action, action, Helpers, thunk, Thunk} from "easy-peasy";
 import {envVarOrFail} from "../env-utils";
-import {ProjectDto} from "./project-core";
+import {ProjectDto, ProjectId, UpdateProjectDto} from "./project-core";
+import {PytchProgramKind} from "./pytch-program-types";
 
 export type ICloudUser = {
     id: string;
     username: string;
     email: string;
     dto: UserDto | null;
-    projects: Array<ProjectDto>;
+    anyDto: UserDto | null;
+    projects: Array<ProjectDto> | null;
+    anyProjects: Array<ProjectDto> | null;
     setId: Action<ICloudUser, string>;
     setUsername: Action<ICloudUser, string>;
     setEmail: Action<ICloudUser, string>;
     setDto: Action<ICloudUser, UserDto | null>;
-    setProjects: Action<ICloudUser, Array<ProjectDto>>;
+    setAnyDto: Action<ICloudUser, UserDto | AnonUserDto | null>;
+    setProjects: Action<ICloudUser, Array<ProjectDto> | null>;
+    setAnyProjects: Action<ICloudUser, Array<ProjectDto> | null>;
     loadProjects: Thunk<ICloudUser, null>;
+    loadAnyProjects: Thunk<ICloudUser, null>;
     loadUser: Thunk<ICloudUser, null>;
+    loadAnyUser: Thunk<ICloudUser, CloudUserId, null>;
+    updateProject: Thunk<ICloudUser, {projectId: ProjectId, updateProjectDto: UpdateProjectDto}, null>;
     deleteProject: Thunk<ICloudUser, ProjectDto, null>;
 };
 
@@ -23,6 +31,7 @@ export const cloudUser: ICloudUser = {
     username: "",
     email: "",
     dto: null,
+    anyDto: null,
     projects: [],
     setId: action((state, newId) => {
         state.id = newId;
@@ -32,11 +41,15 @@ export const cloudUser: ICloudUser = {
     }),
     setEmail: action((state, newEmail) => {state.email = newEmail}),
     setDto: action((state, newDto) => {state.dto = newDto}),
+    setAnyDto: action((state, newDto) => {state.anyDto = newDto}),
     setProjects: action((state, newProjects) => {state.projects = newProjects}),
+    setAnyProjects: action((state, newProjects) => {state.anyProjects = newProjects}),
     loadProjects: thunk(async (actions, payload, helpers) => {
         const data = await getCurrentUserProjects();
         try {
+            console.log("setting current user projects", data.items);
             actions.setProjects(data.items);
+            helpers.getStoreActions().projectCollection.setCloudAvailable(data.items);
         } catch (err: any) {
             console.error(err);
             if (err.status == 401) {
@@ -44,9 +57,52 @@ export const cloudUser: ICloudUser = {
             }
         }
     } ),
+    loadAnyProjects: thunk(async (actions, userId, helpers) => {
+        console.log("loading any projects from user", userId);
+        const data = await getUserProjects(userId);
+        try {
+            console.log("setting any projects to", data.items)
+            actions.setAnyProjects(data.items);
+        } catch (err: any) {
+            console.error(err);
+            if (err.status == 401) {
+                actions.setAnyDto(null);
+            }
+        }
+    } ),
+    loadAnyUser: thunk(async (actions, userId, helpers) => {
+        try
+        {
+            console.log("loading user", userId);
+            let res = await api(`users/${userId}`);
+
+            if (res?.ok)
+            {
+                const data = await res.json();
+                const anonUser = data.data as AnonUserDto;
+                console.log("any profile", anonUser);
+                actions.setAnyDto(anonUser);
+                console.log("loading any projects...")
+                actions.loadAnyProjects(userId);
+            }
+            else {
+                throw new Error("Could not get user data");
+            }
+        }
+        catch(err: any) {
+            console.error(err);
+            if (err.status == 401) {
+                actions.setDto(null);
+                actions.setProjects(null);
+                signOutUser();
+            }
+
+        }
+    }),
     loadUser: thunk(async (actions, payload, helpers) => {
         try
         {
+            console.log("loading user profile");
             const data = await getUserProfile();
             actions.setDto(data);
             actions.loadProjects();
@@ -61,9 +117,15 @@ export const cloudUser: ICloudUser = {
 
         }
     }),
+    updateProject: thunk(async (actions, payload, helpers) => {
+       const { projectId, updateProject } = payload;
+       handleUpdateProject(projectId as ProjectId, updateProject as UpdateProjectDto);
+       actions.loadUser();
+    }),
     deleteProject: thunk(async (actions, project, helpers) => {
         console.log("deleting", project)
         handleDeleteProject(project);
+        actions.loadUser();
     })
 }
 
@@ -71,13 +133,8 @@ export async function getUserProfile() {
     console.log("getting user profile");
     let data;
 
-    let res = await api("user-profile", {
-        method: "GET",
-        headers: {
-            'Authorization': `Bearer ${localStorage.getItem("access_token")}`,
-        }
-    });
-
+    let res = await api("user-profile");
+    console.log("user profile response", res);
     if (res?.ok)
     {
         data = await res.json();
@@ -85,7 +142,7 @@ export async function getUserProfile() {
         return data;
     }
     else {
-        throw new Error("Could not get user profile data");
+        throw new Error(res);
     }
 }
 
@@ -96,7 +153,7 @@ export async function getCurrentUserProjects() {
     let res = await api("user-profile/projects", {
         method: "GET",
         headers: {
-            'Authorization': `Bearer ${localStorage.getItem("access_token")}`,
+            // 'Authorization': `Bearer ${localStorage.getItem("access_token")}`,
         }
     });
 
@@ -111,16 +168,35 @@ export async function getCurrentUserProjects() {
     }
 }
 
-export function refreshAccessToken(verified: boolean) {
-    console.log("refresh access token", localStorage.getItem(verified ? "refresh_token" : "unverified_user_refresh_token"));
+export async function getUserProjects(userId: CloudUserId) {
+    console.log("getting user projects", userId);
+    let data;
+
+    let res = await api(`users/${userId}/projects`, {
+        method: "GET",
+        headers: {
+            // 'Authorization': `Bearer ${localStorage.getItem("access_token")}`,
+        }
+    });
+
+    if (res?.ok)
+    {
+        data = await res.json();
+        console.log("user projects", data);
+        return data;
+    }
+    else {
+        throw new Error(`Could not get user projects: ${res?.status} ${res?.statusText}`);
+    }
+}
+
+export function refreshAccessToken() {
     return fetch(`${envVarOrFail("BACKEND_URL")}/api/refresh`, {
         method: "POST",
+        credentials: "include",
         headers: {
-            'Content-Type': 'application/json'
-        },
-        body: JSON.stringify({
-            refresh_token: localStorage.getItem(verified ? "refresh_token" : "unverified_user_refresh_token")
-        })
+            'Content-Type': 'application/json',
+        }
     })
 }
 
@@ -130,17 +206,12 @@ const defaultOptions = {
     credentials: 'include',
 };
 
-export const api_unverified = async (...args: Parameters<typeof fetch>) => {
-    return api_counted(0, false, ...args)
-}
-
 export const api = async (...args: Parameters<typeof fetch>) => {
-    return api_counted(0, true, ...args)
+    return api_counted(0, ...args)
 }
 
 const api_counted = async (
     retryCount: number,
-    verified: boolean,
     ...args: Parameters<typeof fetch>
 ) => {
     // TODO: add header with bearer token or edit existing header
@@ -165,13 +236,18 @@ const api_counted = async (
             ...defaultOptions,
             ...options
         };
+        console.log("fetching with options", {
+            ...newOptions as RequestInit,
+            headers: {
+                ...options?.headers,
+            }
+        })
         const res = await fetch(
             new URL(url, `${envVarOrFail("BACKEND_URL")}/api/`),
             {
                 ...newOptions as RequestInit,
                 headers: {
                     ...options?.headers,
-                    'Authorization': `Bearer ${localStorage.getItem(verified ? "access_token" : "unverified_user_access_token")}`,
                 }
             }
         );
@@ -182,41 +258,13 @@ const api_counted = async (
         }
         if (res.status === 401) {
             if (!refreshPromise) {
-                if (verified && localStorage.getItem("refresh_token") !== null) {
-                    // note there's no `await`, we just set up the hold on the refresh process
-                    console.log("access token expired, refreshing with", localStorage.getItem("refresh_token"));
-                    refreshPromise = refreshAccessToken(verified);
-                }
-                else if (!verified && localStorage.getItem("unverified_user_refresh_token") !== null) {
-                    console.log("access token expired, refreshing with", localStorage.getItem("unverified_user_refresh_token"));
-                    refreshPromise = refreshAccessToken(verified);
-                }
-                else {
-                    console.log("no refresh token found");
-                    return;
-                }
+                refreshPromise = refreshAccessToken();
             }
             const refresh_res = await refreshPromise; // wait for in-progress refresh requests
             console.log("refreshed", refresh_res);
             if (refresh_res?.ok) {
                 const json = await refresh_res.clone().json(); // FIXME: figure out why clone() is needed
                 console.log("adding tokens to storage", json);
-
-                if (verified) {
-                    localStorage.setItem("access_token", json.access_token);
-                    localStorage.setItem("refresh_token", json.refresh_token);
-                    console.log("new access token in storage", localStorage.getItem("access_token"));
-                    console.log("new refresh token in storage", localStorage.getItem("refresh_token"));
-                }
-                else {
-                    localStorage.setItem("unverified_user_access_token", json.access_token)
-                    localStorage.setItem("unverified_user_refresh_token", json.refresh_token)
-                    console.log("new unverified access token in storage", localStorage.getItem("unverified_user_access_token"));
-                    console.log("new unverified refresh token in storage", localStorage.getItem("unverified_user_refresh_token"));
-                }
-
-                console.log("verified:", verified);
-
             }
             refreshPromise = null; // clear the promise once resolved
 
@@ -224,8 +272,7 @@ const api_counted = async (
             // FIXME: this will cause an infinite loop if any endpoint in
             // the backend consistently returns a 401 in any situation that
             // is unrelated to access tokens
-            console.log('try again with', localStorage.getItem(verified ? "access_token" : "unverified_user_access_token"))
-            return await api_counted(retryCount + 1, verified, ...args);
+            return await api_counted(retryCount + 1, ...args);
         }
 
         throw new Error(`${res.status} ${res.statusText}`);
@@ -235,17 +282,36 @@ const api_counted = async (
     throw new Error(`Refreshing access token failed after ${retryCount} attempts`);
 };
 
-export async function handleDeleteProject(p: ProjectDto) {
-    console.log("delete cloud project", p);
+export async function handleUpdateProject(
+    projectId: ProjectId,
+    dto: UpdateProjectDto
+    ) {
+    console.debug("update cloud project", projectId);
 
+    if (Object.keys(dto).length > 0) {
+        await api(`projects/${projectId}`, {
+            method: "PUT",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify(dto)
+        });
+    } else {
+        Error("Cloud project cannot be updated, because no property to update was provided.")
+    }
+}
+
+export async function handleDeleteProject(p: ProjectDto) {
+    console.debug("delete cloud project", p);
     await api(`projects/${p.id}`, {
         method: "DELETE",
     });
 }
 
-export function signOutUser() {
-    localStorage.removeItem("access_token");
-    localStorage.removeItem("refresh_token");
+export async function signOutUser() {
+    // localStorage.removeItem("access_token");
+    // localStorage.removeItem("refresh_token");
+    await api(`sign-out`);
 }
 
 export function parseRole(role: string) {
@@ -281,12 +347,18 @@ export type CloudStatus =
     };
 
 export type UserDto = {
-    id: CloudUserId;
+    id?: CloudUserId;
     username: string;
     email: string;
     role: UserRole;
     created_at: string;
     updated_at: string;
+}
+
+export type AnonUserDto = {
+    id?: CloudUserId;
+    username: string;
+    created_at: string;
 }
 
 export type CloudUserId = string;

@@ -188,15 +188,6 @@ export const CloudProjectCard: React.FC<ListedProjectCardProps> = (
                     </Link>
                     <Row className={"share-row"}>
                         <Col sm={12} className={"d-flex justify-content-between p-0 flex-column"}>
-                            <p>
-                                Visibility: {
-                                listedProject.status === ProjectVisibility.PUBLIC ? "Public" :
-                                    listedProject.status === ProjectVisibility.UNLISTED ? "Unlisted" :
-                                        listedProject.status === ProjectVisibility.PRIVATE ? "Private"
-                                            : ""
-                            }
-                            </p>
-                            <br/>
                             <MtimeDisplay mtime={(new Date(listedProject.updated_at)).getTime()}/>
                         </Col>
                     </Row>

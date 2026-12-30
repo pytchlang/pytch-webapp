@@ -256,34 +256,19 @@ export const StageControls: React.FC<EmptyProps> = () => {
       // uploadCloudProject({project: project});
       const fileContents = await zipfileDataFromProject(project);
 
-      const title = project.name;
-      const program_kind = project.program.kind;
-
       const mimeTypeOption = {type: "application/zip"};
       const zipBlob = new Blob([fileContents], mimeTypeOption);
-
-      const body = JSON.stringify({
-        title: title,
-        program_kind: parseProgramKind(program_kind),
-        status: parseProjectStatus("UNLISTED"),
-        archived: false
-      })
 
       const formdata = new FormData();
       formdata.append("uploaded", zipBlob);
 
       api(`projects/${cloudProjectId}/upload`, {
         method: "POST",
-        headers: {
-          'Authorization': `Bearer ${localStorage.getItem("access_token")}`,
-        },
         body: formdata
       } as RequestInit).then((response) => response?.json())
           .then(data => {
-        console.log("saved project", data.data);
         setCloudProjectVersion(data.data.version);
         console.log("updated version?", data.data.version, cloudProjectVersion)
-        console.log("saving project locally with cloud project version", cloudProjectVersion)
         requestSyncToStorage();
         pnc(
             {

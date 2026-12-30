@@ -11,6 +11,8 @@ import {
   VoidOutcome,
 } from "./async-user-flow";
 import {api, CloudProjectId, CloudStatus, CloudUserId, ProjectVisibility} from "../cloud-storage";
+import {UpdateProjectDto} from "../project-core";
+import {zipfileDataFromProject} from "../../storage/zipfile";
 
 export type CreateProjectRunArgs = {
   initialName: string;
@@ -42,6 +44,7 @@ type CreateProjectActions = {
   setEditorKind: SAction<PytchProgramKind>;
   setCloudStored: SAction<boolean>;
 };
+
 export function parseProgramKind(programKind: string) {
   switch (programKind.toLowerCase()) {
     case "flat":
@@ -87,18 +90,19 @@ async function attempt(
 ): Promise<VoidOutcome> {
   console.log('attempting', runState);
 
-  if (localStorage.getItem("access_token") && runState.cloudStored && runState.cloudUserId) {
-    const body = JSON.stringify({
+  if (runState.cloudStored && runState.cloudUserId) {
+    const newProject = {
       title: runState.name,
       program_kind: parseProgramKind(runState.editorKind),
-      status: parseProjectStatus("UNLISTED"),
+      visibility: parseProjectStatus("UNLISTED"),
       archived: false
-    })
+    }
+
+    const body = JSON.stringify(newProject);
 
     const res = await api(`projects`, {
       method: "POST",
       headers: {
-        'Authorization': `Bearer ${localStorage.getItem("access_token")}`,
         'Content-Type': 'application/json'
       },
       body: body
@@ -124,7 +128,8 @@ async function attempt(
         ),
         cloudStatus: cloudStatus,
       };
-      console.log(`creating project for cloud user ${cloudUserId} and navigating ${descriptor}`);
+
+      console.debug(`creating project for cloud user ${cloudUserId} and navigating ${descriptor}`);
       await actions.projectCollection.createNewProjectAndNavigate(descriptor);
     }
     else {

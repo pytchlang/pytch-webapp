@@ -42,6 +42,8 @@ export default function SignIn() {
                 if (data.verified) {
                     setUsername(data.username);
                     setEmail(data.email);
+                } else {
+                    // navigate("/verify-user");
                 }
                 return data;
             }
@@ -55,6 +57,7 @@ export default function SignIn() {
 
         fetch(`${backendUrl}/api/sign-in`, {
             method: "POST",
+            credentials: "include",
             body: formData
         } as RequestInit)
         .then(res => {
@@ -66,15 +69,13 @@ export default function SignIn() {
             }
         })
         .then(async json => {
-            localStorage.setItem("access_token", json.access_token);
-            localStorage.setItem("refresh_token", json.refresh_token);
             const fetchedUser = await fetchUser();
-            if (fetchedUser.verified) {
+            // if (fetchedUser.verified) {
                 navigate("/profile");
-            }
-            else {
-                navigate("/verify-user");
-            }
+            // }
+            // else {
+            //     navigate("/verify-user");
+            // }
         })
         .catch(err => {
             console.error(err);

@@ -56,7 +56,7 @@ async function attempt(
   //   name: runState.newName,
   // });
   const body = JSON.stringify({
-    status: runState.cloudProjectVisibility
+    visibility: runState.cloudProjectVisibility
   })
 
   console.log(`updating visiblity of project with cloud id ${runState.cloudProjectId} to ${runState.cloudProjectVisibility}`)

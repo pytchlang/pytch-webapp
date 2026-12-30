@@ -1,5 +1,5 @@
 import { Action } from "easy-peasy";
-import { ProjectId } from "../project-core";
+import {ProjectDto, ProjectId } from "../project-core";
 import {
   asyncUserFlowSlice,
   AsyncUserFlowSlice,
@@ -8,16 +8,19 @@ import {
   VoidOutcome,
 } from "./async-user-flow";
 import { IPytchAppModel, PytchAppModelActions } from "..";
+import {handleUpdateProject} from "../cloud-storage";
 
 type RenameProjectRunArgs = {
-  projectId: ProjectId;
+  projectId?: ProjectId;
   oldName: string;
+  dto?: ProjectDto;
 };
 
 type RenameProjectRunState = {
-  projectId: ProjectId;
+  projectId?: ProjectId;
   oldName: string;
   newName: string;
+  dto?: ProjectDto;
 };
 
 type RenameProjectBase = AsyncUserFlowSlice<
@@ -37,6 +40,7 @@ export type RenameProjectFlow = RenameProjectBase & RenameProjectActions;
 async function prepare(
   args: RenameProjectRunArgs
 ): Promise<RenameProjectRunState> {
+  console.log("preparing", args);
   return { ...args, newName: args.oldName };
 }
 
@@ -48,10 +52,22 @@ async function attempt(
   runState: RenameProjectRunState,
   actions: PytchAppModelActions
 ): Promise<VoidOutcome> {
+  if (runState.projectId !== undefined)
   await actions.projectCollection.requestRenameProjectThenResync({
     id: runState.projectId,
     name: runState.newName,
   });
+
+  if (runState.dto !== undefined) {
+    actions.cloudUser.updateProject(
+      {
+        projectId: runState.dto.id,
+        updateProject: {
+          title: runState.newName
+        }
+      }
+    )
+  }
 
   return noModalWithVoid;
 }

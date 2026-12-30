@@ -23,6 +23,7 @@ export default function SignUp() {
     try {
       const response = await fetch(`${envVarOrFail("BACKEND_URL")}/api/sign-up`, {
         method: "POST",
+        credentials: "include",
         headers: {
           "Content-Type": "application/json",
         },
@@ -37,8 +38,6 @@ export default function SignUp() {
       if (response.ok) {
         const data = await response.json();
         console.log("sign up response", data);
-        localStorage.setItem("unverified_user_access_token", data.data.access_token)
-        localStorage.setItem("unverified_user_refresh_token", data.data.refresh_token)
         navigate("/verify-user");
       }
       else {

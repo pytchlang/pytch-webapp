@@ -15,6 +15,7 @@ export default function SignUp() {
 
     const response = await fetch(`${envVarOrFail("BACKEND_URL")}/api/sign-up`, {
       method: "POST",
+      credentials: "include",
       headers: {
         "Content-Type": "application/json",
       },

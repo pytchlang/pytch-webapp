@@ -233,6 +233,14 @@ export const projectCollection: IProjectCollection = {
     allActions.navigationRequestQueue.enqueue({ path });
   }),
 
+  createNewCloudProjectAndNavigate: thunk(async (actions, descriptor, helpers) => {
+    const allActions = helpers.getStoreActions();
+    const newProject = await actions.createNewProject(descriptor);
+    const path = `/ide/${newProject.id}`;
+    // TODO: save project to cloud
+    allActions.navigationRequestQueue.enqueue({ path });
+  }),
+
   requestCopyProjectThenResync: thunk(async (actions, saveAsDescriptor) => {
     const newId = await copyProject(
       saveAsDescriptor.sourceProjectId,

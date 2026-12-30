@@ -25,7 +25,7 @@ export type RemoteAssetProjectDescriptor = ProjectContent<RemoteAsset>;
 
 export type ProjectDto = {
   id: CloudProjectId;
-  status: ProjectVisibility;
+  visibility: ProjectVisibility;
   program_kind: PytchProgramKind;
   created_at: string;
   updated_at: string;
@@ -33,6 +33,14 @@ export type ProjectDto = {
   archived: boolean;
   version: number;
 }
+
+export type UpdateProjectDto = {
+  visibility?: ProjectVisibility;
+  program_kind?: PytchProgramKind;
+  title?: string;
+  archived?: boolean;
+}
+
 
 export enum PytchProgramKindEnum {
   "flat" = 0,

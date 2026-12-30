@@ -21,6 +21,7 @@ import {
 } from "../../model/user-interactions/async-user-flow";
 import { useFlowActions, useFlowState } from "../../model";
 import {Col, Container, Row} from "react-bootstrap";
+import {useStoreState} from "../../store";
 
 const WhetherExampleOption = RadioButtonOption<WhetherExampleTag>;
 const EditorKindOption = RadioButtonOption<PytchProgramKind>;
@@ -34,9 +35,14 @@ export const CreateProjectModal = () => {
     (f) => f.createProjectFlow
   );
 
+  const cloudUserDto = useStoreState(
+      (state) => state.cloudUser.dto
+  );
+
   return asyncFlowModal(fsmState, (activeFsmState) => {
     const { name, editorKind, whetherExample } = activeFsmState.runState;
     const settle = settleFunctions(isSubmittable, activeFsmState);
+
 
     const handleChange = (evt: React.ChangeEvent<HTMLInputElement>) => {
       setName(evt.target.value);
@@ -131,9 +137,9 @@ export const CreateProjectModal = () => {
                       type="switch"
                       id="custom-switch"
                       label="Save project automatically to cloud"
-                      defaultChecked={true}
+                      defaultChecked={cloudUserDto}
                       onChange={handleChangeCloudStored}
-                      disabled={!localStorage.getItem("access_token")}
+                      disabled={!cloudUserDto}
                   />
                 </Form>
               </Col>
@@ -151,7 +157,10 @@ export const CreateProjectModal = () => {
           <Button
             disabled={!isSubmittable}
             variant="primary"
-            onClick={settle.submit}
+            onClick={() => {
+
+              settle.submit()
+            }}
           >
             {t("create.button.create-project")}
           </Button>
