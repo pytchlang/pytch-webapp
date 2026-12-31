@@ -179,7 +179,7 @@ function AppWithI18nReady() {
         },
         {
           path: "user/:userId",
-          element: <Profile showPublicProjects={true}/>
+          element: <Profile onlyShowPublic={true}/>
         },
         {
           path: "*",

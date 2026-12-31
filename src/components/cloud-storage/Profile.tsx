@@ -1,5 +1,5 @@
 import {NavBanner} from "../NavBanner";
-import {Col, Container, Row, Spinner} from "react-bootstrap";
+import {Button, Col, Container, Row, Spinner} from "react-bootstrap";
 import React, {useEffect} from "react";
 import {api, cloudUser, CloudUserId, UserRole} from "../../model/cloud-storage";
 import {useTranslation} from "react-i18next";
@@ -13,18 +13,24 @@ import ChangePassword from "./ChangePassword";
 import {useStoreState} from "../../store";
 import {useStoreActions} from "easy-peasy";
 import {useParams} from "react-router-dom";
+import {FontAwesomeIcon} from "@fortawesome/react-fontawesome";
+import {Link} from "../LinkWithinApp";
 
 interface ProfileProps {
     showPublicProjects?: boolean,
     showManagedStudents?: boolean,
     showEditProfile?: boolean,
     showChangeEmail?: boolean,
-    showChangePassword?: boolean
+    showChangePassword?: boolean,
+    onlyShowPublic?: boolean
 }
 
-export default function Profile({showPublicProjects, showManagedStudents, showEditProfile, showChangeEmail, showChangePassword}: ProfileProps) {
+export default function Profile({showPublicProjects, showManagedStudents, showEditProfile, showChangeEmail, showChangePassword, onlyShowPublic}: ProfileProps) {
     // const focusContext = useFocusContext("cloud-profile");
     const {userId}  = useParams();
+    const cloudUserDto = useStoreState(
+        (state) => state.cloudUser.dto
+    )
     console.log("param", userId);
 
     const userProfile = userId !== undefined ?
@@ -54,10 +60,6 @@ export default function Profile({showPublicProjects, showManagedStudents, showEd
     const loadAnyUser = useStoreActions(
         (actions) => actions.cloudUser.loadAnyUser
     );
-
-    // const cloudUserId = useStoreState(
-    //     (state) => state.cloudUser.id
-    // )
 
     const { t } = useTranslation("tutorials");
 
@@ -105,6 +107,13 @@ export default function Profile({showPublicProjects, showManagedStudents, showEd
                                             {!userProfile?.email || (<p>E-Mail: {userProfile?.email}</p>)}
                                             {!userProfile?.role || (<p>Role: {UserRole[userProfile?.role]}</p>)}
                                             <p>Created at: {new Date(userProfile?.created_at).toUTCString()}</p>
+                                            {
+                                                showPublicProjects &&
+                                                <>
+                                                    <Button><FontAwesomeIcon icon={"clipboard"} /></Button>
+                                                    <Link to={`/user/${cloudUserDto?.id}`} onClick={loadUser}>Public profile</Link>
+                                                </>
+                                            }
                                         </div>
                                     )
                         }
@@ -171,8 +180,10 @@ export default function Profile({showPublicProjects, showManagedStudents, showEd
                             showManagedStudents ||
                             showEditProfile ||
                             showChangeEmail ||
-                            showChangePassword
-                        ) &&
+                            showChangePassword ||
+                            showPublicProjects
+                        )
+                        &&
                         <Col xs={12} md={3} lg={2}>
                             {
                                 userId === undefined ?
@@ -182,7 +193,7 @@ export default function Profile({showPublicProjects, showManagedStudents, showEd
                         </Col>
                     }
                     <Col>
-                        {showPublicProjects && <PublicProjects />}
+                        {(showPublicProjects || onlyShowPublic) && <PublicProjects />}
                         {showManagedStudents && <ManageStudents />}
                         {showEditProfile && <EditProfile />}
                         {showChangeEmail && <ChangeEmail />}
